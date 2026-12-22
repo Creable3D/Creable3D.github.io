@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#0b1311">
     <title>CREABLE — Tracker de Lectura</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="icon" type="image/png" href="/logo.png">
-    <link rel="apple-touch-icon" href="/logo.png">
+    <link rel="icon" type="image/png" href="/logo.png?v=2">
+    <link rel="apple-touch-icon" href="/logo.png?v=2">
     <style>
         /* ==========================================================
            1. VARIABLES DE MARCA & LOS 5 TEMAS
@@ -461,11 +461,19 @@
         /* ==========================================================
            7. MAPA DE CALOR (28 DÍAS) & INSIGNIAS
            ========================================================== */
-        .heatmap-grid {
+        .heatmap-calendar { width: 100%; display: grid; gap: 6px; }
+        .heatmap-weekdays, .heatmap-grid {
             display: grid;
-            grid-template-columns: repeat(7, 1fr);
+            grid-template-columns: repeat(7, minmax(0, 1fr));
             gap: 6px;
         }
+        .heatmap-weekdays span {
+            text-align: center;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        .heatmap-grid { min-width: 0; }
         .heat-cell {
             aspect-ratio: 1 / 1;
             border-radius: 7px;
@@ -475,6 +483,8 @@
             font-size: 0.65rem; font-weight: 600; color: var(--text-muted);
             transition: transform 0.15s ease;
         }
+        .heat-cell.empty { visibility: hidden; }
+        .heat-cell.month-start { font-size: 0.55rem; white-space: nowrap; }
         .heat-cell.lvl-1 { background: rgba(212, 168, 79, 0.22); border-color: rgba(212, 168, 79, 0.3); color: var(--text-secondary); }
         .heat-cell.lvl-2 { background: rgba(212, 168, 79, 0.48); border-color: rgba(212, 168, 79, 0.6); color: var(--text-primary); }
         .heat-cell.lvl-3 { background: var(--accent); border-color: var(--accent-hover); color: var(--accent-contrast); font-weight: 800; }
@@ -764,6 +774,11 @@
            11. MODALES, TOAST & FOOTER
            ========================================================== */
         .app-footer { text-align: center; font-size: 0.76rem; color: var(--text-muted); padding: 6px 0; }
+        .app-footer a {
+            display: inline-flex; align-items: center; gap: 7px;
+            color: #e1306c; text-decoration: none;
+        }
+        .app-footer a svg { width: 18px; height: 18px; flex-shrink: 0; }
         .app-footer strong {
             background: linear-gradient(135deg, var(--brand-orange-start), var(--brand-orange-end));
             -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -1103,7 +1118,12 @@
                     <h2 class="card-title">📅 Constancia (últimos 28 días)</h2>
                     <span class="badge-count" id="totalMinutesChip">0 min</span>
                 </div>
-                <div class="heatmap-grid" id="heatmapGrid"></div>
+                <div class="heatmap-calendar">
+                    <div class="heatmap-weekdays" aria-hidden="true">
+                        <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                    </div>
+                    <div class="heatmap-grid" id="heatmapGrid"></div>
+                </div>
             </section>
 
             <section class="card">
@@ -1168,7 +1188,16 @@
             </section>
         </div>
 
-        <footer class="app-footer"><strong>@Creable3D</strong></footer>
+        <footer class="app-footer">
+            <a href="https://instagram.com/creable3d" target="_blank" rel="noopener noreferrer" aria-label="CREABLE en Instagram">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"></circle>
+                </svg>
+                <strong>@Creable3D</strong>
+            </a>
+        </footer>
     </div>
 
     <!-- BARRA DE NAVEGACIÓN INFERIOR -->
@@ -1680,13 +1709,24 @@
 
             // Heatmap 28 días
             const hm = document.getElementById('heatmapGrid');
-            const cells = [];
-            for (let i = 27; i >= 0; i--) {
-                const d = new Date(); d.setDate(d.getDate() - i);
+            const endDate = new Date();
+            const heatmapToday = isoOf(endDate);
+            const startDate = new Date(endDate);
+            startDate.setDate(startDate.getDate() - 27);
+            const leadingDays = (startDate.getDay() + 6) % 7;
+            const cells = Array(leadingDays).fill('<div class="heat-cell empty" aria-hidden="true"></div>');
+            for (let i = 0; i < 28; i++) {
+                const d = new Date(startDate);
+                d.setDate(startDate.getDate() + i);
                 const k = isoOf(d);
                 const mins = Math.floor(((state.dailyLog[k]?.s) || 0) / 60);
                 const cls = mins >= 30 ? 'lvl-3' : mins >= 15 ? 'lvl-2' : mins > 0 ? 'lvl-1' : '';
-                cells.push(`<div class="heat-cell ${cls} ${i === 0 ? 'today' : ''}" title="${k}: ${mins} min">${d.getDate()}</div>`);
+                const monthStart = d.getDate() === 1;
+                const label = monthStart
+                    ? `${d.getDate()} ${d.toLocaleDateString('es', { month: 'short' }).replace(/\.$/, '')}`
+                    : String(d.getDate());
+                const fullDate = d.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+                cells.push(`<div class="heat-cell ${cls} ${k === heatmapToday ? 'today' : ''} ${monthStart ? 'month-start' : ''}" title="${fullDate}: ${mins} min" aria-label="${fullDate}: ${mins} min">${label}</div>`);
             }
             hm.innerHTML = cells.join('');
 
