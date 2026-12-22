@@ -1207,11 +1207,23 @@
         };
         defaultState.activeBookId = defaultState.activeBooks[0].id;
 
-        function loadState() {
+        function userStorageKey(userId) { return `${STORAGE_KEY}:user:${userId}`; }
+        function readStoredState(key) {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
-            } catch { return { ...defaultState }; }
+                const raw = localStorage.getItem(key);
+                return raw ? { ...defaultState, ...JSON.parse(raw) } : null;
+            } catch {
+                return null;
+            }
+        }
+        function createFreshState() {
+            const fresh = JSON.parse(JSON.stringify(defaultState));
+            fresh.activeBooks = [createEmptyBook()];
+            fresh.activeBookId = fresh.activeBooks[0].id;
+            return fresh;
+        }
+        function loadState() {
+            return readStoredState(STORAGE_KEY) || createFreshState();
         }
         let state = loadState();
         let activeThemeId = THEMES[state.theme] ? state.theme : 'fantasia';
@@ -1233,9 +1245,11 @@
         function saveState() {
             try {
                 const str = JSON.stringify(state);
-                localStorage.setItem(STORAGE_KEY, str);
+                const localKey = currentUser ? userStorageKey(currentUser.id) : STORAGE_KEY;
+                localStorage.setItem(localKey, str);
                 if ('caches' in window && window.isSecureContext) {
-                    caches.open(CACHE_NAME).then(c => c.put('/__creable_state__', new Response(str, { headers: { 'Content-Type': 'application/json' } }))).catch(() => {});
+                    const cacheName = currentUser ? `${CACHE_NAME}-${currentUser.id}` : CACHE_NAME;
+                    caches.open(cacheName).then(c => c.put('/__creable_state__', new Response(str, { headers: { 'Content-Type': 'application/json' } }))).catch(() => {});
                 }
             } catch {}
             renderGamification();
@@ -1264,31 +1278,34 @@
             const session = sessionData.session;
             if (!session) return;
 
-            currentUser = session.user;
-            document.getElementById('googleSyncBtn').textContent = `✓ Conectado (${currentUser.email}) · Salir`;
-
+            const user = session.user;
             const { data, error } = await sb.from('user_states')
                 .select('data')
-                .eq('user_id', currentUser.id)
+                .eq('user_id', user.id)
                 .maybeSingle();
             if (error) throw error;
             if (data?.data) {
                 state = { ...defaultState, ...data.data };
-                ensureState();
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                activeThemeId = THEMES[state.theme] ? state.theme : 'fantasia';
-                applyTheme(activeThemeId, false);
-                renderGreeting();
-                renderBookTracker();
-                renderWishlist();
-                renderFinished();
-                renderGoals();
-                renderGamification();
-                if (state.userName) onboardingModal.classList.remove('show');
-                showToast('☁️ Biblioteca sincronizada');
             } else {
-                await syncToCloud();
+                state = readStoredState(userStorageKey(user.id)) || createFreshState();
+                ensureState();
             }
+            currentUser = user;
+            document.getElementById('googleSyncBtn').textContent = `✓ Conectado (${currentUser.email}) · Salir`;
+            ensureState();
+            if (!data?.data) await syncToCloud();
+            localStorage.setItem(userStorageKey(currentUser.id), JSON.stringify(state));
+            activeThemeId = THEMES[state.theme] ? state.theme : 'fantasia';
+            applyTheme(activeThemeId, false);
+            renderGreeting();
+            renderBookTracker();
+            renderWishlist();
+            renderFinished();
+            renderGoals();
+            renderGamification();
+            if (state.userName) onboardingModal.classList.remove('show');
+            else onboardingModal.classList.add('show');
+            showToast(data?.data ? '☁️ Biblioteca sincronizada' : '☁️ Datos de esta cuenta preparados');
         }
 
         async function publishBookToCommunity(finishedBook) {
