@@ -664,6 +664,23 @@
         .community-comments { display: flex; flex-direction: column; gap: 6px; padding-left: 10px; }
         .community-comment-form { display: flex; gap: 8px; }
         .community-comment-form .text-input { min-width: 0; }
+        .leaderboard-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .leaderboard-tab {
+            min-height: 36px; border: 1px solid var(--border-subtle); border-radius: 999px;
+            background: var(--bg-input); color: var(--text-secondary); font-size: 0.72rem;
+            font-weight: 700; cursor: pointer;
+        }
+        .leaderboard-tab.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+        .leaderboard-list { display: flex; flex-direction: column; gap: 8px; }
+        .leaderboard-item {
+            display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center;
+            gap: 9px; padding: 10px; border-radius: var(--radius-md);
+            background: var(--bg-input); border: 1px solid var(--border-subtle);
+        }
+        .leaderboard-place { color: var(--accent); font-weight: 800; text-align: center; }
+        .leaderboard-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+        .leaderboard-value { color: var(--accent); font-size: 0.82rem; font-weight: 800; white-space: nowrap; }
+        .settings-section { width: 100%; display: flex; flex-direction: column; gap: 8px; }
         .finished-actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
         .btn-mini-pill {
             min-height: 28px; padding: 0 10px; border-radius: 999px;
@@ -717,7 +734,7 @@
             -webkit-backdrop-filter: blur(18px);
             border-top: 1px solid var(--border-subtle);
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 6px;
             z-index: 900;
         }
@@ -726,7 +743,7 @@
             border: none;
             color: var(--text-muted);
             font-family: var(--font-sans);
-            font-size: 0.68rem;
+            font-size: 0.62rem;
             font-weight: 600;
             padding: 6px 4px;
             border-radius: 12px;
@@ -830,10 +847,21 @@
     <div class="modal-overlay" id="themeModal" role="dialog" aria-modal="true">
         <div class="modal-card">
             <div class="modal-header-row">
-                <h2 class="modal-title">Elegí tu ambiente</h2>
+                <h2 class="modal-title">⚙️ Configuración</h2>
                 <button type="button" class="modal-close-btn" id="closeThemeModalBtn">✕</button>
             </div>
-            <div class="theme-list" id="themeList"></div>
+            <section class="settings-section">
+                <h3 class="card-title">Cuenta y sincronización</h3>
+                <p class="modal-subtitle" id="googleSyncStatus">Conectá tu cuenta para sincronizar y participar en la comunidad.</p>
+                <button type="button" class="btn google-btn" id="googleSyncBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.74 12.27c0-.85-.07-1.68-.22-2.48H12v4.69h6.59c-.28 1.52-1.14 2.81-2.42 3.67v3.04h3.92c2.29-2.11 3.65-5.22 3.65-8.92z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.92-3.04c-1.08.73-2.47 1.16-4.01 1.16-3.08 0-5.69-2.08-6.62-4.88H1.33v3.07C3.31 21.33 7.36 24 12 24z"/><path fill="#FBBC05" d="M5.38 14.33A7.2 7.2 0 0 1 5 12c0-.81.14-1.6.38-2.33V6.6H1.33A12 12 0 0 0 0 12c0 1.94.46 3.77 1.33 5.4l4.05-3.07z"/><path fill="#EA4335" d="M12 4.79c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.36 0 3.31 2.67 1.33 6.6l4.05 3.07c.93-2.8 3.54-4.88 6.62-4.88z"/></svg>
+                    <span id="googleSyncButtonLabel">Conectar con Google</span>
+                </button>
+            </section>
+            <div class="settings-section">
+                <h3 class="card-title">Tema visual</h3>
+                <div class="theme-list" id="themeList"></div>
+            </div>
         </div>
     </div>
 
@@ -895,7 +923,7 @@
             <div class="user-identity">
                 <button type="button" class="theme-wheel-btn" id="openThemeModalBtn">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path></svg>
-                    <span id="themeBtnLabel">Tema: Dorado</span>
+                    <span id="themeBtnLabel">Configuración</span>
                 </button>
                 <div class="greeting-row">
                     <span class="greeting-text" id="greetingText">Hola 👋</span>
@@ -1076,7 +1104,7 @@
         </div>
 
         <!-- ==================================================
-             PESTAÑA 4: BIBLIOTECA (TERMINADOS, WISHLIST, BACKUP)
+             PESTAÑA 4: BIBLIOTECA
              ================================================== -->
         <div class="tab-panel" id="tab-library">
             <section class="card">
@@ -1101,28 +1129,41 @@
 
             <section class="card">
                 <div class="card-header">
-                    <h2 class="card-title">🌍 Comunidad</h2>
-                    <button type="button" class="btn-mini-pill" id="refreshCommunityBtn">Actualizar</button>
-                </div>
-                <div class="finished-list" id="communityFeed">
-                    <div class="empty-state">Configurá las tablas de Supabase y tocá Actualizar.</div>
-                </div>
-            </section>
-
-            <section class="card">
-                <div class="card-header">
                     <h2 class="card-title">☁️ Tus datos seguros</h2>
                 </div>
-                <p style="font-size:0.78rem;color:var(--text-secondary);">Guardá una copia de seguridad en tu celular o preparate para sincronizar en la nube con tu cuenta de Google.</p>
+                <p style="font-size:0.78rem;color:var(--text-secondary);">Guardá una copia de seguridad en tu celular. La sincronización se administra desde Configuración.</p>
                 <div class="backup-row">
                     <button type="button" class="btn btn-secondary" id="exportBackupBtn">⬇ Exportar copia</button>
                     <button type="button" class="btn btn-secondary" id="importBackupBtn">⬆ Importar copia</button>
                 </div>
                 <input type="file" id="importFileInput" accept=".json" style="display:none;">
-                <button type="button" class="btn google-btn" id="googleSyncBtn">
-                    <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.74 12.27c0-.85-.07-1.68-.22-2.48H12v4.69h6.59c-.28 1.52-1.14 2.81-2.42 3.67v3.04h3.92c2.29-2.11 3.65-5.22 3.65-8.92z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.92-3.04c-1.08.73-2.47 1.16-4.01 1.16-3.08 0-5.69-2.08-6.62-4.88H1.33v3.07C3.31 21.33 7.36 24 12 24z"/><path fill="#FBBC05" d="M5.38 14.33A7.2 7.2 0 0 1 5 12c0-.81.14-1.6.38-2.33V6.6H1.33A12 12 0 0 0 0 12c0 1.94.46 3.77 1.33 5.4l4.05-3.07z"/><path fill="#EA4335" d="M12 4.79c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.36 0 3.31 2.67 1.33 6.6l4.05 3.07c.93-2.8 3.54-4.88 6.62-4.88z"/></svg>
-                    Conectar con Google
-                </button>
+            </section>
+        </div>
+
+        <!-- PESTAÑA 5: COMUNIDAD -->
+        <div class="tab-panel" id="tab-community">
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🏆 Ranking de lectura</h2>
+                    <button type="button" class="btn-mini-pill" id="refreshLeaderboardBtn">Actualizar</button>
+                </div>
+                <div class="leaderboard-tabs" role="tablist" aria-label="Tipo de ranking">
+                    <button type="button" class="leaderboard-tab active" data-ranking="xp">EXP</button>
+                    <button type="button" class="leaderboard-tab" data-ranking="time">Tiempo leído</button>
+                    <button type="button" class="leaderboard-tab" data-ranking="books">Libros</button>
+                </div>
+                <div class="leaderboard-list" id="leaderboardList" aria-live="polite">
+                    <div class="empty-state">Conectate con Google y actualizá el ranking.</div>
+                </div>
+            </section>
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">💬 Reseñas y comentarios</h2>
+                    <button type="button" class="btn-mini-pill" id="refreshCommunityBtn">Actualizar</button>
+                </div>
+                <div class="finished-list" id="communityFeed">
+                    <div class="empty-state">Tocá Actualizar para cargar la comunidad.</div>
+                </div>
             </section>
         </div>
 
@@ -1135,6 +1176,7 @@
         <button type="button" class="nav-btn" data-tab="read"><span class="nav-icon">⏱</span>Leer</button>
         <button type="button" class="nav-btn" data-tab="badges"><span class="nav-icon">🏅</span>Logros</button>
         <button type="button" class="nav-btn" data-tab="library"><span class="nav-icon">📚</span>Biblioteca</button>
+        <button type="button" class="nav-btn" data-tab="community"><span class="nav-icon">🌍</span>Comunidad</button>
     </nav>
 
     <div class="toast" id="toast" role="status"></div>
@@ -1152,6 +1194,17 @@
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
             : null;
         let currentUser = null;
+        function updateGoogleAuthUI() {
+            const label = document.getElementById('googleSyncButtonLabel');
+            const status = document.getElementById('googleSyncStatus');
+            if (currentUser) {
+                label.textContent = `✓ Conectado (${currentUser.email}) · Salir`;
+                status.textContent = `Sincronizando como ${currentUser.email}.`;
+            } else {
+                label.textContent = 'Conectar con Google';
+                status.textContent = 'Conectá tu cuenta para sincronizar y participar en la comunidad.';
+            }
+        }
 
         const THEMES = {
             fantasia: { id: 'fantasia', name: 'Dorado', icon: '✨', dot: '#d4a84f', desc: 'Dorado antiguo sobre verde oscuro', swatch: 'linear-gradient(135deg, #0b1311, #d4a84f)', quotes: [{ text: 'No todos los que vagan están perdidos.', author: 'J. R. R. Tolkien' }] },
@@ -1174,7 +1227,7 @@
             return (p.length !== 3 || p.some(isNaN)) ? new Date() : new Date(p[0], p[1] - 1, p[2]);
         }
         function createEmptyBook(title = '') {
-            return { id: `book_${Date.now()}_${Math.floor(Math.random() * 1000)}`, title, author: '', startDate: todayISO(), currentPage: 0, totalPages: 300, secondsRead: 0, notes: [] };
+            return { id: `book_${Date.now()}_${Math.floor(Math.random() * 1000)}`, title, author: '', startDate: todayISO(), currentPage: 0, totalPages: 300, secondsRead: 0, timerSeconds: 0, notes: [] };
         }
         function escapeHtml(s) {
             return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1235,6 +1288,9 @@
             if (!state.activeBooks.some(b => b.id === state.activeBookId)) state.activeBookId = state.activeBooks[0].id;
             if (!Array.isArray(state.wishlist)) state.wishlist = [];
             if (!Array.isArray(state.finishedBooks)) state.finishedBooks = [];
+            [...state.activeBooks, ...state.finishedBooks].forEach(book => {
+                book.timerSeconds = Math.max(0, Number(book.timerSeconds) || 0);
+            });
             state.goals = { ...defaultState.goals, ...(state.goals || {}) };
             if (!state.dailyLog) state.dailyLog = {};
             if (!state.goalsCelebrated) state.goalsCelebrated = {};
@@ -1263,12 +1319,28 @@
 
         async function syncToCloud() {
             if (!sb || !currentUser) return;
-            const { error } = await sb.from('user_states').upsert({
+            const userId = currentUser.id;
+            const { error: stateError } = await sb.from('user_states').upsert({
                 user_id: currentUser.id,
                 data: state,
                 updated_at: new Date().toISOString()
             });
-            if (error) throw error;
+            if (stateError) throw stateError;
+            const totals = calcTotals();
+            const { error: statsError } = await sb.from('reader_stats').upsert({
+                user_id: userId,
+                reader_name: state.userName || 'Lector',
+                xp: totals.xp,
+                timer_seconds: getTotalTimerSeconds(),
+                books_read: state.finishedBooks.length,
+                updated_at: new Date().toISOString()
+            });
+            if (statsError) throw statsError;
+        }
+
+        function getTotalTimerSeconds() {
+            return [...state.activeBooks, ...state.finishedBooks]
+                .reduce((sum, book) => sum + Math.max(0, Number(book.timerSeconds) || 0), 0);
         }
 
         async function loadFromCloud() {
@@ -1291,9 +1363,15 @@
                 ensureState();
             }
             currentUser = user;
-            document.getElementById('googleSyncBtn').textContent = `✓ Conectado (${currentUser.email}) · Salir`;
+            updateGoogleAuthUI();
             ensureState();
-            if (!data?.data) await syncToCloud();
+            let syncFailed = false;
+            try {
+                await syncToCloud();
+            } catch (syncError) {
+                syncFailed = true;
+                console.error('No se pudo sincronizar la biblioteca o el ranking:', syncError);
+            }
             localStorage.setItem(userStorageKey(currentUser.id), JSON.stringify(state));
             activeThemeId = THEMES[state.theme] ? state.theme : 'fantasia';
             applyTheme(activeThemeId, false);
@@ -1305,7 +1383,9 @@
             renderGamification();
             if (state.userName) onboardingModal.classList.remove('show');
             else onboardingModal.classList.add('show');
-            showToast(data?.data ? '☁️ Biblioteca sincronizada' : '☁️ Datos de esta cuenta preparados');
+            showToast(syncFailed
+                ? 'No se pudo sincronizar todo; revisá Supabase'
+                : data?.data ? '☁️ Biblioteca sincronizada' : '☁️ Datos de esta cuenta preparados');
         }
 
         async function refreshCurrentUser() {
@@ -1317,9 +1397,7 @@
                 return currentUser;
             }
             currentUser = user;
-            document.getElementById('googleSyncBtn').textContent = user
-                ? `✓ Conectado (${user.email}) · Salir`
-                : 'Conectar con Google';
+            updateGoogleAuthUI();
             return currentUser;
         }
 
@@ -1347,9 +1425,10 @@
                     book_title: finishedBook.title,
                     book_author: finishedBook.author || '',
                     total_pages: finishedBook.totalPages || 0,
-                    total_seconds: finishedBook.totalSeconds || 0,
+                    total_seconds: finishedBook.timerSeconds || 0,
                     rating: finishedBook.rating || null,
-                    review: finishedBook.review || ''
+                    review: finishedBook.review || '',
+                    notes: finishedBook.notes || []
                 });
                 if (error) throw error;
             } catch (error) {
@@ -1374,6 +1453,39 @@
                 console.error('No se pudo cargar la comunidad:', error);
                 showToast('No se pudo cargar la comunidad');
                 return null;
+            }
+        }
+
+        let activeRanking = 'xp';
+        async function renderCommunityLeaderboard() {
+            const el = document.getElementById('leaderboardList');
+            if (!sb) {
+                el.innerHTML = '<div class="empty-state">Configurá Supabase para ver el ranking.</div>';
+                return;
+            }
+            const orderColumn = { xp: 'xp', time: 'timer_seconds', books: 'books_read' }[activeRanking];
+            try {
+                const { data, error } = await sb.from('reader_stats')
+                    .select('reader_name,xp,timer_seconds,books_read')
+                    .order(orderColumn, { ascending: false })
+                    .limit(50);
+                if (error) throw error;
+                el.innerHTML = data.length ? data.map((reader, index) => {
+                    const value = activeRanking === 'time'
+                        ? formatDuration(reader.timer_seconds || 0)
+                        : activeRanking === 'books'
+                            ? `${Number(reader.books_read) || 0} libros`
+                            : `${Number(reader.xp) || 0} EXP`;
+                    return `<div class="leaderboard-item">
+                        <span class="leaderboard-place">#${index + 1}</span>
+                        <span class="leaderboard-name">${escapeHtml(reader.reader_name || 'Lector')}</span>
+                        <span class="leaderboard-value">${value}</span>
+                    </div>`;
+                }).join('') : '<div class="empty-state">Todavía no hay lectores en el ranking.</div>';
+            } catch (error) {
+                console.error('No se pudo cargar el ranking:', error);
+                el.innerHTML = '<div class="empty-state">No se pudo cargar el ranking. Revisá la configuración de Supabase.</div>';
+                showToast('No se pudo cargar el ranking');
             }
         }
 
@@ -1430,6 +1542,10 @@
                 document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 if (tab === 'badges') renderGamification();
+                if (tab === 'community') {
+                    renderCommunityLeaderboard();
+                    renderCommunityFeed();
+                }
             });
         });
 
@@ -1460,7 +1576,7 @@
             const t = THEMES[id] || THEMES.fantasia;
             activeThemeId = t.id;
             document.documentElement.setAttribute('data-theme', t.id);
-            document.getElementById('themeBtnLabel').textContent = `Tema: ${t.name}`;
+            document.getElementById('themeBtnLabel').textContent = 'Configuración';
             if (persist) { state.theme = t.id; saveState(); showToast(`Tema: ${t.name}`); }
             renderQuote(false);
         }
@@ -1606,76 +1722,164 @@
         document.getElementById('refreshQuoteBtn').addEventListener('click', () => renderQuote(true));
 
         /* ==========================================================
-           6. AUDIO AMBIENTAL (WEB AUDIO API: ÉPICA, MEDIEVAL, BOSQUE, ESPERANZA, MAR)
+           6. BANDA SONORA INSTRUMENTAL (WEB AUDIO)
            ========================================================== */
-        let audioCtx = null, masterGain = null, activeNodes = [], synthTimer = null, activeMood = null;
+        let audioCtx = null, masterGain = null, instrumentBus = null, activeSources = [], audioTimers = [], activeMood = null;
         const audioBtns = document.querySelectorAll('.audio-mood-btn');
+        const AUDIO_SCENES = {
+            epic: { instrument: 'bowed', chords: [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59]], melody: [64, 67, 69, 72], interval: 7200 },
+            medieval: { instrument: 'plucked', chords: [[48, 55, 60, 64], [43, 50, 55, 59], [45, 52, 57, 60]], melody: [72, 76, 79, 76, 74], interval: 5600 },
+            forest: { instrument: 'flute', chords: [[50, 57, 62], [45, 52, 57], [48, 55, 60]], melody: [74, 76, 81, 79, 76], interval: 6400, ambience: 'forest' },
+            hope: { instrument: 'soft', chords: [[48, 55, 60, 64], [53, 60, 65, 69], [55, 62, 67, 71]], melody: [72, 76, 79, 84], interval: 6800 },
+            sea: { instrument: 'plucked', chords: [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59]], melody: [69, 72, 76, 72], interval: 7600, ambience: 'sea' }
+        };
         function ensureAudio() {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return null;
             if (!audioCtx) {
                 audioCtx = new AC();
                 masterGain = audioCtx.createGain();
-                masterGain.gain.value = parseFloat(document.getElementById('audioVolumeSlider').value) * 0.5;
+                masterGain.gain.value = parseFloat(document.getElementById('audioVolumeSlider').value) * 0.42;
                 masterGain.connect(audioCtx.destination);
+                instrumentBus = audioCtx.createGain();
+                instrumentBus.gain.value = 0.8;
+                instrumentBus.connect(masterGain);
+                const convolver = audioCtx.createConvolver();
+                const impulseLength = Math.floor(audioCtx.sampleRate * 2.4);
+                const impulse = audioCtx.createBuffer(2, impulseLength, audioCtx.sampleRate);
+                for (let channel = 0; channel < impulse.numberOfChannels; channel++) {
+                    const data = impulse.getChannelData(channel);
+                    for (let i = 0; i < impulseLength; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / impulseLength, 3.2);
+                }
+                convolver.buffer = impulse;
+                const reverbGain = audioCtx.createGain();
+                reverbGain.gain.value = 0.22;
+                instrumentBus.connect(convolver);
+                convolver.connect(reverbGain);
+                reverbGain.connect(masterGain);
             }
             if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
             return audioCtx;
         }
         document.getElementById('audioVolumeSlider').addEventListener('input', e => {
-            if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(parseFloat(e.target.value) * 0.5, audioCtx.currentTime, 0.08);
+            if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(parseFloat(e.target.value) * 0.42, audioCtx.currentTime, 0.08);
         });
         function stopAudio() {
-            clearInterval(synthTimer); synthTimer = null;
-            activeNodes.forEach(n => { try { n.stop?.(); n.disconnect?.(); } catch {} });
-            activeNodes = []; activeMood = null;
+            audioTimers.forEach(clearInterval);
+            audioTimers = [];
+            activeSources.forEach(source => {
+                try { source.stop(); } catch {}
+                source.disconnect();
+            });
+            activeSources = [];
+            activeMood = null;
             audioBtns.forEach(b => b.classList.remove('active'));
             document.getElementById('audioStatusLabel').textContent = 'Apagado';
+        }
+        function midiFrequency(note) { return 440 * Math.pow(2, (note - 69) / 12); }
+        function playInstrumentNote(ctx, frequency, start, duration, instrument, velocity) {
+            const profiles = {
+                plucked: [{ ratio: 1, type: 'triangle', level: 1 }, { ratio: 2.01, type: 'sine', level: 0.24 }, { ratio: 3.96, type: 'sine', level: 0.07 }],
+                bowed: [{ ratio: 1, type: 'sawtooth', level: 0.55 }, { ratio: 1.004, type: 'sawtooth', level: 0.3 }, { ratio: 2, type: 'triangle', level: 0.12 }],
+                flute: [{ ratio: 1, type: 'sine', level: 1 }, { ratio: 2, type: 'sine', level: 0.08 }, { ratio: 3, type: 'sine', level: 0.025 }],
+                soft: [{ ratio: 1, type: 'triangle', level: 0.7 }, { ratio: 2, type: 'sine', level: 0.24 }, { ratio: 3, type: 'sine', level: 0.06 }]
+            }[instrument];
+            profiles.forEach(partial => {
+                const osc = ctx.createOscillator();
+                const filter = ctx.createBiquadFilter();
+                const envelope = ctx.createGain();
+                osc.type = partial.type;
+                osc.frequency.setValueAtTime(frequency * partial.ratio, start);
+                if (instrument === 'bowed') osc.detune.setValueAtTime((Math.random() - 0.5) * 5, start);
+                filter.type = 'lowpass';
+                filter.frequency.value = instrument === 'plucked' ? 3600 : instrument === 'bowed' ? 1500 : instrument === 'flute' ? 2100 : 2800;
+                envelope.gain.setValueAtTime(0.0001, start);
+                if (instrument === 'plucked') {
+                    envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, velocity * partial.level), start + 0.012);
+                    envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+                } else {
+                    const attack = instrument === 'bowed' ? 0.55 : 0.18;
+                    envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, velocity * partial.level), start + attack);
+                    envelope.gain.setValueAtTime(Math.max(0.0002, velocity * partial.level * 0.72), start + Math.max(attack, duration - 0.35));
+                    envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+                }
+                osc.connect(filter);
+                filter.connect(envelope);
+                envelope.connect(instrumentBus);
+                osc.onended = () => {
+                    osc.disconnect();
+                    filter.disconnect();
+                    envelope.disconnect();
+                    activeSources = activeSources.filter(source => source !== osc);
+                };
+                osc.start(start);
+                osc.stop(start + duration + 0.03);
+                activeSources.push(osc);
+            });
+        }
+        function playAmbientBed(ctx, mood) {
+            const length = ctx.sampleRate * 4;
+            const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+            const samples = buffer.getChannelData(0);
+            let brown = 0;
+            for (let i = 0; i < length; i++) {
+                brown = (brown + 0.025 * (Math.random() * 2 - 1)) / 1.025;
+                samples[i] = brown * 3.2;
+            }
+            const source = ctx.createBufferSource();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+            source.buffer = buffer;
+            source.loop = true;
+            filter.type = mood === 'sea' ? 'lowpass' : 'bandpass';
+            filter.frequency.value = mood === 'sea' ? 420 : 1250;
+            filter.Q.value = mood === 'forest' ? 0.55 : 0.35;
+            gain.gain.value = mood === 'sea' ? 0.12 : 0.07;
+            source.connect(filter);
+            filter.connect(gain);
+            gain.connect(instrumentBus);
+            source.start();
+            activeSources.push(source);
+            if (mood === 'sea') {
+                audioTimers.push(setInterval(() => {
+                    const now = ctx.currentTime;
+                    gain.gain.cancelScheduledValues(now);
+                    gain.gain.setValueAtTime(gain.gain.value, now);
+                    gain.gain.linearRampToValueAtTime(0.2, now + 2.8);
+                    gain.gain.linearRampToValueAtTime(0.06, now + 7);
+                }, 7000));
+            }
+        }
+        function playInstrumentalScene(ctx, mood) {
+            const scene = AUDIO_SCENES[mood];
+            let phraseIndex = 0;
+            const playPhrase = () => {
+                const now = ctx.currentTime + 0.04;
+                const chord = scene.chords[phraseIndex % scene.chords.length];
+                chord.forEach(note => playInstrumentNote(ctx, midiFrequency(note), now, 5.4, scene.instrument, 0.075));
+                scene.melody.forEach((note, index) => {
+                    const noteStart = now + index * 0.62;
+                    playInstrumentNote(ctx, midiFrequency(note), noteStart, scene.instrument === 'plucked' ? 1.8 : 2.3, scene.instrument, 0.11);
+                });
+                phraseIndex++;
+            };
+            if (scene.ambience) playAmbientBed(ctx, scene.ambience);
+            playPhrase();
+            audioTimers.push(setInterval(playPhrase, scene.interval));
         }
         audioBtns.forEach(btn => btn.addEventListener('click', () => {
             const mood = btn.dataset.mood;
             if (activeMood === mood) { stopAudio(); return; }
             stopAudio();
             const ctx = ensureAudio();
-            if (!ctx) return;
+            if (!ctx) {
+                showToast('Este navegador no admite audio Web');
+                return;
+            }
             activeMood = mood;
             btn.classList.add('active');
             document.getElementById('audioStatusLabel').textContent = btn.textContent.trim();
-
-            if (mood === 'sea' || mood === 'forest') {
-                const len = ctx.sampleRate * 4;
-                const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-                const d = buf.getChannelData(0);
-                let last = 0;
-                for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3; }
-                const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-                const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = mood === 'sea' ? 380 : 620;
-                const g = ctx.createGain(); g.gain.value = 0.6;
-                src.connect(f); f.connect(g); g.connect(masterGain); src.start();
-                activeNodes.push(src, f, g);
-                if (mood === 'sea') {
-                    synthTimer = setInterval(() => {
-                        const t = ctx.currentTime;
-                        g.gain.linearRampToValueAtTime(0.95, t + 2.5);
-                        g.gain.linearRampToValueAtTime(0.25, t + 6.5);
-                    }, 7000);
-                }
-            } else {
-                const freqs = mood === 'epic' ? [146.83, 220, 261.63] : mood === 'medieval' ? [196, 246.94, 293.66] : [174.61, 220, 261.63];
-                const playChord = () => {
-                    const now = ctx.currentTime;
-                    freqs.forEach(fr => {
-                        const osc = ctx.createOscillator(); osc.type = 'triangle'; osc.frequency.value = fr;
-                        const g = ctx.createGain();
-                        g.gain.setValueAtTime(0.0001, now);
-                        g.gain.linearRampToValueAtTime(0.06, now + 1.4);
-                        g.gain.linearRampToValueAtTime(0.0001, now + 4.4);
-                        osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 4.6);
-                    });
-                };
-                playChord();
-                synthTimer = setInterval(playChord, 4200);
-            }
+            playInstrumentalScene(ctx, mood);
         }));
 
         /* ==========================================================
@@ -1733,7 +1937,9 @@
                     const now = Date.now(); const d = Math.floor((now - lastTickMs) / 1000);
                     if (d < 1) return; lastTickMs += d * 1000;
                     elapsedSeconds += d;
-                    const book = getActiveBook(); book.secondsRead = (book.secondsRead || 0) + d;
+                    const book = getActiveBook();
+                    book.secondsRead = (book.secondsRead || 0) + d;
+                    book.timerSeconds = (book.timerSeconds || 0) + d;
                     logReading({ seconds: d }); updateStreak();
                     if (elapsedSeconds % 10 === 0) saveState();
                     renderBookTime(); renderGoals(); updateTimerUI();
@@ -1916,6 +2122,7 @@
             }
             el.innerHTML = reviews.length ? reviews.map(review => {
                 const comments = Array.isArray(review.review_comments) ? review.review_comments : [];
+                const notes = Array.isArray(review.notes) ? review.notes : [];
                 return `
                     <article class="community-review">
                         <div class="community-review-meta">${escapeHtml(review.reader_name || 'Lector')}</div>
@@ -1923,6 +2130,7 @@
                         ${review.book_author ? `<div class="community-review-meta">de ${escapeHtml(review.book_author)}</div>` : ''}
                         <div class="community-review-meta">${Number(review.total_pages) || 0} págs · ${formatDuration(review.total_seconds || 0)}${review.rating ? ` · ★ ${Number(review.rating).toFixed(2)}` : ''}</div>
                         ${review.review ? `<div class="community-comment">${escapeHtml(review.review)}</div>` : ''}
+                        ${notes.length ? `<details class="community-notes"><summary>📝 Notas (${notes.length})</summary><div class="community-comments">${notes.map(note => `<div class="community-comment"><strong>Pág. ${escapeHtml(note.page)}:</strong> ${escapeHtml(note.text)}</div>`).join('')}</div></details>` : ''}
                         <div class="community-comments">
                             ${comments.map(comment => `<div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment || '')}</div>`).join('')}
                         </div>
@@ -1972,7 +2180,7 @@
                     const { error } = await sb.auth.signOut();
                     if (error) throw error;
                     currentUser = null;
-                    document.getElementById('googleSyncBtn').textContent = 'Conectar con Google';
+                    updateGoogleAuthUI();
                     showToast('Sesión cerrada');
                     return;
                 }
@@ -1993,11 +2201,17 @@
             }
         });
         document.getElementById('refreshCommunityBtn').addEventListener('click', renderCommunityFeed);
+        document.getElementById('refreshLeaderboardBtn').addEventListener('click', renderCommunityLeaderboard);
+        document.querySelectorAll('[data-ranking]').forEach(button => button.addEventListener('click', () => {
+            activeRanking = button.dataset.ranking;
+            document.querySelectorAll('[data-ranking]').forEach(tab => tab.classList.toggle('active', tab === button));
+            renderCommunityLeaderboard();
+        }));
         if (sb) {
             sb.auth.onAuthStateChange((event, session) => {
                 if (event === 'SIGNED_OUT') {
                     currentUser = null;
-                    document.getElementById('googleSyncBtn').textContent = 'Conectar con Google';
+                    updateGoogleAuthUI();
                     return;
                 }
                 if (event === 'SIGNED_IN' && session?.user) {
@@ -2071,6 +2285,7 @@
                 title: pendingBook.title.trim(), author: pendingBook.author.trim(),
                 totalPages: pendingBook.totalPages, startDate: pendingBook.startDate,
                 finishDate: todayISO(), totalSeconds: pendingBook.secondsRead || 0,
+                timerSeconds: pendingBook.timerSeconds || 0,
                 rating: !isNaN(r) ? r : null, review: document.getElementById('finalReviewInput').value.trim(),
                 notes: pendingBook.notes || []
             });
