@@ -1374,37 +1374,7 @@
                 .reduce((sum, book) => sum + Math.max(0, Number(book.timerSeconds) || 0), 0);
         }
 
-        async function loadFromCloud() {
-            if (!sb) return;
-            const { data: sessionData, error: sessionError } = await sb.auth.getSession();
-            if (sessionError) throw sessionError;
-            const session = sessionData.session;
-            if (!session) return;
-
-            const user = session.user;
-            const { data, error } = await sb.from('user_states')
-                .select('data')
-                .eq('user_id', user.id)
-                .maybeSingle();
-            if (error) throw error;
-            if (data?.data) {
-                state = { ...defaultState, ...data.data };
-            } else {
-                state = readStoredState(userStorageKey(user.id)) || createFreshState();
-                ensureState();
-            }
-            currentUser = user;
-            updateGoogleAuthUI();
-            ensureState();
-            updateStreak();
-            let syncFailed = false;
-            try {
-                await syncToCloud();
-            } catch (syncError) {
-                syncFailed = true;
-                console.error('No se pudo sincronizar la biblioteca o el ranking:', syncError);
-            }
-            localStorage.setItem(userStorageKey(currentUser.id), JSON.stringify(state));
+        function renderCurrentState() {
             activeThemeId = THEMES[state.theme] ? state.theme : 'fantasia';
             applyTheme(activeThemeId, false);
             renderGreeting();
@@ -1415,6 +1385,52 @@
             renderGamification();
             if (state.userName) onboardingModal.classList.remove('show');
             else onboardingModal.classList.add('show');
+        }
+
+        function restoreLocalState() {
+            currentUser = null;
+            state = loadState();
+            ensureState();
+            updateStreak();
+            updateGoogleAuthUI();
+            renderCurrentState();
+        }
+
+        async function loadFromCloud() {
+            if (!sb) return;
+            const { data: sessionData, error: sessionError } = await sb.auth.getSession();
+            if (sessionError) throw sessionError;
+            const session = sessionData.session;
+            if (!session) {
+                if (currentUser) restoreLocalState();
+                return;
+            }
+
+            const user = session.user;
+            currentUser = user;
+            updateGoogleAuthUI();
+            state = readStoredState(userStorageKey(user.id)) || createFreshState();
+            const { data, error } = await sb.from('user_states')
+                .select('data')
+                .eq('user_id', user.id)
+                .maybeSingle();
+            if (error) throw error;
+            if (currentUser?.id !== user.id) return;
+            if (data?.data) {
+                state = { ...defaultState, ...data.data };
+            }
+            ensureState();
+            updateStreak();
+            let syncFailed = false;
+            try {
+                await syncToCloud();
+            } catch (syncError) {
+                syncFailed = true;
+                console.error('No se pudo sincronizar la biblioteca o el ranking:', syncError);
+            }
+            if (currentUser?.id !== user.id) return;
+            localStorage.setItem(userStorageKey(user.id), JSON.stringify(state));
+            renderCurrentState();
             showToast(syncFailed
                 ? 'No se pudo sincronizar todo; revisá Supabase'
                 : data?.data ? '☁️ Biblioteca sincronizada' : '☁️ Datos de esta cuenta preparados');
@@ -1424,9 +1440,16 @@
             const { data, error } = await sb.auth.getSession();
             if (error) throw error;
             const user = data.session?.user || null;
-            if (user && currentUser?.id !== user.id) {
-                await loadFromCloud();
-                return currentUser;
+            if (!user) {
+                if (currentUser) restoreLocalState();
+                else updateGoogleAuthUI();
+                return null;
+            }
+            if (currentUser?.id !== user.id) {
+                state = readStoredState(userStorageKey(user.id)) || createFreshState();
+                ensureState();
+                updateStreak();
+                renderCurrentState();
             }
             currentUser = user;
             updateGoogleAuthUI();
@@ -2234,8 +2257,7 @@
                 if (currentUser) {
                     const { error } = await sb.auth.signOut();
                     if (error) throw error;
-                    currentUser = null;
-                    updateGoogleAuthUI();
+                    restoreLocalState();
                     showToast('Sesión cerrada');
                     return;
                 }
@@ -2247,7 +2269,10 @@
                 }
                 const { error } = await sb.auth.signInWithOAuth({
                     provider: 'google',
-                    options: { redirectTo: window.location.href }
+                    options: {
+                        redirectTo: `${window.location.origin}${window.location.pathname}`,
+                        queryParams: { prompt: 'select_account' }
+                    }
                 });
                 if (error) throw error;
             } catch (error) {
@@ -2265,8 +2290,7 @@
         if (sb) {
             sb.auth.onAuthStateChange((event, session) => {
                 if (event === 'SIGNED_OUT') {
-                    currentUser = null;
-                    updateGoogleAuthUI();
+                    restoreLocalState();
                     return;
                 }
                 if (event === 'SIGNED_IN' && session?.user) {
