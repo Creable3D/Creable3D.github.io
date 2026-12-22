@@ -1308,18 +1308,41 @@
             showToast(data?.data ? '☁️ Biblioteca sincronizada' : '☁️ Datos de esta cuenta preparados');
         }
 
+        async function refreshCurrentUser() {
+            const { data, error } = await sb.auth.getSession();
+            if (error) throw error;
+            const user = data.session?.user || null;
+            if (user && currentUser?.id !== user.id) {
+                await loadFromCloud();
+                return currentUser;
+            }
+            currentUser = user;
+            document.getElementById('googleSyncBtn').textContent = user
+                ? `✓ Conectado (${user.email}) · Salir`
+                : 'Conectar con Google';
+            return currentUser;
+        }
+
         async function publishBookToCommunity(finishedBook) {
             if (!sb) {
                 showToast('Configurá las claves de Supabase para publicar');
                 return;
             }
-            if (!currentUser) {
+            let user;
+            try {
+                user = await refreshCurrentUser();
+            } catch (error) {
+                console.error('No se pudo verificar la sesión:', error);
+                showToast('No se pudo verificar la sesión');
+                return;
+            }
+            if (!user) {
                 showToast('Conectate con Google para publicar');
                 return;
             }
             try {
                 const { error } = await sb.from('public_reviews').insert({
-                    user_id: currentUser.id,
+                    user_id: user.id,
                     reader_name: state.userName || 'Lector',
                     book_title: finishedBook.title,
                     book_author: finishedBook.author || '',
@@ -1359,14 +1382,22 @@
                 showToast('Configurá las claves de Supabase para comentar');
                 return false;
             }
-            if (!currentUser) {
+            let user;
+            try {
+                user = await refreshCurrentUser();
+            } catch (error) {
+                console.error('No se pudo verificar la sesión:', error);
+                showToast('No se pudo verificar la sesión');
+                return false;
+            }
+            if (!user) {
                 showToast('Conectate con Google para comentar');
                 return false;
             }
             try {
                 const { error } = await sb.from('review_comments').insert({
                     review_id: reviewId,
-                    user_id: currentUser.id,
+                    user_id: user.id,
                     author_name: state.userName || 'Lector',
                     comment: text.trim()
                 });
