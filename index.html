@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0b1311">
-    <title>CREABLE — Tracker de Lectura V2</title>
+    <title>CREABLE — Tracker de Lectura</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="icon" type="image/png" href="/logo.png">
     <link rel="apple-touch-icon" href="/logo.png">
@@ -847,7 +847,10 @@
     <div class="modal-overlay" id="themeModal" role="dialog" aria-modal="true">
         <div class="modal-card">
             <div class="modal-header-row">
-                <h2 class="modal-title">⚙️ Configuración</h2>
+                <div class="brand-horizontal" style="flex:1;">
+                    <img src="/logo.png" alt="Logo CREABLE" class="brand-logo-img" style="width:34px;height:38px;">
+                    <h2 class="modal-title">⚙️ Configuración</h2>
+                </div>
                 <button type="button" class="modal-close-btn" id="closeThemeModalBtn">✕</button>
             </div>
             <section class="settings-section">
@@ -862,6 +865,15 @@
                 <h3 class="card-title">Tema visual</h3>
                 <div class="theme-list" id="themeList"></div>
             </div>
+            <section class="settings-section">
+                <h3 class="card-title">Tus datos</h3>
+                <p style="font-size:0.78rem;color:var(--text-secondary);">Exportá una copia de seguridad o importá tus datos guardados.</p>
+                <div class="backup-row">
+                    <button type="button" class="btn btn-secondary" id="exportBackupBtn">⬇ Exportar datos</button>
+                    <button type="button" class="btn btn-secondary" id="importBackupBtn">⬆ Importar datos</button>
+                </div>
+                <input type="file" id="importFileInput" accept=".json" style="display:none;">
+            </section>
         </div>
     </div>
 
@@ -909,7 +921,7 @@
                 <img src="/logo.png" alt="Logo CREABLE" class="brand-logo-img" onerror="this.style.display='none'">
                 <div class="brand-text-group">
                     <span class="brand-name">CREABLE</span>
-                    <span class="brand-subtitle">Tracker de Lectura V2</span>
+                    <span class="brand-subtitle">Tracker de Lectura</span>
                 </div>
             </div>
             <div class="stats-mini">
@@ -1127,17 +1139,6 @@
                 <div class="finished-list" id="finishedList"></div>
             </section>
 
-            <section class="card">
-                <div class="card-header">
-                    <h2 class="card-title">☁️ Tus datos seguros</h2>
-                </div>
-                <p style="font-size:0.78rem;color:var(--text-secondary);">Guardá una copia de seguridad en tu celular. La sincronización se administra desde Configuración.</p>
-                <div class="backup-row">
-                    <button type="button" class="btn btn-secondary" id="exportBackupBtn">⬇ Exportar copia</button>
-                    <button type="button" class="btn btn-secondary" id="importBackupBtn">⬆ Importar copia</button>
-                </div>
-                <input type="file" id="importFileInput" accept=".json" style="display:none;">
-            </section>
         </div>
 
         <!-- PESTAÑA 5: COMUNIDAD -->
@@ -1253,7 +1254,7 @@
         }
 
         const defaultState = {
-            userName: '', theme: 'fantasia', streak: 1, lastReadDate: todayISO(),
+            userName: '', theme: 'fantasia', streak: 0, lastReadDate: todayISO(),
             activeBooks: [createEmptyBook()], activeBookId: '', wishlist: [], finishedBooks: [],
             goals: { dailyMinutes: 30, weeklyPages: 150, yearlyBooks: 12 },
             dailyLog: {}, goalsCelebrated: {}, questRewarded: {}, timerMode: 'down', timerMinutes: 25
@@ -1365,6 +1366,7 @@
             currentUser = user;
             updateGoogleAuthUI();
             ensureState();
+            updateStreak();
             let syncFailed = false;
             try {
                 await syncToCloud();
@@ -1523,12 +1525,25 @@
             return true;
         }
 
+        function calculateReadingStreak(dailyLog, today) {
+            const activeDates = new Set(Object.entries(dailyLog || {})
+                .filter(([date, activity]) => /^\d{4}-\d{2}-\d{2}$/.test(date)
+                    && (Number(activity?.s) > 0 || Number(activity?.p) > 0))
+                .map(([date]) => date));
+            const cursor = parseISODateLocal(today);
+            if (!activeDates.has(today)) cursor.setDate(cursor.getDate() - 1);
+            let streak = 0;
+            while (activeDates.has(isoOf(cursor))) {
+                streak++;
+                cursor.setDate(cursor.getDate() - 1);
+            }
+            return streak;
+        }
         function updateStreak() {
             const today = todayISO();
-            if (state.lastReadDate === today) return;
-            const diff = Math.round((parseISODateLocal(today) - parseISODateLocal(state.lastReadDate || today)) / 86400000);
-            state.streak = diff === 1 ? (state.streak || 0) + 1 : 1;
-            state.lastReadDate = today;
+            state.streak = calculateReadingStreak(state.dailyLog, today);
+            const activityToday = state.dailyLog[today];
+            if (Number(activityToday?.s) > 0 || Number(activityToday?.p) > 0) state.lastReadDate = today;
             renderGreeting();
         }
 
@@ -1556,7 +1571,7 @@
         const onboardingNameInput = document.getElementById('onboardingNameInput');
         function renderGreeting() {
             document.getElementById('greetingText').textContent = state.userName ? `Hola, ${state.userName} 👋` : 'Hola 👋';
-            document.getElementById('streakCount').textContent = String(Math.max(1, state.streak || 1));
+            document.getElementById('streakCount').textContent = String(Math.max(0, Number(state.streak) || 0));
         }
         document.getElementById('onboardingForm').addEventListener('submit', e => {
             e.preventDefault();
@@ -2163,7 +2178,7 @@
             r.onload = () => {
                 try {
                     const data = JSON.parse(r.result);
-                    state = { ...defaultState, ...data }; ensureState(); saveState();
+                    state = { ...defaultState, ...data }; ensureState(); updateStreak(); saveState();
                     applyTheme(state.theme, false); renderGreeting(); renderBookTracker(); renderWishlist(); renderFinished(); renderGoals();
                     showToast('¡Datos restaurados con éxito!');
                 } catch { showToast('Archivo inválido'); }
@@ -2298,7 +2313,7 @@
         /* ==========================================================
            10. INICIALIZACIÓN
            ========================================================== */
-        ensureState(); applyTheme(activeThemeId, false); renderGreeting();
+        ensureState(); updateStreak(); applyTheme(activeThemeId, false); renderGreeting();
         renderPresets(); updateTimerUI(); renderBookTracker(); renderWishlist();
         renderFinished(); renderGoals(); renderGamification();
         if (!state.userName) onboardingModal.classList.add('show');
