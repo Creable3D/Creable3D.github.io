@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="fantasia">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1311">
+    <title>CREABLE — Tracker de Lectura V2</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="apple-touch-icon" href="/logo.png">
+    <style>
+        /* ==========================================================
+           1. VARIABLES DE MARCA & LOS 5 TEMAS
+           ========================================================== */
+        :root {
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --brand-orange-start: #ff8c3a;
+            --brand-orange-end: #ff5e00;
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 24px;
+            --success: #34d399;
+            --success-soft: rgba(16, 185, 129, 0.14);
+            --danger: #f87171;
+            --danger-soft: rgba(248, 113, 113, 0.14);
+            --transition-theme: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+        }
+
+        [data-theme="fantasia"] {
+            --bg-main: #0b1311;
+            --bg-gradient: radial-gradient(circle at 20% 0%, rgba(212, 168, 79, 0.14), transparent 45%),
+                           radial-gradient(circle at 90% 80%, rgba(16, 120, 88, 0.2), transparent 45%);
+            --bg-pattern: none;
+            --bg-card: rgba(18, 29, 26, 0.88);
+            --bg-elevated: #1b2c27;
+            --bg-input: #0e1815;
+            --border-subtle: rgba(212, 168, 79, 0.18);
+            --border-strong: rgba(212, 168, 79, 0.42);
+            --text-primary: #f5f0e6;
+            --text-secondary: #b9c4be;
+            --text-muted: #7f9188;
+            --accent: #d4a84f;
+            --accent-alt: #b8872e;
+            --accent-hover: #e5bc66;
+            --accent-soft: rgba(212, 168, 79, 0.15);
+            --accent-glow: rgba(212, 168, 79, 0.34);
+            --accent-contrast: #12100a;
+            --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.48);
+        }
+
+        [data-theme="manga"] {
+            --bg-main: #101012;
+            --bg-gradient: radial-gradient(circle at 80% 5%, rgba(230, 57, 70, 0.14), transparent 40%),
+                           radial-gradient(circle at 10% 90%, rgba(255, 255, 255, 0.04), transparent 35%);
+            --bg-pattern: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+            --bg-card: rgba(24, 24, 28, 0.92);
+            --bg-elevated: #232329;
+            --bg-input: #141417;
+            --border-subtle: rgba(255, 255, 255, 0.11);
+            --border-strong: rgba(230, 57, 70, 0.45);
+            --text-primary: #fafafa;
+            --text-secondary: #c4c4cc;
+            --text-muted: #84848e;
+            --accent: #e63946;
+            --accent-alt: #c92a37;
+            --accent-hover: #ff4d5a;
+            --accent-soft: rgba(230, 57, 70, 0.16);
+            --accent-glow: rgba(230, 57, 70, 0.36);
+            --accent-contrast: #ffffff;
+            --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.58);
+        }
+
+        [data-theme="paisajes"] {
+            --bg-main: #0f1720;
+            --bg-gradient: radial-gradient(circle at 15% 0%, rgba(126, 179, 152, 0.16), transparent 48%),
+                           radial-gradient(circle at 85% 95%, rgba(96, 145, 184, 0.18), transparent 45%);
+            --bg-pattern: none;
+            --bg-card: rgba(22, 34, 46, 0.86);
+            --bg-elevated: #203244;
+            --bg-input: #111c27;
+            --border-subtle: rgba(143, 191, 166, 0.18);
+            --border-strong: rgba(143, 191, 166, 0.42);
+            --text-primary: #eef4f7;
+            --text-secondary: #adc0cc;
+            --text-muted: #768fa0;
+            --accent: #7ec4a5;
+            --accent-alt: #5ba486;
+            --accent-hover: #96d4b8;
+            --accent-soft: rgba(126, 196, 165, 0.15);
+            --accent-glow: rgba(126, 196, 165, 0.32);
+            --accent-contrast: #0b1914;
+            --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.42);
+        }
+
+        [data-theme="animales"] {
+            --bg-main: #181611;
+            --bg-gradient: radial-gradient(circle at 25% 5%, rgba(224, 142, 79, 0.16), transparent 45%),
+                           radial-gradient(circle at 85% 85%, rgba(139, 157, 102, 0.16), transparent 45%);
+            --bg-pattern: none;
+            --bg-card: rgba(34, 31, 24, 0.88);
+            --bg-elevated: #2e2a1f;
+            --bg-input: #1c1913;
+            --border-subtle: rgba(224, 142, 79, 0.2);
+            --border-strong: rgba(224, 142, 79, 0.44);
+            --text-primary: #faf3e6;
+            --text-secondary: #cdc2ae;
+            --text-muted: #988c76;
+            --accent: #e59852;
+            --accent-alt: #c77634;
+            --accent-hover: #f2aa68;
+            --accent-soft: rgba(229, 152, 82, 0.16);
+            --accent-glow: rgba(229, 152, 82, 0.32);
+            --accent-contrast: #1a1209;
+            --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.45);
+        }
+
+        [data-theme="harrypotter"] {
+            --bg-main: #160c12;
+            --bg-gradient: radial-gradient(circle at 20% 0%, rgba(138, 28, 46, 0.3), transparent 48%),
+                           radial-gradient(circle at 85% 85%, rgba(21, 35, 66, 0.44), transparent 50%),
+                           radial-gradient(circle at 50% 45%, rgba(226, 179, 77, 0.08), transparent 55%);
+            --bg-pattern: none;
+            --bg-card: rgba(34, 18, 27, 0.88);
+            --bg-elevated: #2e1925;
+            --bg-input: #1b0e15;
+            --border-subtle: rgba(226, 179, 77, 0.22);
+            --border-strong: rgba(226, 179, 77, 0.48);
+            --text-primary: #fbf4e4;
+            --text-secondary: #d4c4b2;
+            --text-muted: #9c8676;
+            --accent: #e2b34d;
+            --accent-alt: #b88928;
+            --accent-hover: #f0c76b;
+            --accent-soft: rgba(226, 179, 77, 0.15);
+            --accent-glow: rgba(226, 179, 77, 0.36);
+            --accent-contrast: #1b1106;
+            --shadow-card: 0 14px 38px rgba(0, 0, 0, 0.55);
+        }
+
+        /* ==========================================================
+           2. RESET GLOBAL & LAYOUT V2 TIPO APP
+           ========================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background-color: var(--bg-main);
+            background-image: var(--bg-gradient), var(--bg-pattern);
+            background-size: 100% 100%, 16px 16px;
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            transition: var(--transition-theme);
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: calc(14px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Vistas por pestaña */
+        .tab-panel {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            animation: tabFadeIn 0.25s ease;
+        }
+        .tab-panel.active {
+            display: flex;
+        }
+        @keyframes tabFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================================
+           3. HEADER HORIZONTAL & USUARIO
+           ========================================================== */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 4px 2px;
+        }
+
+        .brand-horizontal {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .brand-logo-img {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .brand-text-group {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.12;
+        }
+
+        .brand-name {
+            font-size: 1.12rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            background: linear-gradient(135deg, var(--brand-orange-start), var(--brand-orange-end));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+        }
+
+        .brand-subtitle {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .stats-mini {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            font-size: 0.74rem;
+            font-weight: 600;
+            white-space: nowrap;
+            backdrop-filter: blur(8px);
+        }
+
+        .stat-chip strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+        .user-bar {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 0 2px;
+        }
+
+        .user-identity {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .theme-wheel-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px 4px 8px;
+            border-radius: 999px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .theme-wheel-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .theme-wheel-btn svg { color: var(--accent); transition: transform 0.4s ease; }
+        .theme-wheel-btn:hover svg { transform: rotate(65deg); }
+
+        .greeting-row { display: flex; align-items: center; gap: 4px; }
+        .greeting-text { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+
+        .btn-icon-ghost {
+            width: 30px; height: 30px; border-radius: 8px;
+            border: none; background: transparent; color: var(--text-muted);
+            display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.15s ease;
+        }
+        .btn-icon-ghost:hover { color: var(--accent); background: var(--accent-soft); }
+
+        .user-meta-right {
+            display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+        }
+
+        .save-indicator {
+            font-size: 0.68rem; font-weight: 600; color: var(--success);
+            padding: 3px 8px; border-radius: 999px;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        /* ==========================================================
+           4. TARJETAS & BOTONES BASE
+           ========================================================== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-card);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: var(--transition-theme);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .card-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-count {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 24px; height: 24px; padding: 0 8px;
+            border-radius: 999px;
+            background: var(--accent-soft); color: var(--accent);
+            font-size: 0.74rem; font-weight: 700;
+        }
+
+        .btn {
+            min-height: 44px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            padding: 0 16px;
+            font-family: var(--font-sans);
+            font-size: 0.9rem; font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+            color: var(--accent-contrast); font-weight: 700;
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+        .btn-secondary {
+            background: var(--bg-elevated); color: var(--text-primary);
+            border-color: var(--border-subtle);
+        }
+        .btn-secondary:hover { border-color: var(--border-strong); }
+        .btn-finish {
+            width: 100%; background: var(--success-soft);
+            border: 1px solid rgba(16, 185, 129, 0.35); color: var(--success);
+        }
+
+        /* ==========================================================
+           5. TARJETA HERO DE NIVEL & XP (GAMIFICACIÓN V2)
+           ========================================================== */
+        .xp-card {
+            background: linear-gradient(145deg, var(--bg-elevated), var(--bg-card));
+            border-color: var(--border-strong);
+            gap: 12px;
+        }
+        .xp-top {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        }
+        .xp-level-badge {
+            width: 48px; height: 48px; border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+            color: var(--accent-contrast);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-weight: 800; line-height: 1; flex-shrink: 0;
+            box-shadow: 0 6px 18px var(--accent-glow);
+        }
+        .xp-level-badge span { font-size: 0.62rem; text-transform: uppercase; opacity: 0.85; }
+        .xp-level-badge strong { font-size: 1.25rem; }
+        .xp-info { flex: 1; min-width: 0; }
+        .xp-rank-title { font-size: 1rem; font-weight: 800; color: var(--text-primary); }
+        .xp-numbers { font-size: 0.78rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+        .xp-numbers strong { color: var(--accent); }
+        .xp-track {
+            width: 100%; height: 10px; background: var(--bg-input);
+            border: 1px solid var(--border-subtle); border-radius: 999px; overflow: hidden;
+        }
+        .xp-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--accent-alt), var(--accent-hover));
+            border-radius: 999px;
+            box-shadow: 0 0 12px var(--accent-glow);
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* ==========================================================
+           6. MISIONES DIARIAS (DAILY QUESTS)
+           ========================================================== */
+        .quest-list { display: flex; flex-direction: column; gap: 8px; }
+        .quest-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            background: var(--bg-input); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md); padding: 10px 12px;
+            transition: border-color 0.25s ease, background-color 0.25s ease;
+        }
+        .quest-item.done {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.06);
+        }
+        .quest-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .quest-check {
+            width: 24px; height: 24px; border-radius: 50%;
+            border: 2px solid var(--border-strong);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.78rem; color: var(--accent-contrast); flex-shrink: 0;
+        }
+        .quest-item.done .quest-check {
+            background: var(--success); border-color: var(--success); color: #052e16; font-weight: 800;
+        }
+        .quest-title { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
+        .quest-sub { font-size: 0.72rem; color: var(--text-muted); }
+        .quest-xp {
+            font-size: 0.74rem; font-weight: 800; color: var(--accent);
+            background: var(--accent-soft); padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+        }
+        .quest-item.done .quest-xp { color: var(--success); background: var(--success-soft); }
+
+        /* ==========================================================
+           7. MAPA DE CALOR (28 DÍAS) & INSIGNIAS
+           ========================================================== */
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+        .heat-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 7px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.65rem; font-weight: 600; color: var(--text-muted);
+            transition: transform 0.15s ease;
+        }
+        .heat-cell.lvl-1 { background: rgba(212, 168, 79, 0.22); border-color: rgba(212, 168, 79, 0.3); color: var(--text-secondary); }
+        .heat-cell.lvl-2 { background: rgba(212, 168, 79, 0.48); border-color: rgba(212, 168, 79, 0.6); color: var(--text-primary); }
+        .heat-cell.lvl-3 { background: var(--accent); border-color: var(--accent-hover); color: var(--accent-contrast); font-weight: 800; }
+        .heat-cell.today { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .badge-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            display: flex; align-items: center; gap: 10px;
+            opacity: 0.48;
+            filter: grayscale(0.8);
+            transition: all 0.25s ease;
+        }
+        .badge-card.unlocked {
+            opacity: 1;
+            filter: none;
+            border-color: var(--border-strong);
+            background: linear-gradient(135deg, var(--accent-soft), var(--bg-input));
+            box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+        }
+        .badge-icon { font-size: 1.55rem; flex-shrink: 0; }
+        .badge-text { min-width: 0; }
+        .badge-name { font-size: 0.82rem; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+        .badge-desc { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; line-height: 1.25; }
+
+        /* ==========================================================
+           8. FRASE, TEMPORIZADOR & AUDIO
+           ========================================================== */
+        .quote-card { padding: 15px 16px; gap: 8px; }
+        .quote-top-row { display: flex; align-items: center; justify-content: space-between; }
+        .quote-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+        .btn-refresh-quote {
+            padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-subtle);
+            background: var(--bg-input); color: var(--text-secondary);
+            font-size: 0.72rem; font-weight: 600; cursor: pointer;
+        }
+        .quote-text { font-size: 0.9rem; font-style: italic; color: var(--text-primary); transition: opacity 0.2s ease; }
+        .quote-author { font-size: 0.76rem; font-weight: 600; color: var(--accent); text-align: right; transition: opacity 0.2s ease; }
+
+        .mode-toggle {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+            border-radius: 999px; background: var(--bg-input); border: 1px solid var(--border-subtle);
+        }
+        .mode-btn {
+            min-height: 34px; border-radius: 999px; border: none; background: transparent;
+            color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+        }
+        .mode-btn.active { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--border-strong); }
+
+        .preset-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+        .preset-chip {
+            min-height: 34px; padding: 0 14px; border-radius: 999px;
+            border: 1px solid var(--border-subtle); background: var(--bg-input);
+            color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+        }
+        .preset-chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+        .preset-caption { text-align: center; font-size: 0.72rem; color: var(--text-muted); margin-top: -6px; }
+
+        .timer-ring-wrap {
+            position: relative; width: 204px; height: 204px; margin: 2px auto;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .timer-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+        .timer-ring-bg { fill: none; stroke: var(--border-subtle); stroke-width: 8; }
+        .timer-ring-progress {
+            fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round;
+            filter: drop-shadow(0 0 8px var(--accent-glow));
+            transition: stroke-dashoffset 0.35s linear;
+        }
+        .timer-center { position: relative; text-align: center; }
+        .timer-display { font-size: 2.9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+        .timer-status { font-size: 0.76rem; color: var(--text-secondary); margin-top: 4px; }
+        .timer-controls { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+
+        .audio-panel {
+            background: var(--bg-input); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 10px;
+        }
+        .audio-panel-header { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); }
+        .audio-mood-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .audio-mood-btn {
+            min-height: 38px; padding: 0 8px; border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle); background: var(--bg-elevated);
+            color: var(--text-secondary); font-size: 0.78rem; font-weight: 600; cursor: pointer;
+        }
+        .audio-mood-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+        .audio-mood-btn.wide { grid-column: span 2; }
+        .audio-volume-row { display: flex; align-items: center; gap: 10px; font-size: 0.74rem; color: var(--text-muted); }
+        .audio-volume-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+        /* ==========================================================
+           9. FORMULARIOS, TRACKER, NOTAS, WISHLIST, BIBLIOTECA
+           ========================================================== */
+        .form-grid { display: flex; flex-direction: column; gap: 12px; }
+        .input-group { display: flex; flex-direction: column; gap: 5px; }
+        .input-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+        .text-input, .text-area {
+            width: 100%; min-height: 42px; background: var(--bg-input);
+            border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+            color: var(--text-primary); padding: 9px 12px; font-family: var(--font-sans);
+            font-size: 0.9rem; outline: none; color-scheme: dark;
+        }
+        .text-area { min-height: 84px; resize: vertical; }
+        .text-input:focus, .text-area:focus { border-color: var(--accent); }
+        .two-col-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .active-books-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+        .active-books-strip::-webkit-scrollbar { display: none; }
+        .book-pill {
+            flex-shrink: 0; max-width: 170px; padding: 6px 12px; border-radius: 999px;
+            border: 1px solid var(--border-subtle); background: var(--bg-input);
+            color: var(--text-secondary); font-size: 0.76rem; font-weight: 600;
+            cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .book-pill.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+        .book-pill.add-new { border-style: dashed; color: var(--text-primary); }
+
+        .page-quick-wrap { display: flex; gap: 6px; }
+        .btn-plus-pages {
+            min-width: 42px; min-height: 42px; border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong); background: var(--accent-soft);
+            color: var(--accent); font-size: 1.2rem; font-weight: 700; cursor: pointer;
+        }
+        .quick-pages-popover { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .quick-pages-popover.show { display: grid; }
+        .btn-page-step {
+            min-height: 36px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated); color: var(--text-primary); font-weight: 700; cursor: pointer;
+        }
+
+        .progress-header { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 5px; }
+        .progress-header strong { color: var(--accent); }
+        .progress-track { width: 100%; height: 10px; background: var(--bg-input); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-subtle); }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-alt), var(--accent-hover)); transition: width 0.35s ease; }
+
+        .reading-time-box, .notes-box {
+            background: var(--bg-input); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 10px;
+        }
+        .reading-time-header { display: flex; justify-content: space-between; align-items: center; }
+        .reading-time-value { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+        .quick-time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .btn-time-adjust {
+            min-height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated); color: var(--text-primary); font-weight: 600; font-size: 0.82rem; cursor: pointer;
+        }
+        .btn-time-adjust.minus:hover { border-color: var(--danger); color: var(--danger); }
+
+        .notes-form-row { display: grid; grid-template-columns: 72px 1fr auto; gap: 8px; }
+        .notes-list { display: flex; flex-direction: column; gap: 6px; }
+        .note-item {
+            display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem;
+            background: var(--bg-elevated); border-radius: var(--radius-sm); padding: 8px 10px;
+        }
+        .note-badge {
+            display: inline-block; background: var(--accent-soft); color: var(--accent);
+            font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; margin-right: 6px;
+        }
+
+        .wishlist-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+        .finished-list { display: flex; flex-direction: column; gap: 10px; }
+        .wishlist-item, .finished-item {
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+            background: var(--bg-input); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md); padding: 12px;
+        }
+        .finished-title { font-size: 0.92rem; font-weight: 700; }
+        .finished-author { font-size: 0.78rem; color: var(--text-secondary); }
+        .finished-meta { display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; }
+        .finished-time-highlight { color: var(--accent); font-weight: 700; }
+        .finished-rating-badge { padding: 1px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 0.7rem; }
+        .finished-review-text { font-size: 0.78rem; font-style: italic; color: var(--text-secondary); margin-top: 4px; }
+        .finished-actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .btn-mini-pill {
+            min-height: 28px; padding: 0 10px; border-radius: 999px;
+            border: 1px solid var(--border-subtle); background: var(--bg-elevated);
+            color: var(--text-secondary); font-size: 0.72rem; font-weight: 600; cursor: pointer;
+        }
+        .btn-mini-pill:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-start-wish {
+            min-height: 30px; padding: 0 10px; border-radius: 999px;
+            border: 1px solid var(--border-strong); background: var(--accent-soft);
+            color: var(--accent); font-size: 0.72rem; font-weight: 700; cursor: pointer;
+        }
+        .btn-delete {
+            width: 30px; height: 30px; border-radius: 8px; border: none; background: transparent;
+            color: var(--text-muted); cursor: pointer; flex-shrink: 0;
+        }
+        .btn-delete:hover { background: var(--danger-soft); color: var(--danger); }
+        .empty-state {
+            text-align: center; font-size: 0.82rem; color: var(--text-muted);
+            padding: 16px 10px; border: 1px dashed var(--border-subtle); border-radius: var(--radius-md);
+        }
+        .finished-notes-drawer { display: none; flex-direction: column; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-subtle); }
+        .finished-notes-drawer.show { display: flex; }
+
+        /* Metas */
+        .goals-list { display: flex; flex-direction: column; gap: 12px; }
+        .goal-item { display: flex; flex-direction: column; gap: 6px; }
+        .goal-top { display: flex; justify-content: space-between; font-size: 0.82rem; }
+        .goal-value strong { color: var(--accent); }
+        .goal-track { height: 12px; background: var(--bg-input); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-subtle); }
+        .goal-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-alt), var(--accent-hover)); transition: width 0.8s ease; }
+        .goal-item.done .goal-fill { background: linear-gradient(90deg, #10b981, #6ee7b7); }
+        .goal-hint { font-size: 0.7rem; color: var(--text-muted); }
+        .goals-edit { display: none; flex-direction: column; gap: 8px; background: var(--bg-input); padding: 12px; border-radius: var(--radius-md); }
+        .goals-edit.show { display: flex; }
+        .goals-edit-row { display: grid; grid-template-columns: 1fr 90px; align-items: center; gap: 10px; font-size: 0.82rem; }
+
+        /* ==========================================================
+           10. BARRA DE NAVEGACIÓN INFERIOR (APP NATIVA V2)
+           ========================================================== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+            background: rgba(12, 16, 15, 0.86);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-top: 1px solid var(--border-subtle);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            z-index: 900;
+        }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-sans);
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 6px 4px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .nav-btn .nav-icon { font-size: 1.2rem; line-height: 1; }
+        .nav-btn.active {
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        /* ==========================================================
+           11. MODALES, TOAST & FOOTER
+           ========================================================== */
+        .app-footer { text-align: center; font-size: 0.76rem; color: var(--text-muted); padding: 6px 0; }
+        .app-footer strong {
+            background: linear-gradient(135deg, var(--brand-orange-start), var(--brand-orange-end));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            font-weight: 800; letter-spacing: 0.12em;
+        }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(8, 8, 10, 0.78);
+            backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center;
+            padding: 18px; z-index: 999;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-card {
+            width: 100%; max-width: 390px; background: var(--bg-card);
+            border: 1px solid var(--border-strong); border-radius: var(--radius-xl);
+            padding: 22px 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            display: flex; flex-direction: column; align-items: center; gap: 14px;
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal-header-row { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 1.12rem; font-weight: 700; }
+        .modal-subtitle { font-size: 0.82rem; color: var(--text-secondary); }
+        .modal-close-btn {
+            width: 32px; height: 32px; border-radius: 50%;
+            border: 1px solid var(--border-subtle); background: var(--bg-input);
+            color: var(--text-secondary); cursor: pointer;
+        }
+        .modal-form { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+        .theme-list { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+        .theme-option {
+            width: 100%; display: flex; align-items: center; gap: 12px;
+            padding: 10px 12px; border-radius: var(--radius-md);
+            background: var(--bg-input); border: 1px solid var(--border-subtle);
+            color: var(--text-primary); text-align: left; cursor: pointer;
+        }
+        .theme-option.active { border-color: var(--accent); background: var(--accent-soft); }
+        .theme-swatch { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+        .achievement-stats { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .achievement-stat { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px; text-align: center; }
+        .achievement-stat strong { color: var(--accent); display: block; }
+        .achievement-stat span { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; }
+        .share-preview { width: 100%; aspect-ratio: 4/5; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); object-fit: cover; }
+
+        .backup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .google-btn {
+            width: 100%; background: #ffffff; color: #1f2937;
+            font-weight: 700; border: 1px solid #d1d5db;
+        }
+        .toast {
+            position: fixed; bottom: calc(84px + env(safe-area-inset-bottom)); left: 50%;
+            transform: translateX(-50%) translateY(14px);
+            background: var(--bg-elevated); color: var(--text-primary);
+            border: 1px solid var(--border-strong); padding: 9px 16px; border-radius: 999px;
+            font-size: 0.8rem; font-weight: 600; opacity: 0; pointer-events: none;
+            transition: all 0.25s ease; z-index: 1000; max-width: calc(100vw - 32px); text-align: center;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+    <!-- MODAL ONBOARDING -->
+    <div class="modal-overlay" id="onboardingModal" role="dialog" aria-modal="true">
+        <div class="modal-card" style="text-align:center;">
+            <div class="brand-horizontal">
+                <img src="/logo.png" alt="CREABLE" class="brand-logo-img" onerror="this.style.display='none'">
+                <div class="brand-text-group" style="text-align:left;">
+                    <span class="brand-name">CREABLE</span>
+                    <span class="brand-subtitle">Tracker de lectura</span>
+                </div>
+            </div>
+            <h2 class="modal-title">¡Bienvenido/a a tu señalador inteligente!</h2>
+            <p class="modal-subtitle">Decinos tu nombre para personalizar tu perfil y empezar a sumar XP.</p>
+            <form class="modal-form" id="onboardingForm">
+                <input type="text" id="onboardingNameInput" class="text-input" placeholder="¿Cómo te llamás?" maxlength="28" required>
+                <button type="submit" class="btn btn-primary">Empezar a leer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TEMAS -->
+    <div class="modal-overlay" id="themeModal" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div class="modal-header-row">
+                <h2 class="modal-title">Elegí tu ambiente</h2>
+                <button type="button" class="modal-close-btn" id="closeThemeModalBtn">✕</button>
+            </div>
+            <div class="theme-list" id="themeList"></div>
+        </div>
+    </div>
+
+    <!-- MODAL LOGRO / COMPARTIR -->
+    <div class="modal-overlay" id="achievementModal" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div class="modal-header-row">
+                <div>
+                    <h2 class="modal-title" id="achievementModalTitle">🎉 ¡Libro terminado!</h2>
+                    <p class="modal-subtitle" id="achievementBookLabel"></p>
+                </div>
+                <button type="button" class="modal-close-btn" id="closeAchievementModalBtn">✕</button>
+            </div>
+            <div class="achievement-stats">
+                <div class="achievement-stat"><strong id="achPages">0</strong><span>Páginas</span></div>
+                <div class="achievement-stat"><strong id="achTime">0m</strong><span>Tiempo</span></div>
+                <div class="achievement-stat"><strong id="achRating">—</strong><span>Puntaje</span></div>
+            </div>
+            <img class="share-preview" id="sharePreviewImg" alt="Vista previa">
+            <div class="input-group" style="width:100%;">
+                <label class="input-label" for="finalRatingInput">Calificación (1.00 a 5.00)</label>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <input type="number" id="finalRatingInput" class="text-input" min="1" max="5" step="0.01" placeholder="Ej: 4.75">
+                    <span id="finalStarsPreview" style="color:var(--accent);font-size:1.1rem;">☆☆☆☆☆</span>
+                </div>
+            </div>
+            <div class="input-group" style="width:100%;">
+                <label class="input-label" for="finalReviewInput">Reseña</label>
+                <textarea id="finalReviewInput" class="text-area" placeholder="¿Qué te pareció el libro?"></textarea>
+            </div>
+            <div class="modal-form">
+                <button type="button" class="btn btn-primary" id="saveAchievementBtn">💾 Guardar (+150 XP)</button>
+                <div class="two-col-grid">
+                    <button type="button" class="btn btn-secondary" id="shareAchievementBtn">📤 Compartir</button>
+                    <button type="button" class="btn btn-secondary" id="downloadAchievementBtn">🖼️ Descargar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- HEADER COMPACTO -->
+        <header class="app-header">
+            <div class="brand-horizontal">
+                <img src="/logo.png" alt="Logo CREABLE" class="brand-logo-img" onerror="this.style.display='none'">
+                <div class="brand-text-group">
+                    <span class="brand-name">CREABLE</span>
+                    <span class="brand-subtitle">Tracker de Lectura V2</span>
+                </div>
+            </div>
+            <div class="stats-mini">
+                <div class="stat-chip">🔥 <strong id="streakCount">1</strong><span id="streakLabel">d</span></div>
+                <div class="stat-chip">⭐ <strong id="headerXpCount">0</strong> XP</div>
+            </div>
+        </header>
+
+        <!-- BARRA USUARIO -->
+        <div class="user-bar">
+            <div class="user-identity">
+                <button type="button" class="theme-wheel-btn" id="openThemeModalBtn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path></svg>
+                    <span id="themeBtnLabel">Tema: Dorado</span>
+                </button>
+                <div class="greeting-row">
+                    <span class="greeting-text" id="greetingText">Hola 👋</span>
+                    <button type="button" class="btn-icon-ghost" id="editNameBtn" aria-label="Editar nombre">✎</button>
+                </div>
+            </div>
+            <div class="user-meta-right">
+                <span class="save-indicator" id="saveIndicator">● Guardado</span>
+            </div>
+        </div>
+
+        <!-- ==================================================
+             PESTAÑA 1: INICIO (XP, FRASE, MISIONES, METAS)
+             ================================================== -->
+        <div class="tab-panel active" id="tab-home">
+            <section class="card xp-card">
+                <div class="xp-top">
+                    <div class="xp-level-badge"><span>Nv</span><strong id="xpLevelNum">1</strong></div>
+                    <div class="xp-info">
+                        <div class="xp-rank-title" id="xpRankTitle">Curioso de Páginas</div>
+                        <div class="xp-numbers"><strong id="xpCurrent">0</strong> / <span id="xpNext">200</span> XP para el próximo nivel</div>
+                    </div>
+                </div>
+                <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+            </section>
+
+            <section class="card quote-card">
+                <div class="quote-top-row">
+                    <span class="quote-label" id="quoteLabel">✨ Frase</span>
+                    <button type="button" class="btn-refresh-quote" id="refreshQuoteBtn">Otra frase ↻</button>
+                </div>
+                <p class="quote-text" id="quoteText"></p>
+                <span class="quote-author" id="quoteAuthor"></span>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">⚔️ Misiones de hoy</h2>
+                    <span class="badge-count" id="questsDoneCount">0/3</span>
+                </div>
+                <div class="quest-list" id="questList"></div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🎯 Metas de lectura</h2>
+                    <button type="button" class="btn-mini-pill" id="toggleGoalsEditBtn">✎ Editar</button>
+                </div>
+                <div class="goals-edit" id="goalsEdit">
+                    <label class="goals-edit-row"><span>⏱ Minutos por día</span><input type="number" id="goalDailyMinutes" class="text-input" min="1"></label>
+                    <label class="goals-edit-row"><span>📄 Páginas por semana</span><input type="number" id="goalWeeklyPages" class="text-input" min="1"></label>
+                    <label class="goals-edit-row"><span>📚 Libros este año</span><input type="number" id="goalYearlyBooks" class="text-input" min="1"></label>
+                    <button type="button" class="btn btn-primary" id="saveGoalsBtn">Guardar metas</button>
+                </div>
+                <div class="goals-list" id="goalsList"></div>
+            </section>
+        </div>
+
+        <!-- ==================================================
+             PESTAÑA 2: LEER (TIMER, MÚSICA, LIBRO ACTUAL, NOTAS)
+             ================================================== -->
+        <div class="tab-panel" id="tab-read">
+            <section class="card">
+                <div class="mode-toggle">
+                    <button type="button" class="mode-btn" data-timer-mode="down">⏳ Regresivo</button>
+                    <button type="button" class="mode-btn" data-timer-mode="up">⏱ Progresivo</button>
+                </div>
+                <div class="preset-row" id="presetRow"></div>
+                <p class="preset-caption" id="presetCaption"></p>
+                <div class="timer-ring-wrap">
+                    <svg class="timer-ring-svg" viewBox="0 0 220 220">
+                        <circle class="timer-ring-bg" cx="110" cy="110" r="98"></circle>
+                        <circle class="timer-ring-progress" id="timerRingProgress" cx="110" cy="110" r="98"></circle>
+                    </svg>
+                    <div class="timer-center">
+                        <div class="timer-display" id="timerDisplay">25:00</div>
+                        <div class="timer-status" id="timerStatus">Listo para leer</div>
+                    </div>
+                </div>
+                <div class="timer-controls">
+                    <button type="button" class="btn btn-primary" id="startPauseBtn">▶ Empezar</button>
+                    <button type="button" class="btn btn-secondary" id="resetBtn">↺</button>
+                </div>
+                <div class="audio-panel">
+                    <div class="audio-panel-header"><span>🎼 Banda sonora</span><span id="audioStatusLabel">Apagado</span></div>
+                    <div class="audio-mood-grid">
+                        <button type="button" class="audio-mood-btn" data-mood="epic">⚔️ Fantasía Épica</button>
+                        <button type="button" class="audio-mood-btn" data-mood="medieval">🏰 Medieval Sereno</button>
+                        <button type="button" class="audio-mood-btn" data-mood="forest">🌲 Bosque &amp; Lluvia</button>
+                        <button type="button" class="audio-mood-btn" data-mood="hope">✨ Esperanza</button>
+                        <button type="button" class="audio-mood-btn wide" data-mood="sea">🌊 Olas del mar</button>
+                    </div>
+                    <div class="audio-volume-row">
+                        <span>🔈</span>
+                        <input type="range" id="audioVolumeSlider" min="0" max="1" step="0.02" value="0.45">
+                        <span>🔊</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📖 Leyendo ahora</h2>
+                    <span class="badge-count" id="activeBooksCount">1</span>
+                </div>
+                <div class="active-books-strip" id="activeBooksStrip"></div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label class="input-label" for="bookTitle">Título</label>
+                        <input type="text" id="bookTitle" class="text-input" placeholder="Ej: El nombre del viento">
+                    </div>
+                    <div class="two-col-grid">
+                        <div class="input-group"><label class="input-label" for="bookAuthor">Autor/a</label><input type="text" id="bookAuthor" class="text-input" placeholder="Ej: Patrick Rothfuss"></div>
+                        <div class="input-group"><label class="input-label" for="bookStartDate">Inicio</label><input type="date" id="bookStartDate" class="text-input"></div>
+                    </div>
+                    <div class="two-col-grid">
+                        <div class="input-group">
+                            <label class="input-label" for="currentPage">Página actual</label>
+                            <div class="page-quick-wrap">
+                                <input type="number" id="currentPage" class="text-input" min="0" value="0">
+                                <button type="button" class="btn-plus-pages" id="toggleQuickPagesBtn">+</button>
+                            </div>
+                        </div>
+                        <div class="input-group"><label class="input-label" for="totalPages">Total páginas</label><input type="number" id="totalPages" class="text-input" min="1" value="300"></div>
+                    </div>
+                    <div class="quick-pages-popover" id="quickPagesPopover">
+                        <button type="button" class="btn-page-step" data-step="1">+1</button>
+                        <button type="button" class="btn-page-step" data-step="10">+10</button>
+                        <button type="button" class="btn-page-step" data-step="50">+50</button>
+                        <button type="button" class="btn-page-step" data-step="100">+100</button>
+                    </div>
+                    <div>
+                        <div class="progress-header"><span>Progreso</span><strong id="progressPercent">0% leído</strong></div>
+                        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                    </div>
+                    <div class="reading-time-box">
+                        <div class="reading-time-header"><span style="font-size:0.78rem;color:var(--text-secondary);">⏱ Tiempo leyendo</span><span class="reading-time-value" id="bookTimeDisplay">0m</span></div>
+                        <div class="quick-time-grid">
+                            <button type="button" class="btn-time-adjust" id="add15Btn">+15m</button>
+                            <button type="button" class="btn-time-adjust" id="add30Btn">+30m</button>
+                            <button type="button" class="btn-time-adjust minus" id="sub15Btn">-15m</button>
+                            <button type="button" class="btn-time-adjust minus" id="sub1Btn">-1m</button>
+                        </div>
+                    </div>
+                    <div class="notes-box">
+                        <span class="input-label">📝 Notas por página (+5 XP c/u)</span>
+                        <div class="notes-form-row">
+                            <input type="number" id="notePageInput" class="text-input" min="1" placeholder="Pág.">
+                            <input type="text" id="noteTextInput" class="text-input" placeholder="Anotá una idea...">
+                            <button type="button" class="btn btn-secondary" id="addNoteBtn" style="padding:0 12px;">+</button>
+                        </div>
+                        <div class="notes-list" id="notesList"></div>
+                    </div>
+                    <button type="button" class="btn btn-finish" id="finishBookBtn">✓ Terminar libro (+150 XP)</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================================================
+             PESTAÑA 3: LOGROS (HEATMAP + INSIGNIAS)
+             ================================================== -->
+        <div class="tab-panel" id="tab-badges">
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📅 Constancia (últimos 28 días)</h2>
+                    <span class="badge-count" id="totalMinutesChip">0 min</span>
+                </div>
+                <div class="heatmap-grid" id="heatmapGrid"></div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🏅 Insignias desbloqueadas</h2>
+                    <span class="badge-count" id="badgesCount">0/8</span>
+                </div>
+                <div class="badges-grid" id="badgesGrid"></div>
+            </section>
+        </div>
+
+        <!-- ==================================================
+             PESTAÑA 4: BIBLIOTECA (TERMINADOS, WISHLIST, BACKUP)
+             ================================================== -->
+        <div class="tab-panel" id="tab-library">
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">⭐ Lista de deseos</h2>
+                    <span class="badge-count" id="wishlistCount">0</span>
+                </div>
+                <div class="wishlist-form">
+                    <input type="text" id="wishlistTitleInput" class="text-input" placeholder="Próximo libro...">
+                    <button type="button" class="btn btn-secondary" id="addWishlistBtn">Agregar</button>
+                </div>
+                <div class="finished-list" id="wishlistList"></div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🏆 Libros terminados</h2>
+                    <span class="badge-count" id="finishedCount">0</span>
+                </div>
+                <div class="finished-list" id="finishedList"></div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">☁️ Tus datos seguros</h2>
+                </div>
+                <p style="font-size:0.78rem;color:var(--text-secondary);">Guardá una copia de seguridad en tu celular o preparate para sincronizar en la nube con tu cuenta de Google.</p>
+                <div class="backup-row">
+                    <button type="button" class="btn btn-secondary" id="exportBackupBtn">⬇ Exportar copia</button>
+                    <button type="button" class="btn btn-secondary" id="importBackupBtn">⬆ Importar copia</button>
+                </div>
+                <input type="file" id="importFileInput" accept=".json" style="display:none;">
+                <button type="button" class="btn google-btn" id="googleSyncBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.74 12.27c0-.85-.07-1.68-.22-2.48H12v4.69h6.59c-.28 1.52-1.14 2.81-2.42 3.67v3.04h3.92c2.29-2.11 3.65-5.22 3.65-8.92z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.92-3.04c-1.08.73-2.47 1.16-4.01 1.16-3.08 0-5.69-2.08-6.62-4.88H1.33v3.07C3.31 21.33 7.36 24 12 24z"/><path fill="#FBBC05" d="M5.38 14.33A7.2 7.2 0 0 1 5 12c0-.81.14-1.6.38-2.33V6.6H1.33A12 12 0 0 0 0 12c0 1.94.46 3.77 1.33 5.4l4.05-3.07z"/><path fill="#EA4335" d="M12 4.79c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.36 0 3.31 2.67 1.33 6.6l4.05 3.07c.93-2.8 3.54-4.88 6.62-4.88z"/></svg>
+                    Conectar con Google (Próximamente)
+                </button>
+            </section>
+        </div>
+
+        <footer class="app-footer"><strong>@Creable3D</strong></footer>
+    </div>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+        <button type="button" class="nav-btn active" data-tab="home"><span class="nav-icon">🏠</span>Inicio</button>
+        <button type="button" class="nav-btn" data-tab="read"><span class="nav-icon">⏱</span>Leer</button>
+        <button type="button" class="nav-btn" data-tab="badges"><span class="nav-icon">🏅</span>Logros</button>
+        <button type="button" class="nav-btn" data-tab="library"><span class="nav-icon">📚</span>Biblioteca</button>
+    </nav>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+        /* ==========================================================
+           1. ESTADO, PERSISTENCIA & UTILIDADES
+           ========================================================== */
+        const STORAGE_KEY = 'creable_reading_tracker_v2';
+        const CACHE_NAME = 'creable-tracker-vault-v1';
+
+        const THEMES = {
+            fantasia: { id: 'fantasia', name: 'Dorado', icon: '✨', dot: '#d4a84f', desc: 'Dorado antiguo sobre verde oscuro', swatch: 'linear-gradient(135deg, #0b1311, #d4a84f)', quotes: [{ text: 'No todos los que vagan están perdidos.', author: 'J. R. R. Tolkien' }] },
+            manga: { id: 'manga', name: 'Rojo', icon: '🖋️', dot: '#e63946', desc: 'Rojo intenso con alto contraste', swatch: 'linear-gradient(135deg, #101012, #e63946)', quotes: [{ text: 'Un lector vive mil vidas antes de morir.', author: 'George R. R. Martin' }] },
+            paisajes: { id: 'paisajes', name: 'Verde', icon: '🌲', dot: '#7ec4a5', desc: 'Verde salvia sobre azul noche', swatch: 'linear-gradient(135deg, #0f1720, #7ec4a5)', quotes: [{ text: 'Para viajar lejos, no hay mejor nave que un libro.', author: 'Emily Dickinson' }] },
+            animales: { id: 'animales', name: 'Naranja', icon: '🍂', dot: '#e59852', desc: 'Naranja ámbar, cálido y relajado', swatch: 'linear-gradient(135deg, #181611, #e59852)', quotes: [{ text: 'Lo esencial es invisible a los ojos.', author: 'Antoine de Saint-Exupéry' }] },
+            harrypotter: { id: 'harrypotter', name: 'Granate', icon: '🕯️', dot: '#8a1c2e', desc: 'Granate profundo con detalles en oro', swatch: 'linear-gradient(135deg, #160c12, #e2b34d)', quotes: [{ text: 'Las palabras son nuestra más inagotable fuente de magia.', author: 'J. K. Rowling' }] }
+        };
+
+        const RANKS = [
+            'Curioso de Páginas', 'Explorador de Capítulos', 'Viajero Literario',
+            'Guardián de Historias', 'Cronista Nocturno', 'Sabio de la Biblioteca',
+            'Arquitecto de Mundos', 'Leyenda Literaria'
+        ];
+
+        function isoOf(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+        function todayISO() { return isoOf(new Date()); }
+        function parseISODateLocal(iso) {
+            const p = String(iso || '').split('-').map(n => parseInt(n, 10));
+            return (p.length !== 3 || p.some(isNaN)) ? new Date() : new Date(p[0], p[1] - 1, p[2]);
+        }
+        function createEmptyBook(title = '') {
+            return { id: `book_${Date.now()}_${Math.floor(Math.random() * 1000)}`, title, author: '', startDate: todayISO(), currentPage: 0, totalPages: 300, secondsRead: 0, notes: [] };
+        }
+        function escapeHtml(s) {
+            return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        function formatDuration(sec) {
+            const s = Math.max(0, Math.floor(sec || 0));
+            const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+            if (h > 0) return `${h}h ${m}m`;
+            return m > 0 ? `${m}m` : `${s}s`;
+        }
+        function formatDisplayDate(iso) {
+            const p = String(iso || '').split('-');
+            return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : (iso || '');
+        }
+
+        let toastTimer = null;
+        const toastEl = document.getElementById('toast');
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+        }
+
+        const defaultState = {
+            userName: '', theme: 'fantasia', streak: 1, lastReadDate: todayISO(),
+            activeBooks: [createEmptyBook()], activeBookId: '', wishlist: [], finishedBooks: [],
+            goals: { dailyMinutes: 30, weeklyPages: 150, yearlyBooks: 12 },
+            dailyLog: {}, goalsCelebrated: {}, questRewarded: {}, timerMode: 'down', timerMinutes: 25
+        };
+        defaultState.activeBookId = defaultState.activeBooks[0].id;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+            } catch { return { ...defaultState }; }
+        }
+        let state = loadState();
+        let activeThemeId = THEMES[state.theme] ? state.theme : 'fantasia';
+
+        function ensureState() {
+            if (!Array.isArray(state.activeBooks) || !state.activeBooks.length) {
+                const b = createEmptyBook(); state.activeBooks = [b]; state.activeBookId = b.id;
+            }
+            if (!state.activeBooks.some(b => b.id === state.activeBookId)) state.activeBookId = state.activeBooks[0].id;
+            if (!Array.isArray(state.wishlist)) state.wishlist = [];
+            if (!Array.isArray(state.finishedBooks)) state.finishedBooks = [];
+            state.goals = { ...defaultState.goals, ...(state.goals || {}) };
+            if (!state.dailyLog) state.dailyLog = {};
+            if (!state.goalsCelebrated) state.goalsCelebrated = {};
+            if (!state.questRewarded) state.questRewarded = {};
+        }
+        function getActiveBook() { ensureState(); return state.activeBooks.find(b => b.id === state.activeBookId) || state.activeBooks[0]; }
+
+        function saveState() {
+            try {
+                const str = JSON.stringify(state);
+                localStorage.setItem(STORAGE_KEY, str);
+                if ('caches' in window && window.isSecureContext) {
+                    caches.open(CACHE_NAME).then(c => c.put('/__creable_state__', new Response(str, { headers: { 'Content-Type': 'application/json' } }))).catch(() => {});
+                }
+            } catch {}
+            renderGamification();
+        }
+
+        function updateStreak() {
+            const today = todayISO();
+            if (state.lastReadDate === today) return;
+            const diff = Math.round((parseISODateLocal(today) - parseISODateLocal(state.lastReadDate || today)) / 86400000);
+            state.streak = diff === 1 ? (state.streak || 0) + 1 : 1;
+            state.lastReadDate = today;
+            renderGreeting();
+        }
+
+        /* ==========================================================
+           2. NAVEGACIÓN POR PESTAÑAS
+           ========================================================== */
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                if (tab === 'badges') renderGamification();
+            });
+        });
+
+        /* ==========================================================
+           3. ONBOARDING & TEMAS
+           ========================================================== */
+        const onboardingModal = document.getElementById('onboardingModal');
+        const onboardingNameInput = document.getElementById('onboardingNameInput');
+        function renderGreeting() {
+            document.getElementById('greetingText').textContent = state.userName ? `Hola, ${state.userName} 👋` : 'Hola 👋';
+            document.getElementById('streakCount').textContent = String(Math.max(1, state.streak || 1));
+        }
+        document.getElementById('onboardingForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const v = onboardingNameInput.value.trim();
+            if (!v) return;
+            state.userName = v; saveState(); renderGreeting();
+            onboardingModal.classList.remove('show');
+            showToast(`¡Bienvenido/a, ${v}!`);
+        });
+        document.getElementById('editNameBtn').addEventListener('click', () => {
+            onboardingNameInput.value = state.userName || '';
+            onboardingModal.classList.add('show');
+        });
+
+        const themeModal = document.getElementById('themeModal');
+        function applyTheme(id, persist = true) {
+            const t = THEMES[id] || THEMES.fantasia;
+            activeThemeId = t.id;
+            document.documentElement.setAttribute('data-theme', t.id);
+            document.getElementById('themeBtnLabel').textContent = `Tema: ${t.name}`;
+            if (persist) { state.theme = t.id; saveState(); showToast(`Tema: ${t.name}`); }
+            renderQuote(false);
+        }
+        document.getElementById('openThemeModalBtn').addEventListener('click', () => {
+            const list = document.getElementById('themeList');
+            list.innerHTML = Object.values(THEMES).map(t => `
+                <button type="button" class="theme-option ${t.id === activeThemeId ? 'active' : ''}" data-tid="${t.id}">
+                    <span class="theme-swatch" style="background:${t.swatch};">${t.icon}</span>
+                    <span style="flex:1;"><strong style="display:block;font-size:0.9rem;">${t.name}</strong><small style="color:var(--text-secondary);">${t.desc}</small></span>
+                </button>`).join('');
+            list.querySelectorAll('[data-tid]').forEach(b => b.addEventListener('click', () => { applyTheme(b.dataset.tid, true); themeModal.classList.remove('show'); }));
+            themeModal.classList.add('show');
+        });
+        document.getElementById('closeThemeModalBtn').addEventListener('click', () => themeModal.classList.remove('show'));
+
+        /* ==========================================================
+           4. GAMIFICACIÓN: XP, NIVELES, MISIONES, HEATMAP & INSIGNIAS
+           ========================================================== */
+        function calcTotals() {
+            const activeSecs = state.activeBooks.reduce((a, b) => a + (b.secondsRead || 0), 0);
+            const finSecs = state.finishedBooks.reduce((a, b) => a + (b.totalSeconds || 0), 0);
+            const totalMinutes = Math.floor((activeSecs + finSecs) / 60);
+            const totalNotes = state.activeBooks.reduce((a, b) => a + (b.notes?.length || 0), 0) + state.finishedBooks.reduce((a, b) => a + (b.notes?.length || 0), 0);
+            const totalPages = state.activeBooks.reduce((a, b) => a + (parseInt(b.currentPage, 10) || 0), 0) + state.finishedBooks.reduce((a, b) => a + (parseInt(b.totalPages, 10) || 0), 0);
+            const questBonus = Object.values(state.questRewarded || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+            const xp = totalMinutes * 2 + totalPages + totalNotes * 5 + state.finishedBooks.length * 150 + questBonus;
+            return { totalMinutes, totalNotes, totalPages, xp, finishedCount: state.finishedBooks.length };
+        }
+
+        function getBadges(totals) {
+            return [
+                { icon: '🌱', name: 'Primer Paso', desc: 'Leé al menos 15 minutos', ok: totals.totalMinutes >= 15 },
+                { icon: '🔥', name: 'En Llamas', desc: 'Racha de 3 días seguidos', ok: (state.streak || 0) >= 3 },
+                { icon: '📖', name: 'Cien Páginas', desc: 'Superá las 100 págs leídas', ok: totals.totalPages >= 100 },
+                { icon: '📝', name: 'Escriba', desc: 'Guardá 5 notas por página', ok: totals.totalNotes >= 5 },
+                { icon: '🏆', name: 'Primer Final', desc: 'Terminá 1 libro completo', ok: totals.finishedCount >= 1 },
+                { icon: '⭐', name: 'Crítico', desc: 'Reseñá un libro terminado', ok: state.finishedBooks.some(b => (b.review || '').length > 5) },
+                { icon: '⏱️', name: 'Maratonista', desc: 'Alcanzá 300 min leídos', ok: totals.totalMinutes >= 300 },
+                { icon: '👑', name: 'Coleccionista', desc: 'Terminá 5 libros', ok: totals.finishedCount >= 5 }
+            ];
+        }
+
+        function renderGamification() {
+            const totals = calcTotals();
+            const level = Math.floor(totals.xp / 200) + 1;
+            const xpInLevel = totals.xp % 200;
+            const rankName = RANKS[Math.min(RANKS.length - 1, level - 1)];
+
+            document.getElementById('headerXpCount').textContent = String(totals.xp);
+            document.getElementById('xpLevelNum').textContent = String(level);
+            document.getElementById('xpRankTitle').textContent = rankName;
+            document.getElementById('xpCurrent').textContent = String(xpInLevel);
+            document.getElementById('xpNext').textContent = '200';
+            document.getElementById('xpFill').style.width = `${Math.min(100, (xpInLevel / 200) * 100)}%`;
+            document.getElementById('totalMinutesChip').textContent = `${totals.totalMinutes} min`;
+
+            // Misiones diarias
+            const today = todayISO();
+            const log = state.dailyLog[today] || { s: 0, p: 0 };
+            const todayMin = Math.floor((log.s || 0) / 60);
+            const todayNotes = state.activeBooks.reduce((a, b) => a + (b.notes || []).filter(n => n.date === today).length, 0);
+            const quests = [
+                { key: `q_min_${today}`, title: 'Leer 15 minutos hoy', sub: `${todayMin}/15 min`, xp: 30, ok: todayMin >= 15 },
+                { key: `q_pag_${today}`, title: 'Avanzar 10 páginas hoy', sub: `${Math.max(0, log.p || 0)}/10 págs`, xp: 25, ok: (log.p || 0) >= 10 },
+                { key: `q_not_${today}`, title: 'Anotar 1 idea o cita', sub: `${todayNotes}/1 nota`, xp: 20, ok: todayNotes >= 1 }
+            ];
+            let doneCount = 0;
+            document.getElementById('questList').innerHTML = quests.map(q => {
+                if (q.ok) {
+                    doneCount++;
+                    if (!state.questRewarded[q.key]) {
+                        state.questRewarded[q.key] = q.xp;
+                        showToast(`🎉 Misión cumplida: +${q.xp} XP`);
+                    }
+                }
+                return `
+                    <div class="quest-item ${q.ok ? 'done' : ''}">
+                        <div class="quest-left">
+                            <div class="quest-check">${q.ok ? '✓' : ''}</div>
+                            <div><div class="quest-title">${q.title}</div><div class="quest-sub">${q.sub}</div></div>
+                        </div>
+                        <span class="quest-xp">+${q.xp} XP</span>
+                    </div>`;
+            }).join('');
+            document.getElementById('questsDoneCount').textContent = `${doneCount}/3`;
+
+            // Heatmap 28 días
+            const hm = document.getElementById('heatmapGrid');
+            const cells = [];
+            for (let i = 27; i >= 0; i--) {
+                const d = new Date(); d.setDate(d.getDate() - i);
+                const k = isoOf(d);
+                const mins = Math.floor(((state.dailyLog[k]?.s) || 0) / 60);
+                const cls = mins >= 30 ? 'lvl-3' : mins >= 15 ? 'lvl-2' : mins > 0 ? 'lvl-1' : '';
+                cells.push(`<div class="heat-cell ${cls} ${i === 0 ? 'today' : ''}" title="${k}: ${mins} min">${d.getDate()}</div>`);
+            }
+            hm.innerHTML = cells.join('');
+
+            // Insignias
+            const badges = getBadges(totals);
+            const unlockedCount = badges.filter(b => b.ok).length;
+            document.getElementById('badgesCount').textContent = `${unlockedCount}/${badges.length}`;
+            document.getElementById('badgesGrid').innerHTML = badges.map(b => `
+                <div class="badge-card ${b.ok ? 'unlocked' : ''}">
+                    <span class="badge-icon">${b.icon}</span>
+                    <div class="badge-text">
+                        <div class="badge-name">${b.name}</div>
+                        <div class="badge-desc">${b.desc}</div>
+                    </div>
+                </div>`).join('');
+        }
+
+        /* ==========================================================
+           5. FRASES LITERARIAS
+           ========================================================== */
+        const QUOTES = [
+            { text: "Un lector vive mil vidas antes de morir. Aquel que nunca lee vive solo una.", author: "George R. R. Martin" },
+            { text: "No todos los que vagan están perdidos.", author: "J. R. R. Tolkien" },
+            { text: "Las palabras son nuestra más inagotable fuente de magia.", author: "J. K. Rowling" },
+            { text: "Lo esencial es invisible a los ojos.", author: "Antoine de Saint-Exupéry" },
+            { text: "Siempre imaginé que el Paraíso sería algún tipo de biblioteca.", author: "Jorge Luis Borges" },
+            { text: "Para viajar lejos, no hay mejor nave que un libro.", author: "Emily Dickinson" },
+            { text: "Leer es resistir.", author: "Mario Benedetti" },
+            { text: "El miedo mata la mente.", author: "Frank Herbert" },
+            { text: "La imaginación es más importante que el conocimiento.", author: "Albert Einstein" },
+            { text: "Un cuarto sin libros es como un cuerpo sin alma.", author: "Cicerón" },
+            { text: "Cada libro tiene alma.", author: "Carlos Ruiz Zafón" },
+            { text: "La felicidad de tu vida depende de la calidad de tus pensamientos.", author: "Marco Aurelio" },
+            { text: "La disciplina es el puente entre metas y logros.", author: "Jim Rohn" },
+            { text: "Sin prisa, pero sin pausa.", author: "Goethe" },
+            { text: "Un viaje de mil millas comienza con un solo paso.", author: "Lao-Tsé" }
+        ];
+        let qIdx = 0;
+        function renderQuote(next = false) {
+            const t = THEMES[activeThemeId];
+            const list = [...t.quotes, ...QUOTES];
+            if (next) qIdx = Math.floor(Math.random() * list.length);
+            const q = list[qIdx % list.length];
+            document.getElementById('quoteLabel').textContent = `${t.icon} Frase`;
+            document.getElementById('quoteText').textContent = q.text;
+            document.getElementById('quoteAuthor').textContent = `— ${q.author}`;
+        }
+        document.getElementById('refreshQuoteBtn').addEventListener('click', () => renderQuote(true));
+
+        /* ==========================================================
+           6. AUDIO AMBIENTAL (WEB AUDIO API: ÉPICA, MEDIEVAL, BOSQUE, ESPERANZA, MAR)
+           ========================================================== */
+        let audioCtx = null, masterGain = null, activeNodes = [], synthTimer = null, activeMood = null;
+        const audioBtns = document.querySelectorAll('.audio-mood-btn');
+        function ensureAudio() {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            if (!audioCtx) {
+                audioCtx = new AC();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = parseFloat(document.getElementById('audioVolumeSlider').value) * 0.5;
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            return audioCtx;
+        }
+        document.getElementById('audioVolumeSlider').addEventListener('input', e => {
+            if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(parseFloat(e.target.value) * 0.5, audioCtx.currentTime, 0.08);
+        });
+        function stopAudio() {
+            clearInterval(synthTimer); synthTimer = null;
+            activeNodes.forEach(n => { try { n.stop?.(); n.disconnect?.(); } catch {} });
+            activeNodes = []; activeMood = null;
+            audioBtns.forEach(b => b.classList.remove('active'));
+            document.getElementById('audioStatusLabel').textContent = 'Apagado';
+        }
+        audioBtns.forEach(btn => btn.addEventListener('click', () => {
+            const mood = btn.dataset.mood;
+            if (activeMood === mood) { stopAudio(); return; }
+            stopAudio();
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            activeMood = mood;
+            btn.classList.add('active');
+            document.getElementById('audioStatusLabel').textContent = btn.textContent.trim();
+
+            if (mood === 'sea' || mood === 'forest') {
+                const len = ctx.sampleRate * 4;
+                const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+                const d = buf.getChannelData(0);
+                let last = 0;
+                for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3; }
+                const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+                const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = mood === 'sea' ? 380 : 620;
+                const g = ctx.createGain(); g.gain.value = 0.6;
+                src.connect(f); f.connect(g); g.connect(masterGain); src.start();
+                activeNodes.push(src, f, g);
+                if (mood === 'sea') {
+                    synthTimer = setInterval(() => {
+                        const t = ctx.currentTime;
+                        g.gain.linearRampToValueAtTime(0.95, t + 2.5);
+                        g.gain.linearRampToValueAtTime(0.25, t + 6.5);
+                    }, 7000);
+                }
+            } else {
+                const freqs = mood === 'epic' ? [146.83, 220, 261.63] : mood === 'medieval' ? [196, 246.94, 293.66] : [174.61, 220, 261.63];
+                const playChord = () => {
+                    const now = ctx.currentTime;
+                    freqs.forEach(fr => {
+                        const osc = ctx.createOscillator(); osc.type = 'triangle'; osc.frequency.value = fr;
+                        const g = ctx.createGain();
+                        g.gain.setValueAtTime(0.0001, now);
+                        g.gain.linearRampToValueAtTime(0.06, now + 1.4);
+                        g.gain.linearRampToValueAtTime(0.0001, now + 4.4);
+                        osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 4.6);
+                    });
+                };
+                playChord();
+                synthTimer = setInterval(playChord, 4200);
+            }
+        }));
+
+        /* ==========================================================
+           7. TEMPORIZADOR (REGRESIVO / PROGRESIVO)
+           ========================================================== */
+        const READ_PRESETS = [15, 25, 45, 60];
+        let timerMode = state.timerMode === 'up' ? 'up' : 'down';
+        let selectedMinutes = state.timerMinutes || 25;
+        let totalSeconds = selectedMinutes * 60, elapsedSeconds = 0, isRunning = false, intervalId = null, lastTickMs = 0;
+        const ring = document.getElementById('timerRingProgress');
+        const CIRC = 2 * Math.PI * 98;
+        ring.style.strokeDasharray = `${CIRC}`;
+
+        function formatClock(s) {
+            const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+            return h > 0 ? `${h}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+        }
+        function renderPresets() {
+            const row = document.getElementById('presetRow');
+            row.innerHTML = READ_PRESETS.map(m => `<button type="button" class="preset-chip ${m === selectedMinutes ? 'active' : ''}" data-m="${m}">${m}m</button>`).join('');
+            row.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
+                selectedMinutes = parseInt(b.dataset.m, 10); state.timerMinutes = selectedMinutes;
+                totalSeconds = selectedMinutes * 60; if (timerMode === 'down') elapsedSeconds = 0;
+                renderPresets(); updateTimerUI(); saveState();
+            }));
+            document.querySelectorAll('[data-timer-mode]').forEach(b => b.classList.toggle('active', b.dataset.timerMode === timerMode));
+            document.getElementById('presetCaption').textContent = timerMode === 'up' ? `Cronómetro libre · anillo en ${selectedMinutes}m` : 'Elegí la duración de la sesión';
+        }
+        function updateTimerUI() {
+            const rem = Math.max(0, totalSeconds - elapsedSeconds);
+            document.getElementById('timerDisplay').textContent = timerMode === 'up' ? formatClock(elapsedSeconds) : formatClock(rem);
+            const frac = timerMode === 'up' ? Math.min(1, elapsedSeconds / totalSeconds) : rem / totalSeconds;
+            ring.style.strokeDashoffset = `${CIRC * (1 - frac)}`;
+            document.getElementById('timerStatus').textContent = isRunning ? 'Leyendo…' : elapsedSeconds === 0 ? 'Listo para leer' : 'En pausa';
+        }
+        function logReading({ seconds = 0, pages = 0 }) {
+            const k = todayISO();
+            const e = state.dailyLog[k] || { s: 0, p: 0 };
+            e.s = Math.max(0, (e.s || 0) + seconds); e.p = (e.p || 0) + pages;
+            state.dailyLog[k] = e;
+        }
+        document.querySelectorAll('[data-timer-mode]').forEach(b => b.addEventListener('click', () => {
+            timerMode = b.dataset.timerMode; state.timerMode = timerMode; elapsedSeconds = 0;
+            renderPresets(); updateTimerUI(); saveState();
+        }));
+        document.getElementById('startPauseBtn').addEventListener('click', () => {
+            if (isRunning) {
+                isRunning = false; clearInterval(intervalId);
+                document.getElementById('startPauseBtn').textContent = '▶ Seguir';
+                saveState(); updateTimerUI();
+            } else {
+                ensureAudio(); isRunning = true; lastTickMs = Date.now();
+                document.getElementById('startPauseBtn').textContent = '⏸ Pausar';
+                intervalId = setInterval(() => {
+                    const now = Date.now(); const d = Math.floor((now - lastTickMs) / 1000);
+                    if (d < 1) return; lastTickMs += d * 1000;
+                    elapsedSeconds += d;
+                    const book = getActiveBook(); book.secondsRead = (book.secondsRead || 0) + d;
+                    logReading({ seconds: d }); updateStreak();
+                    if (elapsedSeconds % 10 === 0) saveState();
+                    renderBookTime(); renderGoals(); updateTimerUI();
+                    if (timerMode === 'down' && elapsedSeconds >= totalSeconds) {
+                        isRunning = false; clearInterval(intervalId);
+                        document.getElementById('startPauseBtn').textContent = '▶ Empezar';
+                        elapsedSeconds = 0; saveState(); updateTimerUI();
+                        showToast(`¡Sesión de ${selectedMinutes}m completada!`);
+                    }
+                }, 250);
+            }
+        });
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            isRunning = false; clearInterval(intervalId); elapsedSeconds = 0;
+            document.getElementById('startPauseBtn').textContent = '▶ Empezar'; updateTimerUI();
+        });
+
+        /* ==========================================================
+           8. METAS, MULTI-LIBRO, NOTAS, WISHLIST, BIBLIOTECA & BACKUP
+           ========================================================== */
+        function renderGoals() {
+            const g = state.goals, today = todayISO(), now = new Date();
+            const dLog = state.dailyLog[today] || { s: 0, p: 0 };
+            const ws = new Date(); ws.setDate(ws.getDate() - ((ws.getDay() + 6) % 7));
+            const wsIso = isoOf(ws);
+            let wp = 0; Object.keys(state.dailyLog).forEach(k => { if (k >= wsIso && k <= today) wp += state.dailyLog[k].p || 0; });
+            const yb = state.finishedBooks.filter(b => String(b.finishDate || '').startsWith(String(now.getFullYear()))).length;
+            const items = [
+                { n: '⏱ Minutos hoy', v: Math.floor((dLog.s || 0) / 60), t: g.dailyMinutes, u: 'min' },
+                { n: '📄 Páginas semana', v: wp, t: g.weeklyPages, u: 'págs' },
+                { n: `📚 Libros ${now.getFullYear()}`, v: yb, t: g.yearlyBooks, u: 'libros' }
+            ];
+            document.getElementById('goalsList').innerHTML = items.map(it => {
+                const pct = Math.min(100, (it.v / Math.max(1, it.t)) * 100);
+                return `<div class="goal-item ${it.v >= it.t ? 'done' : ''}">
+                    <div class="goal-top"><span>${it.n}</span><span class="goal-value"><strong>${it.v}</strong> / ${it.t} ${it.u}</span></div>
+                    <div class="goal-track"><div class="goal-fill" style="width:${pct}%"></div></div>
+                </div>`;
+            }).join('');
+        }
+        document.getElementById('toggleGoalsEditBtn').addEventListener('click', () => {
+            const box = document.getElementById('goalsEdit');
+            box.classList.toggle('show');
+            document.getElementById('goalDailyMinutes').value = state.goals.dailyMinutes;
+            document.getElementById('goalWeeklyPages').value = state.goals.weeklyPages;
+            document.getElementById('goalYearlyBooks').value = state.goals.yearlyBooks;
+        });
+        document.getElementById('saveGoalsBtn').addEventListener('click', () => {
+            state.goals.dailyMinutes = Math.max(1, parseInt(document.getElementById('goalDailyMinutes').value, 10) || 30);
+            state.goals.weeklyPages = Math.max(1, parseInt(document.getElementById('goalWeeklyPages').value, 10) || 150);
+            state.goals.yearlyBooks = Math.max(1, parseInt(document.getElementById('goalYearlyBooks').value, 10) || 12);
+            document.getElementById('goalsEdit').classList.remove('show');
+            saveState(); renderGoals(); showToast('Metas guardadas');
+        });
+
+        function renderBookTime() { document.getElementById('bookTimeDisplay').textContent = formatDuration(getActiveBook().secondsRead || 0); }
+        function renderBookTracker() {
+            ensureState(); const book = getActiveBook();
+            document.getElementById('activeBooksCount').textContent = String(state.activeBooks.length);
+            const strip = document.getElementById('activeBooksStrip');
+            strip.innerHTML = state.activeBooks.map(b => `<button type="button" class="book-pill ${b.id === state.activeBookId ? 'active' : ''}" data-bid="${b.id}">${escapeHtml(b.title || 'Sin título')}</button>`).join('') + `<button type="button" class="book-pill add-new" id="addBookPill">+ Nuevo</button>`;
+            strip.querySelectorAll('[data-bid]').forEach(b => b.addEventListener('click', () => { state.activeBookId = b.dataset.bid; saveState(); renderBookTracker(); }));
+            document.getElementById('addBookPill').addEventListener('click', () => { const nb = createEmptyBook(); state.activeBooks.push(nb); state.activeBookId = nb.id; saveState(); renderBookTracker(); });
+
+            document.getElementById('bookTitle').value = book.title || '';
+            document.getElementById('bookAuthor').value = book.author || '';
+            document.getElementById('bookStartDate').value = book.startDate || todayISO();
+            document.getElementById('currentPage').value = book.currentPage || 0;
+            document.getElementById('totalPages').value = book.totalPages || 300;
+            const pct = Math.min(100, Math.round(((book.currentPage || 0) / Math.max(1, book.totalPages || 1)) * 100));
+            document.getElementById('progressPercent').textContent = `${pct}% leído`;
+            document.getElementById('progressFill').style.width = `${pct}%`;
+            renderBookTime();
+
+            const nList = document.getElementById('notesList');
+            const notes = book.notes || [];
+            nList.innerHTML = notes.length ? notes.map((n, i) => `<div class="note-item"><div><span class="note-badge">Pág. ${n.page}</span>${escapeHtml(n.text)}</div><button type="button" class="btn-delete" data-ni="${i}">✕</button></div>`).join('') : '<div style="font-size:0.76rem;color:var(--text-muted);text-align:center;">Sin notas todavía.</div>';
+            nList.querySelectorAll('[data-ni]').forEach(b => b.addEventListener('click', () => { book.notes.splice(parseInt(b.dataset.ni, 10), 1); saveState(); renderBookTracker(); }));
+        }
+
+        ['bookTitle', 'bookAuthor'].forEach(id => document.getElementById(id).addEventListener('input', e => {
+            getActiveBook()[id === 'bookTitle' ? 'title' : 'author'] = e.target.value; saveState();
+            if (id === 'bookTitle') renderBookTracker();
+        }));
+        document.getElementById('bookStartDate').addEventListener('change', e => { getActiveBook().startDate = e.target.value; saveState(); });
+        document.getElementById('currentPage').addEventListener('change', e => {
+            const b = getActiveBook(); const prev = b.currentPage || 0;
+            b.currentPage = Math.max(0, parseInt(e.target.value, 10) || 0);
+            logReading({ pages: b.currentPage - prev }); updateStreak(); saveState(); renderBookTracker(); renderGoals();
+        });
+        document.getElementById('totalPages').addEventListener('change', e => { getActiveBook().totalPages = Math.max(1, parseInt(e.target.value, 10) || 1); saveState(); renderBookTracker(); });
+        document.getElementById('toggleQuickPagesBtn').addEventListener('click', () => document.getElementById('quickPagesPopover').classList.toggle('show'));
+        document.querySelectorAll('[data-step]').forEach(btn => btn.addEventListener('click', () => {
+            const s = parseInt(btn.dataset.step, 10), b = getActiveBook();
+            b.currentPage = Math.min(b.totalPages || 9999, (b.currentPage || 0) + s);
+            logReading({ pages: s }); updateStreak(); saveState(); renderBookTracker(); renderGoals();
+            showToast(`+${s} págs sumadas`);
+        }));
+        function adjMin(m) {
+            const b = getActiveBook(); const prev = b.secondsRead || 0;
+            b.secondsRead = Math.max(0, prev + m * 60);
+            logReading({ seconds: b.secondsRead - prev }); if (m > 0) updateStreak();
+            saveState(); renderBookTime(); renderGoals();
+        }
+        document.getElementById('add15Btn').addEventListener('click', () => adjMin(15));
+        document.getElementById('add30Btn').addEventListener('click', () => adjMin(30));
+        document.getElementById('sub15Btn').addEventListener('click', () => adjMin(-15));
+        document.getElementById('sub1Btn').addEventListener('click', () => adjMin(-1));
+        document.getElementById('addNoteBtn').addEventListener('click', () => {
+            const txt = document.getElementById('noteTextInput').value.trim(); if (!txt) return;
+            const b = getActiveBook();
+            const pg = Math.max(1, parseInt(document.getElementById('notePageInput').value, 10) || b.currentPage || 1);
+            b.notes = b.notes || []; b.notes.unshift({ page: pg, text: txt, date: todayISO() });
+            document.getElementById('noteTextInput').value = ''; document.getElementById('notePageInput').value = '';
+            saveState(); renderBookTracker(); showToast('Nota guardada (+5 XP)');
+        });
+
+        function renderWishlist() {
+            document.getElementById('wishlistCount').textContent = String(state.wishlist.length);
+            const el = document.getElementById('wishlistList');
+            el.innerHTML = state.wishlist.length ? state.wishlist.map((w, i) => `
+                <div class="wishlist-item">
+                    <span class="finished-title">${escapeHtml(w.title)}</span>
+                    <div style="display:flex;gap:6px;"><button type="button" class="btn-start-wish" data-sw="${i}">Empezar</button><button type="button" class="btn-delete" data-dw="${i}">✕</button></div>
+                </div>`).join('') : '<div class="empty-state">Tu lista de deseos está vacía.</div>';
+            el.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => {
+                const it = state.wishlist.splice(parseInt(b.dataset.sw, 10), 1)[0];
+                const nb = createEmptyBook(it.title); state.activeBooks.push(nb); state.activeBookId = nb.id;
+                saveState(); renderWishlist(); renderBookTracker(); showToast(`Empezaste "${it.title}"`);
+            }));
+            el.querySelectorAll('[data-dw]').forEach(b => b.addEventListener('click', () => {
+                state.wishlist.splice(parseInt(b.dataset.dw, 10), 1); saveState(); renderWishlist();
+            }));
+        }
+        document.getElementById('addWishlistBtn').addEventListener('click', () => {
+            const v = document.getElementById('wishlistTitleInput').value.trim(); if (!v) return;
+            state.wishlist.unshift({ title: v }); document.getElementById('wishlistTitleInput').value = '';
+            saveState(); renderWishlist();
+        });
+
+        function renderFinished() {
+            document.getElementById('finishedCount').textContent = String(state.finishedBooks.length);
+            const el = document.getElementById('finishedList');
+            el.innerHTML = state.finishedBooks.length ? state.finishedBooks.map((b, i) => `
+                <div class="finished-item">
+                    <div style="width:100%;">
+                        <div class="finished-title">${escapeHtml(b.title)}</div>
+                        ${b.author ? `<div class="finished-author">${escapeHtml(b.author)}</div>` : ''}
+                        <div class="finished-meta">
+                            <span>${b.totalPages} págs</span> · <span>${formatDisplayDate(b.finishDate)}</span> ·
+                            <span class="finished-time-highlight">⏱ ${formatDuration(b.totalSeconds)}</span>
+                            ${b.rating ? `<span class="finished-rating-badge">★ ${Number(b.rating).toFixed(2)}</span>` : ''}
+                        </div>
+                        ${b.review ? `<p class="finished-review-text">“${escapeHtml(b.review)}”</p>` : ''}
+                        <div class="finished-actions-row">
+                            <button type="button" class="btn-mini-pill" data-sh="${i}">📤 Compartir</button>
+                            ${(b.notes?.length) ? `<button type="button" class="btn-mini-pill" data-tn="${i}">📝 Notas (${b.notes.length})</button>` : ''}
+                        </div>
+                        ${(b.notes?.length) ? `<div class="finished-notes-drawer" id="fn_${i}">${b.notes.map(n => `<div style="font-size:0.78rem;"><span class="note-badge">Pág. ${n.page}</span>${escapeHtml(n.text)}</div>`).join('')}</div>` : ''}
+                    </div>
+                    <button type="button" class="btn-delete" data-df="${i}">✕</button>
+                </div>`).join('') : '<div class="empty-state">Todavía no guardaste libros terminados.</div>';
+            el.querySelectorAll('[data-tn]').forEach(b => b.addEventListener('click', () => document.getElementById(`fn_${b.dataset.tn}`).classList.toggle('show')));
+            el.querySelectorAll('[data-sh]').forEach(b => b.addEventListener('click', () => openAchModal(state.finishedBooks[parseInt(b.dataset.sh, 10)], true)));
+            el.querySelectorAll('[data-df]').forEach(b => b.addEventListener('click', () => { state.finishedBooks.splice(parseInt(b.dataset.df, 10), 1); saveState(); renderFinished(); renderGoals(); }));
+        }
+
+        // Backup JSON & Google Sync Placeholder
+        document.getElementById('exportBackupBtn').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = `creable-lectura-backup-${todayISO()}.json`; a.click();
+            showToast('Copia de seguridad descargada');
+        });
+        document.getElementById('importBackupBtn').addEventListener('click', () => document.getElementById('importFileInput').click());
+        document.getElementById('importFileInput').addEventListener('change', e => {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+                try {
+                    const data = JSON.parse(r.result);
+                    state = { ...defaultState, ...data }; ensureState(); saveState();
+                    applyTheme(state.theme, false); renderGreeting(); renderBookTracker(); renderWishlist(); renderFinished(); renderGoals();
+                    showToast('¡Datos restaurados con éxito!');
+                } catch { showToast('Archivo inválido'); }
+            };
+            r.readAsText(f);
+        });
+        document.getElementById('googleSyncBtn').addEventListener('click', () => {
+            showToast('Para activar Google Login necesitás conectar Firebase Auth / Supabase');
+        });
+
+        /* ==========================================================
+           9. MODAL DE LOGRO & COMPARTIR IMAGEN 1080x1350
+           ========================================================== */
+        let pendingBook = null;
+        const achModal = document.getElementById('achievementModal');
+        function openAchModal(book, isShareOnly = false) {
+            pendingBook = isShareOnly ? { ...book, secondsRead: book.totalSeconds || 0 } : book;
+            document.getElementById('achievementModalTitle').textContent = isShareOnly ? '📤 Compartir logro' : '🎉 ¡Libro terminado!';
+            document.getElementById('achievementBookLabel').textContent = book.title || '';
+            document.getElementById('achPages').textContent = String(book.totalPages || 0);
+            document.getElementById('achTime').textContent = formatDuration(pendingBook.secondsRead || 0);
+            document.getElementById('finalRatingInput').value = book.rating ?? '';
+            document.getElementById('finalReviewInput').value = book.review || '';
+            document.getElementById('saveAchievementBtn').style.display = isShareOnly ? 'none' : '';
+            drawShareCard();
+            achModal.classList.add('show');
+        }
+        function drawShareCard() {
+            if (!pendingBook) return;
+            const r = parseFloat(document.getElementById('finalRatingInput').value);
+            document.getElementById('achRating').textContent = !isNaN(r) ? r.toFixed(2) : '—';
+            document.getElementById('finalStarsPreview').textContent = !isNaN(r) ? '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r)) : '☆☆☆☆☆';
+
+            const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#0f1715'; ctx.fillRect(0, 0, 1080, 1350);
+            ctx.strokeStyle = 'rgba(212,168,79,0.5)'; ctx.lineWidth = 6; ctx.strokeRect(44, 44, 992, 1262);
+            ctx.fillStyle = '#d4a84f'; ctx.textAlign = 'center'; ctx.font = 'bold 34px sans-serif'; ctx.fillText('CREABLE · LIBRO TERMINADO', 540, 160);
+            ctx.fillStyle = '#f5f0e6'; ctx.font = 'bold 68px Georgia, serif'; ctx.fillText((pendingBook.title || 'Libro').slice(0, 24), 540, 420);
+            if (pendingBook.author) { ctx.fillStyle = '#b9c4be'; ctx.font = 'italic 38px Georgia, serif'; ctx.fillText(`de ${pendingBook.author}`, 540, 490); }
+            ctx.fillStyle = '#d4a84f'; ctx.font = 'bold 54px sans-serif'; ctx.fillText(`⏱ ${formatDuration(pendingBook.secondsRead || 0)}  ·  📖 ${pendingBook.totalPages} págs`, 540, 680);
+            if (!isNaN(r)) { ctx.font = 'bold 68px sans-serif'; ctx.fillText(`★ ${r.toFixed(2)} / 5`, 540, 810); }
+            const rev = document.getElementById('finalReviewInput').value.trim();
+            if (rev) { ctx.fillStyle = '#e5e7eb'; ctx.font = 'italic 34px Georgia, serif'; ctx.fillText(`“${rev.slice(0, 48)}”`, 540, 960); }
+            ctx.fillStyle = '#7f9188'; ctx.font = 'bold 32px sans-serif'; ctx.fillText('@Creable3D', 540, 1220);
+            document.getElementById('sharePreviewImg').src = c.toDataURL('image/png');
+            return c;
+        }
+        document.getElementById('finishBookBtn').addEventListener('click', () => {
+            const b = getActiveBook();
+            if (!b.title.trim()) { showToast('Escribí el título primero'); return; }
+            openAchModal(b, false);
+        });
+        document.getElementById('finalRatingInput').addEventListener('input', drawShareCard);
+        document.getElementById('finalReviewInput').addEventListener('input', drawShareCard);
+        document.getElementById('closeAchievementModalBtn').addEventListener('click', () => achModal.classList.remove('show'));
+        document.getElementById('downloadAchievementBtn').addEventListener('click', () => {
+            const c = drawShareCard();
+            const a = document.createElement('a'); a.download = 'logro-creable.png'; a.href = c.toDataURL('image/png'); a.click();
+            showToast('Imagen descargada');
+        });
+        document.getElementById('shareAchievementBtn').addEventListener('click', async () => {
+            const txt = `¡Terminé "${pendingBook.title}" en ${formatDuration(pendingBook.secondsRead || 0)}! 📖✨ @Creable3D`;
+            if (navigator.share) { try { await navigator.share({ title: 'Logro CREABLE', text: txt }); } catch {} }
+            else { navigator.clipboard?.writeText(txt); showToast('Texto copiado'); }
+        });
+        document.getElementById('saveAchievementBtn').addEventListener('click', () => {
+            const r = parseFloat(document.getElementById('finalRatingInput').value);
+            state.finishedBooks.unshift({
+                title: pendingBook.title.trim(), author: pendingBook.author.trim(),
+                totalPages: pendingBook.totalPages, startDate: pendingBook.startDate,
+                finishDate: todayISO(), totalSeconds: pendingBook.secondsRead || 0,
+                rating: !isNaN(r) ? r : null, review: document.getElementById('finalReviewInput').value.trim(),
+                notes: pendingBook.notes || []
+            });
+            state.activeBooks = state.activeBooks.filter(b => b.id !== pendingBook.id);
+            ensureState(); achModal.classList.remove('show');
+            updateStreak(); saveState(); renderBookTracker(); renderFinished(); renderGoals();
+            showToast('🎉 ¡Libro guardado! +150 XP');
+        });
+
+        /* ==========================================================
+           10. INICIALIZACIÓN
+           ========================================================== */
+        ensureState(); applyTheme(activeThemeId, false); renderGreeting();
+        renderPresets(); updateTimerUI(); renderBookTracker(); renderWishlist();
+        renderFinished(); renderGoals(); renderGamification();
+        if (!state.userName) onboardingModal.classList.add('show');
+    </script>
+</body>
+</html>
