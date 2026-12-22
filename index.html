@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0b1311">
     <title>CREABLE — Tracker de Lectura V2</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="icon" type="image/png" href="/logo.png">
     <link rel="apple-touch-icon" href="/logo.png">
     <style>
@@ -653,6 +654,16 @@
         .finished-time-highlight { color: var(--accent); font-weight: 700; }
         .finished-rating-badge { padding: 1px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 0.7rem; }
         .finished-review-text { font-size: 0.78rem; font-style: italic; color: var(--text-secondary); margin-top: 4px; }
+        .community-review {
+            display: flex; flex-direction: column; gap: 8px; padding: 12px;
+            border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+            background: var(--bg-input);
+        }
+        .community-review-title { color: var(--text-primary); font-weight: 700; }
+        .community-review-meta, .community-comment { color: var(--text-secondary); font-size: 0.78rem; }
+        .community-comments { display: flex; flex-direction: column; gap: 6px; padding-left: 10px; }
+        .community-comment-form { display: flex; gap: 8px; }
+        .community-comment-form .text-input { min-width: 0; }
         .finished-actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
         .btn-mini-pill {
             min-height: 28px; padding: 0 10px; border-radius: 999px;
@@ -1090,6 +1101,16 @@
 
             <section class="card">
                 <div class="card-header">
+                    <h2 class="card-title">🌍 Comunidad</h2>
+                    <button type="button" class="btn-mini-pill" id="refreshCommunityBtn">Actualizar</button>
+                </div>
+                <div class="finished-list" id="communityFeed">
+                    <div class="empty-state">Configurá las tablas de Supabase y tocá Actualizar.</div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
                     <h2 class="card-title">☁️ Tus datos seguros</h2>
                 </div>
                 <p style="font-size:0.78rem;color:var(--text-secondary);">Guardá una copia de seguridad en tu celular o preparate para sincronizar en la nube con tu cuenta de Google.</p>
@@ -1100,7 +1121,7 @@
                 <input type="file" id="importFileInput" accept=".json" style="display:none;">
                 <button type="button" class="btn google-btn" id="googleSyncBtn">
                     <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.74 12.27c0-.85-.07-1.68-.22-2.48H12v4.69h6.59c-.28 1.52-1.14 2.81-2.42 3.67v3.04h3.92c2.29-2.11 3.65-5.22 3.65-8.92z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.92-3.04c-1.08.73-2.47 1.16-4.01 1.16-3.08 0-5.69-2.08-6.62-4.88H1.33v3.07C3.31 21.33 7.36 24 12 24z"/><path fill="#FBBC05" d="M5.38 14.33A7.2 7.2 0 0 1 5 12c0-.81.14-1.6.38-2.33V6.6H1.33A12 12 0 0 0 0 12c0 1.94.46 3.77 1.33 5.4l4.05-3.07z"/><path fill="#EA4335" d="M12 4.79c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.36 0 3.31 2.67 1.33 6.6l4.05 3.07c.93-2.8 3.54-4.88 6.62-4.88z"/></svg>
-                    Conectar con Google (Próximamente)
+                    Conectar con Google
                 </button>
             </section>
         </div>
@@ -1124,6 +1145,13 @@
            ========================================================== */
         const STORAGE_KEY = 'creable_reading_tracker_v2';
         const CACHE_NAME = 'creable-tracker-vault-v1';
+        const SUPABASE_URL = 'https://wrbtrawsknlcztimnybz.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_ROy5jyv3QtfHquGh7bLPmA_4ItkJ7l8';
+        const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+        const sb = isSupabaseConfigured && window.supabase?.createClient
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+        let currentUser = null;
 
         const THEMES = {
             fantasia: { id: 'fantasia', name: 'Dorado', icon: '✨', dot: '#d4a84f', desc: 'Dorado antiguo sobre verde oscuro', swatch: 'linear-gradient(135deg, #0b1311, #d4a84f)', quotes: [{ text: 'No todos los que vagan están perdidos.', author: 'J. R. R. Tolkien' }] },
@@ -1211,6 +1239,128 @@
                 }
             } catch {}
             renderGamification();
+            if (currentUser) {
+                syncToCloud().catch(error => {
+                    console.error('No se pudo sincronizar con Supabase:', error);
+                    showToast('No se pudo sincronizar en la nube');
+                });
+            }
+        }
+
+        async function syncToCloud() {
+            if (!sb || !currentUser) return;
+            const { error } = await sb.from('user_states').upsert({
+                user_id: currentUser.id,
+                data: state,
+                updated_at: new Date().toISOString()
+            });
+            if (error) throw error;
+        }
+
+        async function loadFromCloud() {
+            if (!sb) return;
+            const { data: sessionData, error: sessionError } = await sb.auth.getSession();
+            if (sessionError) throw sessionError;
+            const session = sessionData.session;
+            if (!session) return;
+
+            currentUser = session.user;
+            document.getElementById('googleSyncBtn').textContent = `✓ Conectado (${currentUser.email}) · Salir`;
+
+            const { data, error } = await sb.from('user_states')
+                .select('data')
+                .eq('user_id', currentUser.id)
+                .maybeSingle();
+            if (error) throw error;
+            if (data?.data) {
+                state = { ...defaultState, ...data.data };
+                ensureState();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                activeThemeId = THEMES[state.theme] ? state.theme : 'fantasia';
+                applyTheme(activeThemeId, false);
+                renderGreeting();
+                renderBookTracker();
+                renderWishlist();
+                renderFinished();
+                renderGoals();
+                renderGamification();
+                if (state.userName) onboardingModal.classList.remove('show');
+                showToast('☁️ Biblioteca sincronizada');
+            } else {
+                await syncToCloud();
+            }
+        }
+
+        async function publishBookToCommunity(finishedBook) {
+            if (!sb) {
+                showToast('Configurá las claves de Supabase para publicar');
+                return;
+            }
+            if (!currentUser) {
+                showToast('Conectate con Google para publicar');
+                return;
+            }
+            try {
+                const { error } = await sb.from('public_reviews').insert({
+                    user_id: currentUser.id,
+                    reader_name: state.userName || 'Lector',
+                    book_title: finishedBook.title,
+                    book_author: finishedBook.author || '',
+                    total_pages: finishedBook.totalPages || 0,
+                    total_seconds: finishedBook.totalSeconds || 0,
+                    rating: finishedBook.rating || null,
+                    review: finishedBook.review || ''
+                });
+                if (error) throw error;
+            } catch (error) {
+                console.error('No se pudo publicar la reseña:', error);
+                showToast('No se pudo publicar la reseña');
+                return;
+            }
+            showToast('🌍 ¡Publicado en la comunidad!');
+            await renderCommunityFeed();
+        }
+
+        async function loadCommunityFeed() {
+            if (!sb) return [];
+            try {
+                const { data: reviews, error } = await sb.from('public_reviews')
+                    .select('*, review_comments(*)')
+                    .order('created_at', { ascending: false })
+                    .limit(30);
+                if (error) throw error;
+                return reviews || [];
+            } catch (error) {
+                console.error('No se pudo cargar la comunidad:', error);
+                showToast('No se pudo cargar la comunidad');
+                return null;
+            }
+        }
+
+        async function addCommentToReview(reviewId, text) {
+            if (!sb) {
+                showToast('Configurá las claves de Supabase para comentar');
+                return false;
+            }
+            if (!currentUser) {
+                showToast('Conectate con Google para comentar');
+                return false;
+            }
+            try {
+                const { error } = await sb.from('review_comments').insert({
+                    review_id: reviewId,
+                    user_id: currentUser.id,
+                    author_name: state.userName || 'Lector',
+                    comment: text.trim()
+                });
+                if (error) throw error;
+            } catch (error) {
+                console.error('No se pudo publicar el comentario:', error);
+                showToast('No se pudo publicar el comentario');
+                return false;
+            }
+            showToast('💬 Comentario publicado');
+            return true;
         }
 
         function updateStreak() {
@@ -1692,6 +1842,7 @@
                         ${b.review ? `<p class="finished-review-text">“${escapeHtml(b.review)}”</p>` : ''}
                         <div class="finished-actions-row">
                             <button type="button" class="btn-mini-pill" data-sh="${i}">📤 Compartir</button>
+                            <button type="button" class="btn-mini-pill" data-pb="${i}">🌍 Publicar</button>
                             ${(b.notes?.length) ? `<button type="button" class="btn-mini-pill" data-tn="${i}">📝 Notas (${b.notes.length})</button>` : ''}
                         </div>
                         ${(b.notes?.length) ? `<div class="finished-notes-drawer" id="fn_${i}">${b.notes.map(n => `<div style="font-size:0.78rem;"><span class="note-badge">Pág. ${n.page}</span>${escapeHtml(n.text)}</div>`).join('')}</div>` : ''}
@@ -1700,10 +1851,49 @@
                 </div>`).join('') : '<div class="empty-state">Todavía no guardaste libros terminados.</div>';
             el.querySelectorAll('[data-tn]').forEach(b => b.addEventListener('click', () => document.getElementById(`fn_${b.dataset.tn}`).classList.toggle('show')));
             el.querySelectorAll('[data-sh]').forEach(b => b.addEventListener('click', () => openAchModal(state.finishedBooks[parseInt(b.dataset.sh, 10)], true)));
+            el.querySelectorAll('[data-pb]').forEach(b => b.addEventListener('click', () => publishBookToCommunity(state.finishedBooks[parseInt(b.dataset.pb, 10)])));
             el.querySelectorAll('[data-df]').forEach(b => b.addEventListener('click', () => { state.finishedBooks.splice(parseInt(b.dataset.df, 10), 1); saveState(); renderFinished(); renderGoals(); }));
         }
 
-        // Backup JSON & Google Sync Placeholder
+        async function renderCommunityFeed() {
+            const el = document.getElementById('communityFeed');
+            if (!sb) {
+                el.innerHTML = '<div class="empty-state">Configurá las claves de Supabase para ver las reseñas.</div>';
+                return;
+            }
+            const reviews = await loadCommunityFeed();
+            if (!reviews) {
+                el.innerHTML = '<div class="empty-state">No se pudo cargar la comunidad.</div>';
+                return;
+            }
+            el.innerHTML = reviews.length ? reviews.map(review => {
+                const comments = Array.isArray(review.review_comments) ? review.review_comments : [];
+                return `
+                    <article class="community-review">
+                        <div class="community-review-meta">${escapeHtml(review.reader_name || 'Lector')}</div>
+                        <div class="community-review-title">${escapeHtml(review.book_title || 'Libro sin título')}</div>
+                        ${review.book_author ? `<div class="community-review-meta">de ${escapeHtml(review.book_author)}</div>` : ''}
+                        <div class="community-review-meta">${Number(review.total_pages) || 0} págs · ${formatDuration(review.total_seconds || 0)}${review.rating ? ` · ★ ${Number(review.rating).toFixed(2)}` : ''}</div>
+                        ${review.review ? `<div class="community-comment">${escapeHtml(review.review)}</div>` : ''}
+                        <div class="community-comments">
+                            ${comments.map(comment => `<div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment || '')}</div>`).join('')}
+                        </div>
+                        <div class="community-comment-form">
+                            <input type="text" class="text-input" maxlength="400" placeholder="Escribí un comentario..." aria-label="Escribí un comentario">
+                            <button type="button" class="btn btn-secondary" data-comment-review="${escapeHtml(review.id)}">Enviar</button>
+                        </div>
+                    </article>`;
+            }).join('') : '<div class="empty-state">Todavía no hay reseñas en la comunidad.</div>';
+
+            el.querySelectorAll('[data-comment-review]').forEach(button => button.addEventListener('click', async () => {
+                const form = button.closest('.community-comment-form');
+                const input = form.querySelector('input');
+                if (!input.value.trim()) return;
+                if (await addCommentToReview(button.dataset.commentReview, input.value)) await renderCommunityFeed();
+            }));
+        }
+
+        // Backup JSON & Google Sync
         document.getElementById('exportBackupBtn').addEventListener('click', () => {
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
@@ -1724,9 +1914,31 @@
             };
             r.readAsText(f);
         });
-        document.getElementById('googleSyncBtn').addEventListener('click', () => {
-            showToast('Para activar Google Login necesitás conectar Firebase Auth / Supabase');
+        document.getElementById('googleSyncBtn').addEventListener('click', async () => {
+            if (!sb) {
+                showToast('Configurá las claves de Supabase para conectar tu cuenta');
+                return;
+            }
+            try {
+                if (currentUser) {
+                    const { error } = await sb.auth.signOut();
+                    if (error) throw error;
+                    currentUser = null;
+                    document.getElementById('googleSyncBtn').textContent = 'Conectar con Google';
+                    showToast('Sesión cerrada');
+                    return;
+                }
+                const { error } = await sb.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: { redirectTo: window.location.href }
+                });
+                if (error) throw error;
+            } catch (error) {
+                console.error('No se pudo iniciar sesión con Google:', error);
+                showToast(currentUser ? 'No se pudo cerrar la sesión' : 'Error al iniciar sesión');
+            }
         });
+        document.getElementById('refreshCommunityBtn').addEventListener('click', renderCommunityFeed);
 
         /* ==========================================================
            9. MODAL DE LOGRO & COMPARTIR IMAGEN 1080x1350
@@ -1806,6 +2018,10 @@
         renderPresets(); updateTimerUI(); renderBookTracker(); renderWishlist();
         renderFinished(); renderGoals(); renderGamification();
         if (!state.userName) onboardingModal.classList.add('show');
+        loadFromCloud().catch(error => {
+            console.error('No se pudo cargar Supabase:', error);
+            showToast('No se pudo sincronizar con la nube');
+        });
     </script>
 </body>
 </html>
