@@ -302,19 +302,6 @@
         .theme-wheel-btn svg { color: var(--accent); transition: transform 0.4s ease; }
         .theme-wheel-btn:hover svg { transform: rotate(65deg); }
 
-        .rank-editor-list { display: grid; gap: 8px; width: 100%; }
-        .rank-editor-row {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-            align-items: center;
-            gap: 8px;
-        }
-        .rank-current { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-        .rank-current span { font-size: 0.68rem; color: var(--text-muted); }
-        .rank-current strong { font-size: 0.76rem; overflow-wrap: anywhere; }
-        .rank-editor-row .text-input { min-width: 0; padding: 9px 10px; font-size: 0.76rem; }
-        .rank-editor-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
-
         .greeting-row { display: flex; align-items: center; gap: 4px; }
         .greeting-text { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
 
@@ -891,15 +878,6 @@
                     <span id="googleSyncButtonLabel">Conectar con Google</span>
                 </button>
             </section>
-            <section class="settings-section">
-                <h3 class="card-title">Rangos por nivel</h3>
-                <p style="font-size:0.78rem;color:var(--text-secondary);">Cada nivel requiere 200 XP. Desde el nivel 8 se conserva el último rango. Escribí un nombre nuevo junto al rango actual para reemplazarlo.</p>
-                <div class="rank-editor-list" id="rankEditor"></div>
-                <div class="rank-editor-actions">
-                    <button type="button" class="btn btn-primary" id="saveRankNamesBtn">Guardar rangos</button>
-                    <button type="button" class="btn btn-secondary" id="resetRankNamesBtn">Restaurar</button>
-                </div>
-            </section>
             <div class="settings-section">
                 <h3 class="card-title">Tema visual</h3>
                 <div class="theme-list" id="themeList"></div>
@@ -1268,8 +1246,8 @@
         };
 
         const RANKS = [
-            'Curioso de Páginas', 'Explorador de Capítulos', 'Viajero Literario',
-            'Guardián de Historias', 'Cronista Nocturno', 'Sabio de la Biblioteca',
+            'Curioso.', 'Explorador de Capítulos', 'Viajero Literario',
+            'Guardián de Historias', 'Cronista Nocturno', 'Sabio',
             'Arquitecto de Mundos', 'Leyenda Literaria'
         ];
 
@@ -1307,7 +1285,6 @@
 
         const defaultState = {
             userName: '', theme: 'fantasia', streak: 0, lastReadDate: todayISO(),
-            rankNames: [...RANKS],
             activeBooks: [createEmptyBook()], activeBookId: '', wishlist: [], finishedBooks: [],
             goals: { dailyMinutes: 30, weeklyPages: 150, yearlyBooks: 12 },
             dailyLog: {}, goalsCelebrated: {}, questRewarded: {}, timerMode: 'down', timerMinutes: 25
@@ -1346,11 +1323,6 @@
                 book.timerSeconds = Math.max(0, Number(book.timerSeconds) || 0);
             });
             state.goals = { ...defaultState.goals, ...(state.goals || {}) };
-            const savedRankNames = Array.isArray(state.rankNames) ? state.rankNames : [];
-            state.rankNames = RANKS.map((defaultName, index) => {
-                const name = savedRankNames[index];
-                return typeof name === 'string' && name.trim() ? name.trim().slice(0, 40) : defaultName;
-            });
             if (!state.dailyLog) state.dailyLog = {};
             if (!state.goalsCelebrated) state.goalsCelebrated = {};
             if (!state.questRewarded) state.questRewarded = {};
@@ -1652,16 +1624,6 @@
             if (persist) { state.theme = t.id; saveState(); showToast(`Tema: ${t.name}`); }
             renderQuote(false);
         }
-        function renderRankEditor() {
-            document.getElementById('rankEditor').innerHTML = RANKS.map((defaultName, index) => `
-                <div class="rank-editor-row">
-                    <div class="rank-current">
-                        <span>Nivel ${index + 1} · ${index === RANKS.length - 1 ? `${index * 200}+ XP` : `${index * 200}–${index * 200 + 199} XP`}</span>
-                        <strong>${escapeHtml(state.rankNames[index] || defaultName)}</strong>
-                    </div>
-                    <input type="text" class="text-input" maxlength="40" data-rank-index="${index}" aria-label="Nuevo nombre para nivel ${index + 1}" placeholder="Nuevo nombre">
-                </div>`).join('');
-        }
         document.getElementById('openThemeModalBtn').addEventListener('click', () => {
             const list = document.getElementById('themeList');
             list.innerHTML = Object.values(THEMES).map(t => `
@@ -1670,26 +1632,7 @@
                     <span style="flex:1;"><strong style="display:block;font-size:0.9rem;">${t.name}</strong><small style="color:var(--text-secondary);">${t.desc}</small></span>
                 </button>`).join('');
             list.querySelectorAll('[data-tid]').forEach(b => b.addEventListener('click', () => { applyTheme(b.dataset.tid, true); themeModal.classList.remove('show'); }));
-            renderRankEditor();
             themeModal.classList.add('show');
-        });
-        document.getElementById('saveRankNamesBtn').addEventListener('click', () => {
-            const rankNames = [...state.rankNames];
-            document.querySelectorAll('#rankEditor [data-rank-index]').forEach(input => {
-                const newName = input.value.trim().slice(0, 40);
-                const index = Number(input.dataset.rankIndex);
-                if (newName && Number.isInteger(index) && index >= 0 && index < rankNames.length) rankNames[index] = newName;
-            });
-            state.rankNames = rankNames;
-            saveState();
-            renderRankEditor();
-            showToast('Rangos actualizados');
-        });
-        document.getElementById('resetRankNamesBtn').addEventListener('click', () => {
-            state.rankNames = [...RANKS];
-            saveState();
-            renderRankEditor();
-            showToast('Rangos originales restaurados');
         });
         document.getElementById('closeThemeModalBtn').addEventListener('click', () => themeModal.classList.remove('show'));
 
@@ -1724,7 +1667,7 @@
             const totals = calcTotals();
             const level = Math.floor(totals.xp / 200) + 1;
             const xpInLevel = totals.xp % 200;
-            const rankName = state.rankNames[Math.min(state.rankNames.length - 1, level - 1)] || RANKS[Math.min(RANKS.length - 1, level - 1)];
+            const rankName = RANKS[Math.min(RANKS.length - 1, level - 1)];
 
             document.getElementById('headerXpCount').textContent = String(totals.xp);
             document.getElementById('xpLevelNum').textContent = String(level);
