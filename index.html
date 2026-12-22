@@ -1976,6 +1976,12 @@
                     showToast('Sesión cerrada');
                     return;
                 }
+                const { data, error: sessionError } = await sb.auth.getSession();
+                if (sessionError) throw sessionError;
+                if (data.session) {
+                    await loadFromCloud();
+                    return;
+                }
                 const { error } = await sb.auth.signInWithOAuth({
                     provider: 'google',
                     options: { redirectTo: window.location.href }
@@ -1983,10 +1989,25 @@
                 if (error) throw error;
             } catch (error) {
                 console.error('No se pudo iniciar sesión con Google:', error);
-                showToast(currentUser ? 'No se pudo cerrar la sesión' : 'Error al iniciar sesión');
+                showToast(currentUser ? 'No se pudo cerrar la sesión' : 'No se pudo recuperar o iniciar la sesión');
             }
         });
         document.getElementById('refreshCommunityBtn').addEventListener('click', renderCommunityFeed);
+        if (sb) {
+            sb.auth.onAuthStateChange((event, session) => {
+                if (event === 'SIGNED_OUT') {
+                    currentUser = null;
+                    document.getElementById('googleSyncBtn').textContent = 'Conectar con Google';
+                    return;
+                }
+                if (event === 'SIGNED_IN' && session?.user) {
+                    setTimeout(() => loadFromCloud().catch(error => {
+                        console.error('No se pudo cargar Supabase tras iniciar sesión:', error);
+                        showToast('No se pudo sincronizar con la nube');
+                    }), 0);
+                }
+            });
+        }
 
         /* ==========================================================
            9. MODAL DE LOGRO & COMPARTIR IMAGEN 1080x1350
