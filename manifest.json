@@ -1,0 +1,19 @@
+{
+  "name": "CREABLE - Tracker de Lectura",
+  "short_name": "CREABLE",
+  "description": "Tracker de lectura, libros, metas y comunidad",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1311",
+  "theme_color": "#0b1311",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

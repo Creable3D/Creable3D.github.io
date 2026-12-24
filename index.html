@@ -8,6 +8,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="icon" type="image/png" href="/logo.png?v=2">
     <link rel="apple-touch-icon" href="/logo.png?v=2">
+    <link rel="manifest" href="/manifest.json">
     <style>
         /* ==========================================================
            1. VARIABLES DE MARCA & LOS 5 TEMAS
@@ -248,6 +249,7 @@
             align-items: center;
             gap: 6px;
         }
+        .theme-wheel-btn.streak-settings-btn { width: 28px; height: 28px; flex: 0 0 28px; }
 
         .stat-chip {
             display: inline-flex;
@@ -363,6 +365,8 @@
             background: var(--accent-soft); color: var(--accent);
             font-size: 0.74rem; font-weight: 700;
         }
+        button.badge-count { border: 0; cursor: pointer; font-family: inherit; }
+        button.badge-count:hover { outline: 1px solid var(--accent); }
 
         .btn {
             min-height: 44px;
@@ -481,15 +485,15 @@
             border-radius: 7px;
             background: var(--bg-input);
             border: 1px solid var(--border-subtle);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 0.65rem; font-weight: 600; color: var(--text-muted);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+            font-size: 0.8rem; font-weight: 600; color: var(--text-muted);
             transition: transform 0.15s ease;
         }
         .heat-cell.empty { visibility: hidden; }
-        .heat-cell.month-start { font-size: 0.55rem; white-space: nowrap; }
-        .heat-cell.lvl-1 { background: rgba(212, 168, 79, 0.22); border-color: rgba(212, 168, 79, 0.3); color: var(--text-secondary); }
-        .heat-cell.lvl-2 { background: rgba(212, 168, 79, 0.48); border-color: rgba(212, 168, 79, 0.6); color: var(--text-primary); }
-        .heat-cell.lvl-3 { background: var(--accent); border-color: var(--accent-hover); color: var(--accent-contrast); font-weight: 800; }
+        .heat-cell.future { opacity: 0.28; border-style: dashed; }
+        .heat-cell span { font-size: 0.5rem; line-height: 1; }
+        .heat-cell.lit { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+        .heat-cell.unlit { opacity: 0.65; }
         .heat-cell.today { outline: 2px solid var(--text-primary); outline-offset: 1px; }
 
         .badges-grid {
@@ -497,6 +501,7 @@
             grid-template-columns: repeat(2, 1fr);
             gap: 10px;
         }
+        .badge-section-title { grid-column: 1 / -1; color: var(--text-secondary); font-size: 0.72rem; font-weight: 700; margin-top: 2px; }
         .badge-card {
             background: var(--bg-input);
             border: 1px solid var(--border-subtle);
@@ -514,6 +519,7 @@
             background: linear-gradient(135deg, var(--accent-soft), var(--bg-input));
             box-shadow: 0 4px 16px rgba(0,0,0,0.25);
         }
+        .badge-card.retiring { opacity: 0.42; filter: grayscale(0.85); transform: scale(0.97); }
         .badge-icon { font-size: 1.55rem; flex-shrink: 0; }
         .badge-text { min-width: 0; }
         .badge-name { font-size: 0.82rem; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
@@ -548,14 +554,22 @@
             min-height: 34px; padding: 0 14px; border-radius: 999px;
             border: 1px solid var(--border-subtle); background: var(--bg-input);
             color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
         }
         .preset-chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+        .preset-chip:active { transform: translateY(2px) scale(0.96); }
+        .preset-chip.running { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.24); transform: translateY(1px); }
         .preset-caption { text-align: center; font-size: 0.72rem; color: var(--text-muted); margin-top: -6px; }
 
         .timer-ring-wrap {
             position: relative; width: 204px; height: 204px; margin: 2px auto;
             display: flex; align-items: center; justify-content: center;
+            padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit;
+            font: inherit; cursor: pointer; touch-action: manipulation;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
         }
+        .timer-ring-wrap:active { transform: scale(0.97); }
+        .timer-ring-wrap.running { box-shadow: 0 0 0 4px var(--accent-soft); }
         .timer-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
         .timer-ring-bg { fill: none; stroke: var(--border-subtle); stroke-width: 8; }
         .timer-ring-progress {
@@ -566,23 +580,47 @@
         .timer-center { position: relative; text-align: center; }
         .timer-display { font-size: 2.9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
         .timer-status { font-size: 0.76rem; color: var(--text-secondary); margin-top: 4px; }
-        .timer-controls { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+        .timer-controls { display: flex; justify-content: center; }
 
         .audio-panel {
             background: var(--bg-input); border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 10px;
         }
         .audio-panel-header { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); }
-        .audio-mood-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-        .audio-mood-btn {
+        .audio-stream-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .audio-stream-btn {
             min-height: 38px; padding: 0 8px; border-radius: var(--radius-sm);
             border: 1px solid var(--border-subtle); background: var(--bg-elevated);
             color: var(--text-secondary); font-size: 0.78rem; font-weight: 600; cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
         }
-        .audio-mood-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-        .audio-mood-btn.wide { grid-column: span 2; }
-        .audio-volume-row { display: flex; align-items: center; gap: 10px; font-size: 0.74rem; color: var(--text-muted); }
+        .audio-stream-btn:active { transform: translateY(2px) scale(0.97); }
+        .audio-stream-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2); }
+        .audio-volume-row { display: flex; align-items: center; gap: 9px; color: var(--text-secondary); font-size: 0.75rem; }
         .audio-volume-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+        .book-search-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; }
+        .book-search-row.two-control-search { grid-template-columns: 1fr auto; }
+        .book-search-status { min-height: 18px; font-size: 0.72rem; color: var(--text-muted); }
+        .book-cover-row { display: flex; gap: 10px; align-items: center; }
+        .book-cover-preview { width: 54px; height: 78px; border-radius: 8px; object-fit: cover; background: var(--bg-elevated); border: 1px solid var(--border-subtle); }
+        .book-search-results { display: grid; gap: 8px; }
+        .book-result {
+            display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: center;
+            width: 100%; padding: 8px; text-align: left; border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md); background: var(--bg-elevated); color: var(--text-primary); cursor: pointer;
+        }
+        .book-result:hover { border-color: var(--accent); }
+        .book-result-cover { width: 48px; height: 68px; border-radius: 6px; object-fit: cover; background: var(--bg-input); }
+        .book-result-info { min-width: 0; }
+        .book-result-title { display: block; font-size: 0.82rem; font-weight: 700; }
+        .book-result-meta { display: block; margin-top: 3px; font-size: 0.68rem; color: var(--text-secondary); }
+        .book-result-isbn { max-width: 118px; font-size: 0.65rem; color: var(--text-muted); text-align: right; }
+        .barcode-video { width: 100%; max-height: 220px; border-radius: var(--radius-md); background: #000; display: none; }
+        .barcode-video.show { display: block; }
+        .stream-player { display: flex; flex-direction: column; gap: 8px; }
+        .stream-controls { display: grid; grid-template-columns: 1fr 44px 44px; gap: 8px; }
+        .stream-control-btn { min-height: 38px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-elevated); color: var(--text-primary); cursor: pointer; }
+        @media (max-width: 480px) { .book-search-row { grid-template-columns: 1fr auto; } .book-search-row .btn-page-step { min-width: 44px; } }
 
         /* ==========================================================
            9. FORMULARIOS, TRACKER, NOTAS, WISHLIST, BIBLIOTECA
@@ -610,6 +648,9 @@
         }
         .book-pill.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
         .book-pill.add-new { border-style: dashed; color: var(--text-primary); }
+        .active-book-pill { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+        .active-book-pill .book-pill { max-width: 170px; }
+        .active-book-remove { width: 26px; height: 26px; border-radius: 50%; background: var(--danger-soft); color: var(--danger); }
 
         .page-quick-wrap { display: flex; gap: 6px; }
         .btn-plus-pages {
@@ -676,7 +717,7 @@
         .community-comments { display: flex; flex-direction: column; gap: 6px; padding-left: 10px; }
         .community-comment-form { display: flex; gap: 8px; }
         .community-comment-form .text-input { min-width: 0; }
-        .leaderboard-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .leaderboard-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
         .leaderboard-tab {
             min-height: 36px; border: 1px solid var(--border-subtle); border-radius: 999px;
             background: var(--bg-input); color: var(--text-secondary); font-size: 0.72rem;
@@ -691,6 +732,7 @@
         }
         .leaderboard-place { color: var(--accent); font-weight: 800; text-align: center; }
         .leaderboard-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+        .leaderboard-metrics { display: block; margin-top: 3px; color: var(--text-muted); font-size: 0.68rem; }
         .leaderboard-value { color: var(--accent); font-size: 0.82rem; font-weight: 800; white-space: nowrap; }
         .settings-section { width: 100%; display: flex; flex-direction: column; gap: 8px; }
         .finished-actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
@@ -700,6 +742,7 @@
             color: var(--text-secondary); font-size: 0.72rem; font-weight: 600; cursor: pointer;
         }
         .btn-mini-pill:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-mini-pill:disabled { opacity: 0.62; cursor: default; }
         .btn-start-wish {
             min-height: 30px; padding: 0 10px; border-radius: 999px;
             border: 1px solid var(--border-strong); background: var(--accent-soft);
@@ -746,8 +789,8 @@
             -webkit-backdrop-filter: blur(18px);
             border-top: 1px solid var(--border-subtle);
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 6px;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
             z-index: 900;
         }
         .nav-btn {
@@ -755,7 +798,7 @@
             border: none;
             color: var(--text-muted);
             font-family: var(--font-sans);
-            font-size: 0.62rem;
+            font-size: 0.58rem;
             font-weight: 600;
             padding: 6px 4px;
             border-radius: 12px;
@@ -822,7 +865,11 @@
         .achievement-stat { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px; text-align: center; }
         .achievement-stat strong { color: var(--accent); display: block; }
         .achievement-stat span { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; }
-        .share-preview { width: 100%; aspect-ratio: 4/5; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); object-fit: cover; }
+        .certificate-card { position: relative; width: 100%; aspect-ratio: 4/5; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: #0f1715; color: #fff; overflow: hidden; }
+        .certificate-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .certificate-overlay { position: absolute; inset: 48% 0 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; padding: 22px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.82)); }
+        .certificate-stat { color: #fff; font-size: 0.98rem; font-weight: 800; text-shadow: 0 1px 5px #000; }
+        .certificate-logo { position: absolute; top: 12px; right: 12px; width: 46px; max-height: 30px; object-fit: contain; opacity: 0.82; filter: drop-shadow(0 1px 3px #000); }
 
         .backup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .google-btn {
@@ -838,6 +885,17 @@
             transition: all 0.25s ease; z-index: 1000; max-width: calc(100vw - 32px); text-align: center;
         }
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .top-notification {
+            position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%;
+            transform: translateX(-50%) translateY(-14px);
+            max-width: calc(100vw - 28px); padding: 10px 16px;
+            border: 1px solid var(--border-strong); border-radius: 14px;
+            background: var(--bg-elevated); color: var(--text-primary);
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.4);
+            font-size: 0.8rem; font-weight: 650; text-align: center;
+            opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 1200;
+        }
+        .top-notification.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
@@ -877,7 +935,7 @@
             </div>
             <section class="settings-section">
                 <h3 class="card-title">Cuenta y sincronización</h3>
-                <p class="modal-subtitle" id="googleSyncStatus">Conectá tu cuenta para sincronizar y participar en la comunidad.</p>
+                <p class="modal-subtitle" id="googleSyncStatus">Conectá tu cuenta para sincronizar y participar en Ranking y Social.</p>
                 <button type="button" class="btn google-btn" id="googleSyncBtn">
                     <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.74 12.27c0-.85-.07-1.68-.22-2.48H12v4.69h6.59c-.28 1.52-1.14 2.81-2.42 3.67v3.04h3.92c2.29-2.11 3.65-5.22 3.65-8.92z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.92-3.04c-1.08.73-2.47 1.16-4.01 1.16-3.08 0-5.69-2.08-6.62-4.88H1.33v3.07C3.31 21.33 7.36 24 12 24z"/><path fill="#FBBC05" d="M5.38 14.33A7.2 7.2 0 0 1 5 12c0-.81.14-1.6.38-2.33V6.6H1.33A12 12 0 0 0 0 12c0 1.94.46 3.77 1.33 5.4l4.05-3.07z"/><path fill="#EA4335" d="M12 4.79c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.36 0 3.31 2.67 1.33 6.6l4.05 3.07c.93-2.8 3.54-4.88 6.62-4.88z"/></svg>
                     <span id="googleSyncButtonLabel">Conectar con Google</span>
@@ -905,16 +963,17 @@
             <div class="modal-header-row">
                 <div>
                     <h2 class="modal-title" id="achievementModalTitle">🎉 ¡Libro terminado!</h2>
-                    <p class="modal-subtitle" id="achievementBookLabel"></p>
                 </div>
                 <button type="button" class="modal-close-btn" id="closeAchievementModalBtn">✕</button>
             </div>
-            <div class="achievement-stats">
-                <div class="achievement-stat"><strong id="achPages">0</strong><span>Páginas</span></div>
-                <div class="achievement-stat"><strong id="achTime">0m</strong><span>Tiempo</span></div>
-                <div class="achievement-stat"><strong id="achRating">—</strong><span>Puntaje</span></div>
+            <div class="certificate-card" id="certificatePreview">
+                <img class="certificate-cover" id="certificateCover" alt="Portada del libro terminado">
+                <div class="certificate-overlay">
+                    <div class="certificate-stat" id="certificatePages"></div>
+                    <div class="certificate-stat" id="certificateTime"></div>
+                </div>
+                <img class="certificate-logo" src="logo.png" alt="CREABLE">
             </div>
-            <img class="share-preview" id="sharePreviewImg" alt="Vista previa">
             <div class="input-group" style="width:100%;">
                 <label class="input-label" for="finalRatingInput">Calificación (1.00 a 5.00)</label>
                 <div style="display:flex;align-items:center;gap:10px;">
@@ -927,7 +986,12 @@
                 <textarea id="finalReviewInput" class="text-area" placeholder="¿Qué te pareció el libro?"></textarea>
             </div>
             <div class="modal-form">
+                <label class="goals-edit-row" for="shareNotesCheckbox">
+                    <span>Incluir mis notas al compartir</span>
+                    <input type="checkbox" id="shareNotesCheckbox">
+                </label>
                 <button type="button" class="btn btn-primary" id="saveAchievementBtn">💾 Guardar (+150 XP)</button>
+                <button type="button" class="btn btn-primary" id="publishBookSocialBtn" hidden>🌍 Publicar en Social</button>
                 <div class="two-col-grid">
                     <button type="button" class="btn btn-secondary" id="shareAchievementBtn">📤 Compartir</button>
                     <button type="button" class="btn btn-secondary" id="downloadAchievementBtn">🖼️ Descargar</button>
@@ -948,6 +1012,9 @@
             </div>
             <div class="stats-mini">
                 <div class="stat-chip">🔥 <strong id="streakCount">1</strong><span id="streakLabel">d</span></div>
+                <div id="settingsButtonSlot">
+                    <button type="button" class="theme-wheel-btn streak-settings-btn" id="openThemeModalBtn" aria-label="Abrir configuración" title="Configuración">⚙</button>
+                </div>
                 <div class="stat-chip">⭐ <strong id="headerXpCount">0</strong> XP</div>
             </div>
         </header>
@@ -955,9 +1022,6 @@
         <!-- BARRA USUARIO -->
         <div class="user-bar">
             <div class="user-identity">
-                <button type="button" class="theme-wheel-btn" id="openThemeModalBtn" aria-label="Abrir configuración" title="Configuración">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path></svg>
-                </button>
                 <div class="greeting-row">
                     <span class="greeting-text" id="greetingText">Hola 👋</span>
                     <button type="button" class="btn-icon-ghost" id="editNameBtn" aria-label="Editar nombre">✎</button>
@@ -981,6 +1045,7 @@
                     </div>
                 </div>
                 <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+                <button type="button" class="btn-mini-pill" id="shareLevelBtn" hidden>📣 Compartir nivel</button>
             </section>
 
             <section class="card quote-card">
@@ -1026,7 +1091,7 @@
                 </div>
                 <div class="preset-row" id="presetRow"></div>
                 <p class="preset-caption" id="presetCaption"></p>
-                <div class="timer-ring-wrap">
+                <button type="button" class="timer-ring-wrap" id="startPauseBtn" aria-label="Empezar lectura">
                     <svg class="timer-ring-svg" viewBox="0 0 220 220">
                         <circle class="timer-ring-bg" cx="110" cy="110" r="98"></circle>
                         <circle class="timer-ring-progress" id="timerRingProgress" cx="110" cy="110" r="98"></circle>
@@ -1035,25 +1100,20 @@
                         <div class="timer-display" id="timerDisplay">25:00</div>
                         <div class="timer-status" id="timerStatus">Listo para leer</div>
                     </div>
-                </div>
+                </button>
                 <div class="timer-controls">
-                    <button type="button" class="btn btn-primary" id="startPauseBtn">▶ Empezar</button>
-                    <button type="button" class="btn btn-secondary" id="resetBtn">↺</button>
+                    <button type="button" class="btn btn-secondary" id="resetBtn">↺ Reiniciar</button>
                 </div>
                 <div class="audio-panel">
-                    <div class="audio-panel-header"><span>🎼 Banda sonora</span><span id="audioStatusLabel">Apagado</span></div>
-                    <div class="audio-mood-grid">
-                        <button type="button" class="audio-mood-btn" data-mood="epic">⚔️ Fantasía Épica</button>
-                        <button type="button" class="audio-mood-btn" data-mood="medieval">🏰 Medieval Sereno</button>
-                        <button type="button" class="audio-mood-btn" data-mood="forest">🌲 Bosque &amp; Lluvia</button>
-                        <button type="button" class="audio-mood-btn" data-mood="hope">✨ Esperanza</button>
-                        <button type="button" class="audio-mood-btn wide" data-mood="sea">🌊 Olas del mar</button>
+                    <div class="audio-stream-grid">
+                        <button type="button" class="audio-stream-btn" data-stream="fantasia" aria-label="Reproducir Fantasía épica" aria-pressed="false">▶ Fantasía épica</button>
+                        <button type="button" class="audio-stream-btn" data-stream="ambiental" aria-label="Reproducir Ambiental" aria-pressed="false">▶ Ambiental</button>
                     </div>
-                    <div class="audio-volume-row">
-                        <span>🔈</span>
-                        <input type="range" id="audioVolumeSlider" min="0" max="1" step="0.02" value="0.45">
-                        <span>🔊</span>
-                    </div>
+                    <label class="audio-volume-row" for="audioVolume">
+                        <span>🔉 Volumen</span>
+                        <input type="range" id="audioVolume" min="0" max="1" step="0.01" value="0.7" aria-label="Volumen de la música">
+                    </label>
+                    <audio id="musicStreamAudio" preload="none"></audio>
                 </div>
             </section>
 
@@ -1061,12 +1121,28 @@
                 <div class="card-header">
                     <h2 class="card-title">📖 Leyendo ahora</h2>
                     <span class="badge-count" id="activeBooksCount">1</span>
+                    <button type="button" class="btn-mini-pill" id="deleteActiveBookBtn">🗑️ Quitar actual</button>
                 </div>
                 <div class="active-books-strip" id="activeBooksStrip"></div>
                 <div class="form-grid">
+                    <div class="book-search-row">
+                        <div class="input-group">
+                            <label class="input-label" for="bookIsbn">ISBN o búsqueda</label>
+                            <input type="text" id="bookIsbn" class="text-input" placeholder="ISBN, título o autor...">
+                        </div>
+                        <button type="button" class="btn btn-secondary" id="searchBookBtn">🔎 Buscar</button>
+                        <button type="button" class="btn btn-secondary" id="scanIsbnBtn">📷 Escanear</button>
+                    </div>
+                    <video id="barcodeVideo" class="barcode-video" autoplay muted playsinline></video>
+                    <div id="bookSearchStatus" class="book-search-status"></div>
+                    <div id="bookSearchResults" class="book-search-results"></div>
                     <div class="input-group">
                         <label class="input-label" for="bookTitle">Título</label>
                         <input type="text" id="bookTitle" class="text-input" placeholder="Ej: El nombre del viento">
+                    </div>
+                    <div class="book-cover-row">
+                        <img id="bookCoverPreview" class="book-cover-preview" alt="Portada del libro">
+                        <span id="bookLookupSource" class="book-search-status"></span>
                     </div>
                     <div class="two-col-grid">
                         <div class="input-group"><label class="input-label" for="bookAuthor">Autor/a</label><input type="text" id="bookAuthor" class="text-input" placeholder="Ej: Patrick Rothfuss"></div>
@@ -1091,6 +1167,7 @@
                     <div>
                         <div class="progress-header"><span>Progreso</span><strong id="progressPercent">0% leído</strong></div>
                         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                        <button type="button" class="btn-mini-pill" id="shareBookStartedBtn">📣 Compartir inicio de lectura</button>
                     </div>
                     <div class="reading-time-box">
                         <div class="reading-time-header"><span style="font-size:0.78rem;color:var(--text-secondary);">⏱ Tiempo leyendo</span><span class="reading-time-value" id="bookTimeDisplay">0m</span></div>
@@ -1121,7 +1198,7 @@
         <div class="tab-panel" id="tab-badges">
             <section class="card">
                 <div class="card-header">
-                    <h2 class="card-title">📅 Constancia (últimos 28 días)</h2>
+                    <h2 class="card-title">🔥 Constancia · 28 días</h2>
                     <span class="badge-count" id="totalMinutesChip">0 min</span>
                 </div>
                 <div class="heatmap-calendar">
@@ -1134,8 +1211,8 @@
 
             <section class="card">
                 <div class="card-header">
-                    <h2 class="card-title">🏅 Insignias desbloqueadas</h2>
-                    <span class="badge-count" id="badgesCount">0/8</span>
+                    <h2 class="card-title">🏅 Insignias y logros</h2>
+                    <button type="button" class="badge-count" id="badgesCount" aria-controls="badgesGrid" aria-expanded="false" title="Mostrar todas las insignias">0/58</button>
                 </div>
                 <div class="badges-grid" id="badgesGrid"></div>
             </section>
@@ -1150,6 +1227,15 @@
                     <h2 class="card-title">⭐ Lista de deseos</h2>
                     <span class="badge-count" id="wishlistCount">0</span>
                 </div>
+                <div class="book-search-row two-control-search">
+                    <div class="input-group">
+                        <label class="input-label" for="wishlistSearchInput">Buscar libro por título, autor o ISBN</label>
+                        <input type="text" id="wishlistSearchInput" class="text-input" placeholder="ISBN, título o autor...">
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="wishlistSearchBtn">🔎 Buscar</button>
+                </div>
+                <div class="book-search-status" id="wishlistSearchStatus"></div>
+                <div class="book-search-results" id="wishlistSearchResults"></div>
                 <div class="wishlist-form">
                     <input type="text" id="wishlistTitleInput" class="text-input" placeholder="Próximo libro...">
                     <button type="button" class="btn btn-secondary" id="addWishlistBtn">Agregar</button>
@@ -1167,21 +1253,37 @@
 
         </div>
 
-        <!-- PESTAÑA 5: COMUNIDAD -->
+        <!-- PESTAÑA 5: RANKING -->
         <div class="tab-panel" id="tab-community">
             <section class="card">
                 <div class="card-header">
                     <h2 class="card-title">🏆 Ranking de lectura</h2>
                     <button type="button" class="btn-mini-pill" id="refreshLeaderboardBtn">Actualizar</button>
                 </div>
-                <div class="leaderboard-tabs" role="tablist" aria-label="Tipo de ranking">
-                    <button type="button" class="leaderboard-tab active" data-ranking="xp">EXP</button>
-                    <button type="button" class="leaderboard-tab" data-ranking="time">Tiempo leído</button>
-                    <button type="button" class="leaderboard-tab" data-ranking="books">Libros</button>
+                <div class="leaderboard-tabs" role="tablist" aria-label="Período del ranking">
+                    <button type="button" class="leaderboard-tab" data-period="daily">Diario</button>
+                    <button type="button" class="leaderboard-tab" data-period="weekly">Semanal</button>
+                    <button type="button" class="leaderboard-tab" data-period="monthly">Mensual</button>
+                    <button type="button" class="leaderboard-tab active" data-period="all">Histórico</button>
                 </div>
                 <div class="leaderboard-list" id="leaderboardList" aria-live="polite">
                     <div class="empty-state">Conectate con Google y actualizá el ranking.</div>
                 </div>
+            </section>
+        </div>
+
+        <!-- PESTAÑA 6: SOCIAL -->
+        <div class="tab-panel" id="tab-social">
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📚 Lecturas comenzadas</h2>
+                    <button type="button" class="btn-mini-pill" id="refreshSocialBtn">Actualizar</button>
+                </div>
+                <div class="finished-list" id="startedBooksFeed"></div>
+            </section>
+            <section class="card">
+                <div class="card-header"><h2 class="card-title">🏅 Logros y niveles</h2></div>
+                <div class="finished-list" id="achievementsFeed"></div>
             </section>
             <section class="card">
                 <div class="card-header">
@@ -1189,7 +1291,7 @@
                     <button type="button" class="btn-mini-pill" id="refreshCommunityBtn">Actualizar</button>
                 </div>
                 <div class="finished-list" id="communityFeed">
-                    <div class="empty-state">Tocá Actualizar para cargar la comunidad.</div>
+                    <div class="empty-state">Tocá Actualizar para cargar Social.</div>
                 </div>
             </section>
         </div>
@@ -1212,10 +1314,12 @@
         <button type="button" class="nav-btn" data-tab="read"><span class="nav-icon">⏱</span>Leer</button>
         <button type="button" class="nav-btn" data-tab="badges"><span class="nav-icon">🏅</span>Logros</button>
         <button type="button" class="nav-btn" data-tab="library"><span class="nav-icon">📚</span>Biblioteca</button>
-        <button type="button" class="nav-btn" data-tab="community"><span class="nav-icon">🌍</span>Comunidad</button>
+        <button type="button" class="nav-btn" data-tab="community"><span class="nav-icon">🏆</span>Ranking</button>
+        <button type="button" class="nav-btn" data-tab="social"><span class="nav-icon">💬</span>Social</button>
     </nav>
 
     <div class="toast" id="toast" role="status"></div>
+    <div class="top-notification" id="topNotification" role="status" aria-live="polite"></div>
 
     <script>
         /* ==========================================================
@@ -1238,7 +1342,7 @@
                 status.textContent = `Sincronizando como ${currentUser.email}.`;
             } else {
                 label.textContent = 'Conectar con Google';
-                status.textContent = 'Conectá tu cuenta para sincronizar y participar en la comunidad.';
+                status.textContent = 'Conectá tu cuenta para sincronizar y participar en Ranking y Social.';
             }
         }
 
@@ -1263,7 +1367,7 @@
             return (p.length !== 3 || p.some(isNaN)) ? new Date() : new Date(p[0], p[1] - 1, p[2]);
         }
         function createEmptyBook(title = '') {
-            return { id: `book_${Date.now()}_${Math.floor(Math.random() * 1000)}`, title, author: '', startDate: todayISO(), currentPage: 0, totalPages: 300, secondsRead: 0, timerSeconds: 0, notes: [] };
+            return { id: `book_${Date.now()}_${Math.floor(Math.random() * 1000)}`, title, author: '', isbn: '', coverUrl: '', startDate: todayISO(), currentPage: 0, pageBaseline: null, pageBaselineTimerSeconds: null, totalPages: 300, pageCountKnown: false, secondsRead: 0, timerSeconds: 0, notes: [] };
         }
         function escapeHtml(s) {
             return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1281,18 +1385,56 @@
 
         let toastTimer = null;
         const toastEl = document.getElementById('toast');
+        let topNotificationTimer = null;
+        const topNotificationEl = document.getElementById('topNotification');
         function showToast(msg) {
             toastEl.textContent = msg;
             toastEl.classList.add('show');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
         }
+        function showTopNotification(msg) {
+            topNotificationEl.textContent = msg;
+            topNotificationEl.classList.add('show');
+            clearTimeout(topNotificationTimer);
+            topNotificationTimer = setTimeout(() => topNotificationEl.classList.remove('show'), 4500);
+        }
+        function hasSharedSocial(key) {
+            return state.sharedSocialKeys.includes(key);
+        }
+        const inFlightSocialShares = new Set();
+        function canShareOnce(key) {
+            if (!key) return true;
+            if (hasSharedSocial(key) || inFlightSocialShares.has(key)) {
+                showToast('Esto ya se compartió una vez.');
+                return false;
+            }
+            inFlightSocialShares.add(key);
+            return true;
+        }
+        function finishShareOnce(key, successful) {
+            if (!key) return;
+            inFlightSocialShares.delete(key);
+            if (successful) markSocialShared(key);
+        }
+        function markSocialShared(key) {
+            if (!key || hasSharedSocial(key)) return;
+            state.sharedSocialKeys.push(key);
+            saveState();
+        }
+        function finishedBookShareKey(book) {
+            const identifier = book.shareId || book.id || `${book.title || ''}|${book.startDate || ''}|${book.finishDate || ''}`;
+            return `review:${identifier}`;
+        }
 
         const defaultState = {
             userName: '', theme: 'fantasia', streak: 0, lastReadDate: todayISO(),
             activeBooks: [createEmptyBook()], activeBookId: '', wishlist: [], finishedBooks: [],
             goals: { dailyMinutes: 30, weeklyPages: 150, yearlyBooks: 12 },
-            dailyLog: {}, goalsCelebrated: {}, questRewarded: {}, timerMode: 'down', timerMinutes: 25
+            dailyLog: {}, goalsCelebrated: {}, questRewarded: {}, sharedSocialKeys: [],
+            badgeUnlockedAt: {},
+            removedActiveTotals: { secondsRead: 0, timerSeconds: 0, pages: 0, notes: 0 },
+            timerMode: 'down', timerMinutes: 25
         };
         defaultState.activeBookId = defaultState.activeBooks[0].id;
 
@@ -1326,15 +1468,36 @@
             if (!Array.isArray(state.finishedBooks)) state.finishedBooks = [];
             [...state.activeBooks, ...state.finishedBooks].forEach(book => {
                 book.timerSeconds = Math.max(0, Number(book.timerSeconds) || 0);
+                book.isbn = book.isbn || '';
+                book.coverUrl = book.coverUrl || '';
+                if (!Object.prototype.hasOwnProperty.call(book, 'pageCountKnown')) book.pageCountKnown = Boolean(book.title && book.totalPages);
+                if (!Object.prototype.hasOwnProperty.call(book, 'pageBaseline')) {
+                    book.pageBaseline = null;
+                    book.pageBaselineTimerSeconds = null;
+                } else if (!Object.prototype.hasOwnProperty.call(book, 'pageBaselineTimerSeconds')) {
+                    book.pageBaselineTimerSeconds = book.pageBaseline === null || book.pageBaseline === undefined
+                        ? null
+                        : book.timerSeconds;
+                }
             });
             state.goals = { ...defaultState.goals, ...(state.goals || {}) };
             if (!state.dailyLog) state.dailyLog = {};
             if (!state.goalsCelebrated) state.goalsCelebrated = {};
             if (!state.questRewarded) state.questRewarded = {};
+            if (!Array.isArray(state.sharedSocialKeys)) state.sharedSocialKeys = [];
+            if (!state.badgeUnlockedAt || typeof state.badgeUnlockedAt !== 'object') state.badgeUnlockedAt = {};
+            state.removedActiveTotals = {
+                secondsRead: 0,
+                timerSeconds: 0,
+                pages: 0,
+                notes: 0,
+                ...(state.removedActiveTotals || {})
+            };
         }
         function getActiveBook() { ensureState(); return state.activeBooks.find(b => b.id === state.activeBookId) || state.activeBooks[0]; }
 
         function saveState() {
+            renderGamification();
             try {
                 const str = JSON.stringify(state);
                 const localKey = currentUser ? userStorageKey(currentUser.id) : STORAGE_KEY;
@@ -1344,11 +1507,10 @@
                     caches.open(cacheName).then(c => c.put('/__creable_state__', new Response(str, { headers: { 'Content-Type': 'application/json' } }))).catch(() => {});
                 }
             } catch {}
-            renderGamification();
             if (currentUser) {
                 syncToCloud().catch(error => {
                     console.error('No se pudo sincronizar con Supabase:', error);
-                    showToast('No se pudo sincronizar en la nube');
+                    showToast('No se pudo sincronizar; revisá Supabase y la migración de Ranking/Social.');
                 });
             }
         }
@@ -1367,16 +1529,113 @@
                 user_id: userId,
                 reader_name: state.userName || 'Lector',
                 xp: totals.xp,
+                pages_read: getRankedPagesRead(),
                 timer_seconds: getTotalTimerSeconds(),
                 books_read: state.finishedBooks.length,
                 updated_at: new Date().toISOString()
             });
             if (statsError) throw statsError;
+            const dailyRows = Object.entries(state.dailyLog).map(([activity_date, log]) => ({
+                user_id: userId,
+                activity_date,
+                reader_name: state.userName || 'Lector',
+                pages_read: Math.max(0, Number(log.p) || 0),
+                reading_seconds: Math.max(0, Number(log.r) || 0),
+                books_read: Math.max(0, Number(log.b) || 0),
+                updated_at: new Date().toISOString()
+            })).filter(row => row.pages_read || row.reading_seconds || row.books_read);
+            if (dailyRows.length) {
+                const { error: dailyStatsError } = await sb.from('reader_daily_stats')
+                    .upsert(dailyRows, { onConflict: 'user_id,activity_date' });
+                if (dailyStatsError) throw dailyStatsError;
+            }
+        }
+
+        function getRankedPagesRead() {
+            return Object.values(state.dailyLog || {})
+                .reduce((sum, day) => sum + Math.max(0, Number(day.p) || 0), 0);
         }
 
         function getTotalTimerSeconds() {
             return [...state.activeBooks, ...state.finishedBooks]
-                .reduce((sum, book) => sum + Math.max(0, Number(book.timerSeconds) || 0), 0);
+                .reduce((sum, book) => sum + Math.max(0, Number(book.timerSeconds) || 0), 0)
+                + Math.max(0, Number(state.removedActiveTotals?.timerSeconds) || 0);
+        }
+
+        let socialNotificationTimer = null;
+        let socialNotificationSince = null;
+        let socialNotificationUserId = null;
+        let socialNotificationInFlight = false;
+        let socialNotificationErrorShown = false;
+        function stopSocialNotifications() {
+            clearInterval(socialNotificationTimer);
+            socialNotificationTimer = null;
+            socialNotificationSince = null;
+            socialNotificationUserId = null;
+            socialNotificationInFlight = false;
+        }
+        function startSocialNotifications() {
+            if (!sb || !currentUser) {
+                stopSocialNotifications();
+                return;
+            }
+            if (socialNotificationUserId === currentUser.id && socialNotificationTimer) return;
+            stopSocialNotifications();
+            socialNotificationUserId = currentUser.id;
+            socialNotificationSince = new Date().toISOString();
+            socialNotificationErrorShown = false;
+            socialNotificationTimer = setInterval(checkSocialNotifications, 30000);
+        }
+        async function checkSocialNotifications() {
+            if (!sb || !currentUser || socialNotificationInFlight || !socialNotificationSince) return;
+            const userId = currentUser.id;
+            const since = socialNotificationSince;
+            const until = new Date().toISOString();
+            socialNotificationInFlight = true;
+            try {
+                const queries = await Promise.all([
+                    sb.from('social_posts').select('user_id,reader_name,post_type').gt('created_at', since).lte('created_at', until).neq('user_id', userId).limit(1000),
+                    sb.from('public_reviews').select('user_id,reader_name').gt('created_at', since).lte('created_at', until).neq('user_id', userId).limit(1000),
+                    sb.from('review_comments').select('user_id,author_name').gt('created_at', since).lte('created_at', until).neq('user_id', userId).limit(1000)
+                ]);
+                if (currentUser?.id !== userId) return;
+                socialNotificationSince = until;
+                const failures = queries.filter(result => result.error);
+                if (failures.length) {
+                    failures.forEach(result => console.error('No se pudieron consultar notificaciones de Social:', result.error));
+                    if (!socialNotificationErrorShown) {
+                        showTopNotification('No se pudo revisar la actividad de Social. Revisá la configuración de Supabase.');
+                        socialNotificationErrorShown = true;
+                    }
+                    return;
+                }
+                socialNotificationErrorShown = false;
+                const posts = queries[0].data || [];
+                const reviews = queries[1].data || [];
+                const comments = queries[2].data || [];
+                const labels = [];
+                const firstName = item => item.reader_name || item.author_name || 'Alguien';
+                posts.forEach(post => {
+                    const action = post.post_type === 'book_started' ? 'comenzó a leer'
+                        : post.post_type === 'level_up' ? 'subió de nivel'
+                            : 'desbloqueó un logro';
+                    labels.push(`${firstName(post)} ${action}`);
+                });
+                reviews.forEach(review => labels.push(`${firstName(review)} publicó una reseña`));
+                comments.forEach(comment => labels.push(`${firstName(comment)} comentó en Social`));
+                if (labels.length) {
+                    const shown = labels.slice(0, 3).join(' · ');
+                    showTopNotification(`🔔 ${shown}${labels.length > 3 ? ` · +${labels.length - 3} más` : ''}`);
+                }
+            } catch (error) {
+                console.error('No se pudieron consultar notificaciones de Social:', error);
+                if (!socialNotificationErrorShown) {
+                    showTopNotification('No se pudo revisar la actividad de Social. Revisá la conexión.');
+                    socialNotificationErrorShown = true;
+                }
+            } finally {
+                socialNotificationInFlight = false;
+            }
         }
 
         function getGoogleFirstName(user) {
@@ -1407,6 +1666,7 @@
         }
 
         function restoreLocalState() {
+            stopSocialNotifications();
             currentUser = null;
             state = loadState();
             ensureState();
@@ -1427,6 +1687,7 @@
 
             const user = session.user;
             currentUser = user;
+            startSocialNotifications();
             updateGoogleAuthUI();
             state = readStoredState(userStorageKey(user.id)) || createFreshState();
             const { data, error } = await sb.from('user_states')
@@ -1452,7 +1713,7 @@
             localStorage.setItem(userStorageKey(user.id), JSON.stringify(state));
             renderCurrentState();
             showToast(syncFailed
-                ? 'No se pudo sincronizar todo; revisá Supabase'
+                ? 'No se pudo sincronizar todo; revisá Supabase y la migración de Ranking/Social'
                 : data?.data ? '☁️ Biblioteca sincronizada' : '☁️ Datos de esta cuenta preparados');
         }
 
@@ -1473,13 +1734,15 @@
             }
             currentUser = user;
             updateGoogleAuthUI();
+            if (user) startSocialNotifications();
+            else stopSocialNotifications();
             return currentUser;
         }
 
-        async function publishBookToCommunity(finishedBook) {
+        async function publishBookToCommunity(finishedBook, includeNotes = false) {
             if (!sb) {
                 showToast('Configurá las claves de Supabase para publicar');
-                return;
+                return false;
             }
             let user;
             try {
@@ -1487,15 +1750,19 @@
             } catch (error) {
                 console.error('No se pudo verificar la sesión:', error);
                 showToast('No se pudo verificar la sesión');
-                return;
+                return false;
             }
             if (!user) {
                 showToast('Conectate con Google para publicar');
-                return;
+                return false;
             }
+            const shareKey = finishedBookShareKey(finishedBook);
+            if (!canShareOnce(shareKey)) return false;
+            let published = false;
             try {
                 const { error } = await sb.from('public_reviews').insert({
                     user_id: user.id,
+                    share_key: shareKey,
                     reader_name: state.userName || 'Lector',
                     book_title: finishedBook.title,
                     book_author: finishedBook.author || '',
@@ -1503,16 +1770,25 @@
                     total_seconds: finishedBook.timerSeconds || 0,
                     rating: finishedBook.rating || null,
                     review: finishedBook.review || '',
-                    notes: finishedBook.notes || []
+                    notes: includeNotes ? finishedBook.notes || [] : []
                 });
                 if (error) throw error;
+                published = true;
             } catch (error) {
+                if (error.code === '23505') {
+                    published = true;
+                    showToast('Esta reseña ya fue publicada una vez.');
+                    return true;
+                }
                 console.error('No se pudo publicar la reseña:', error);
                 showToast('No se pudo publicar la reseña');
-                return;
+                return false;
+            } finally {
+                finishShareOnce(shareKey, published);
             }
-            showToast('🌍 ¡Publicado en la comunidad!');
+            showToast('🌍 ¡Publicado en Social!');
             await renderCommunityFeed();
+            return true;
         }
 
         async function loadCommunityFeed() {
@@ -1525,42 +1801,139 @@
                 if (error) throw error;
                 return reviews || [];
             } catch (error) {
-                console.error('No se pudo cargar la comunidad:', error);
-                showToast('No se pudo cargar la comunidad');
+                console.error('No se pudo cargar Social:', error);
+                showToast('No se pudo cargar Social');
                 return null;
             }
         }
 
-        let activeRanking = 'xp';
+        let activeRankingPeriod = 'all';
+        function rankingDateRange(period) {
+            const end = new Date();
+            const endDate = isoOf(end);
+            if (period === 'daily') return { startDate: endDate, endDate };
+            const start = new Date(end);
+            if (period === 'weekly') start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+            else if (period === 'monthly') start.setDate(1);
+            else return { startDate: null, endDate: null };
+            return { startDate: isoOf(start), endDate };
+        }
         async function renderCommunityLeaderboard() {
             const el = document.getElementById('leaderboardList');
             if (!sb) {
                 el.innerHTML = '<div class="empty-state">Configurá Supabase para ver el ranking.</div>';
                 return;
             }
-            const orderColumn = { xp: 'xp', time: 'timer_seconds', books: 'books_read' }[activeRanking];
+            const { startDate, endDate } = rankingDateRange(activeRankingPeriod);
             try {
-                const { data, error } = await sb.from('reader_stats')
-                    .select('reader_name,xp,timer_seconds,books_read')
-                    .order(orderColumn, { ascending: false })
-                    .limit(50);
+                const { data, error } = await sb.rpc('reader_period_rankings', {
+                    p_start_date: startDate,
+                    p_end_date: endDate
+                });
                 if (error) throw error;
-                el.innerHTML = data.length ? data.map((reader, index) => {
-                    const value = activeRanking === 'time'
-                        ? formatDuration(reader.timer_seconds || 0)
-                        : activeRanking === 'books'
-                            ? `${Number(reader.books_read) || 0} libros`
-                            : `${Number(reader.xp) || 0} EXP`;
+                const ranking = (data || []).sort((a, b) =>
+                    (Number(b.pages_read) || 0) - (Number(a.pages_read) || 0)
+                    || (Number(b.reading_seconds) || 0) - (Number(a.reading_seconds) || 0)
+                    || (Number(b.books_read) || 0) - (Number(a.books_read) || 0)
+                );
+                el.innerHTML = ranking.length ? ranking.slice(0, 50).map((reader, index) => {
                     return `<div class="leaderboard-item">
                         <span class="leaderboard-place">#${index + 1}</span>
-                        <span class="leaderboard-name">${escapeHtml(reader.reader_name || 'Lector')}</span>
-                        <span class="leaderboard-value">${value}</span>
+                        <div>
+                            <span class="leaderboard-name">${escapeHtml(reader.reader_name || 'Lector')}</span>
+                            <span class="leaderboard-metrics">${formatDuration(reader.reading_seconds || 0)} de lectura real · ${Number(reader.books_read) || 0} libros</span>
+                        </div>
+                        <span class="leaderboard-value">${Number(reader.pages_read) || 0} págs</span>
                     </div>`;
-                }).join('') : '<div class="empty-state">Todavía no hay lectores en el ranking.</div>';
+                }).join('') : `<div class="empty-state">Todavía no hay lectores en este período.${activeRankingPeriod !== 'all' ? ' Los totales antiguos sin fecha solo pueden aparecer en el ranking Histórico.' : ''}</div>`;
             } catch (error) {
                 console.error('No se pudo cargar el ranking:', error);
-                el.innerHTML = '<div class="empty-state">No se pudo cargar el ranking. Revisá la configuración de Supabase.</div>';
-                showToast('No se pudo cargar el ranking');
+                    el.innerHTML = '<div class="empty-state">No se pudo cargar el ranking. Aplicá la migración de rankings y Social en Supabase y volvé a intentar.</div>';
+                    showToast('Revisá la migración y configuración de Supabase');
+            }
+        }
+
+        async function publishSocialPost(postType, title, details, bookTitle = '', bookAuthor = '', shareKey = '') {
+            if (!sb) {
+                showToast('Configurá Supabase para compartir en Social');
+                return false;
+            }
+            let user;
+            try {
+                user = await refreshCurrentUser();
+            } catch (error) {
+                console.error('No se pudo verificar la sesión:', error);
+                showToast('No se pudo verificar la sesión');
+                return false;
+            }
+            if (!user) {
+                showToast('Conectate con Google para compartir en Social');
+                return false;
+            }
+            if (!canShareOnce(shareKey)) return false;
+            let published = false;
+            try {
+                const { error } = await sb.from('social_posts').insert({
+                    user_id: user.id,
+                    share_key: shareKey || null,
+                    reader_name: state.userName || 'Lector',
+                    post_type: postType,
+                    title,
+                    details: details || '',
+                    book_title: bookTitle || null,
+                    book_author: bookAuthor || null
+                });
+                if (error) throw error;
+                published = true;
+            } catch (error) {
+                if (error.code === '23505' && shareKey) {
+                    published = true;
+                    showToast('Esto ya se compartió una vez.');
+                    return true;
+                }
+                console.error('No se pudo publicar en Social:', error);
+                showToast('No se pudo compartir. Aplicá la migración de Social en Supabase.');
+                return false;
+            } finally {
+                finishShareOnce(shareKey, published);
+            }
+            showToast('Compartido en Social');
+            await renderSocialPosts();
+            return true;
+        }
+
+        async function renderSocialPosts() {
+            const startedEl = document.getElementById('startedBooksFeed');
+            const achievementsEl = document.getElementById('achievementsFeed');
+            if (!sb) {
+                const message = '<div class="empty-state">Conectate con Google y aplicá la migración de Social en Supabase.</div>';
+                startedEl.innerHTML = message;
+                achievementsEl.innerHTML = message;
+                return;
+            }
+            try {
+                const { data, error } = await sb.from('social_posts')
+                    .select('id,user_id,reader_name,post_type,title,details,book_title,book_author,created_at')
+                    .order('created_at', { ascending: false })
+                    .limit(60);
+                if (error) throw error;
+                const posts = data || [];
+                const renderPosts = items => items.length ? items.map(post => `
+                    <article class="community-review">
+                        <div class="community-review-meta">${escapeHtml(post.reader_name || 'Lector')} · ${formatDisplayDate(String(post.created_at || '').slice(0, 10))}</div>
+                        <div class="community-review-title">${escapeHtml(post.title || '')}</div>
+                        ${post.book_title ? `<div class="community-review-meta">${escapeHtml(post.book_title)}${post.book_author ? ` · ${escapeHtml(post.book_author)}` : ''}</div>` : ''}
+                        ${post.details ? `<div class="community-comment">${escapeHtml(post.details)}</div>` : ''}
+                        ${currentUser?.id === post.user_id ? `<button type="button" class="btn-mini-pill" data-delete-social-post="${escapeHtml(post.id)}">🗑️ Borrar mi publicación</button>` : ''}
+                    </article>`).join('') : '<div class="empty-state">Todavía no hay publicaciones.</div>';
+                startedEl.innerHTML = renderPosts(posts.filter(post => post.post_type === 'book_started'));
+                achievementsEl.innerHTML = renderPosts(posts.filter(post => post.post_type === 'badge_unlocked' || post.post_type === 'level_up'));
+                document.querySelectorAll('[data-delete-social-post]').forEach(button => button.addEventListener('click', () => deleteSocialPost(button.dataset.deleteSocialPost)));
+            } catch (error) {
+                console.error('No se pudo cargar Social:', error);
+                const message = '<div class="empty-state">No se pudo cargar Social. Revisá la migración y configuración de Supabase.</div>';
+                startedEl.innerHTML = message;
+                achievementsEl.innerHTML = message;
             }
         }
 
@@ -1597,11 +1970,41 @@
             showToast('💬 Comentario publicado');
             return true;
         }
+        async function deleteOwnedSocialRow(table, id, label) {
+            if (!sb || !currentUser) {
+                showToast('Conectate con Google para borrar tu publicación');
+                return false;
+            }
+            if (!window.confirm(`¿Querés borrar ${label}?`)) return false;
+            try {
+                const { data, error } = await sb.from(table).delete().eq('id', id).eq('user_id', currentUser.id).select('id').maybeSingle();
+                if (error) throw error;
+                if (!data) {
+                    showToast('No se encontró tu publicación para borrar.');
+                    return false;
+                }
+                showToast('Publicación borrada');
+                return true;
+            } catch (error) {
+                console.error('No se pudo borrar la publicación:', error);
+                showToast('No se pudo borrar. Revisá los permisos de eliminación en Supabase.');
+                return false;
+            }
+        }
+        async function deleteSocialPost(id) {
+            if (await deleteOwnedSocialRow('social_posts', id, 'esta publicación de Social')) await renderSocialPosts();
+        }
+        async function deleteCommunityReview(id) {
+            if (await deleteOwnedSocialRow('public_reviews', id, 'esta reseña')) await renderCommunityFeed();
+        }
+        async function deleteReviewComment(id) {
+            if (await deleteOwnedSocialRow('review_comments', id, 'este comentario')) await renderCommunityFeed();
+        }
 
         function calculateReadingStreak(dailyLog, today) {
             const activeDates = new Set(Object.entries(dailyLog || {})
                 .filter(([date, activity]) => /^\d{4}-\d{2}-\d{2}$/.test(date)
-                    && (Number(activity?.s) > 0 || Number(activity?.p) > 0))
+                    && (Number(activity?.r) > 0 || Number(activity?.p) > 0))
                 .map(([date]) => date));
             const cursor = parseISODateLocal(today);
             if (!activeDates.has(today)) cursor.setDate(cursor.getDate() - 1);
@@ -1616,7 +2019,7 @@
             const today = todayISO();
             state.streak = calculateReadingStreak(state.dailyLog, today);
             const activityToday = state.dailyLog[today];
-            if (Number(activityToday?.s) > 0 || Number(activityToday?.p) > 0) state.lastReadDate = today;
+            if (Number(activityToday?.r) > 0 || Number(activityToday?.p) > 0) state.lastReadDate = today;
             renderGreeting();
         }
 
@@ -1630,8 +2033,9 @@
                 document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 if (tab === 'badges') renderGamification();
-                if (tab === 'community') {
-                    renderCommunityLeaderboard();
+                if (tab === 'community') renderCommunityLeaderboard();
+                if (tab === 'social') {
+                    renderSocialPosts();
                     renderCommunityFeed();
                 }
             });
@@ -1683,34 +2087,70 @@
            4. GAMIFICACIÓN: XP, NIVELES, MISIONES, HEATMAP & INSIGNIAS
            ========================================================== */
         function calcTotals() {
+            const removed = state.removedActiveTotals || {};
             const activeSecs = state.activeBooks.reduce((a, b) => a + (b.secondsRead || 0), 0);
             const finSecs = state.finishedBooks.reduce((a, b) => a + (b.totalSeconds || 0), 0);
-            const totalMinutes = Math.floor((activeSecs + finSecs) / 60);
-            const totalNotes = state.activeBooks.reduce((a, b) => a + (b.notes?.length || 0), 0) + state.finishedBooks.reduce((a, b) => a + (b.notes?.length || 0), 0);
-            const totalPages = state.activeBooks.reduce((a, b) => a + (parseInt(b.currentPage, 10) || 0), 0) + state.finishedBooks.reduce((a, b) => a + (parseInt(b.totalPages, 10) || 0), 0);
+            const totalMinutes = Math.floor((activeSecs + finSecs + (Number(removed.secondsRead) || 0)) / 60);
+            const totalRealMinutes = Math.floor(getTotalTimerSeconds() / 60);
+            const totalNotes = state.activeBooks.reduce((a, b) => a + (b.notes?.length || 0), 0)
+                + state.finishedBooks.reduce((a, b) => a + (b.notes?.length || 0), 0)
+                + (Number(removed.notes) || 0);
+            const totalPages = state.activeBooks.reduce((a, b) => a + (parseInt(b.currentPage, 10) || 0), 0)
+                + state.finishedBooks.reduce((a, b) => a + (parseInt(b.totalPages, 10) || 0), 0)
+                + (Number(removed.pages) || 0);
             const questBonus = Object.values(state.questRewarded || {}).reduce((a, b) => a + (Number(b) || 0), 0);
             const xp = totalMinutes * 2 + totalPages + totalNotes * 5 + state.finishedBooks.length * 150 + questBonus;
-            return { totalMinutes, totalNotes, totalPages, xp, finishedCount: state.finishedBooks.length };
+            return { totalMinutes, totalRealMinutes, totalNotes, totalPages, xp, finishedCount: state.finishedBooks.length };
         }
 
         function getBadges(totals) {
-            return [
-                { icon: '🌱', name: 'Primer Paso', desc: 'Leé al menos 15 minutos', ok: totals.totalMinutes >= 15 },
+            const baseBadges = [
+                { icon: '🌱', name: 'Primer Paso', desc: 'Leé al menos 15 minutos', ok: totals.totalRealMinutes >= 15 },
                 { icon: '🔥', name: 'En Llamas', desc: 'Racha de 3 días seguidos', ok: (state.streak || 0) >= 3 },
                 { icon: '📖', name: 'Cien Páginas', desc: 'Superá las 100 págs leídas', ok: totals.totalPages >= 100 },
                 { icon: '📝', name: 'Escriba', desc: 'Guardá 5 notas por página', ok: totals.totalNotes >= 5 },
                 { icon: '🏆', name: 'Primer Final', desc: 'Terminá 1 libro completo', ok: totals.finishedCount >= 1 },
                 { icon: '⭐', name: 'Crítico', desc: 'Reseñá un libro terminado', ok: state.finishedBooks.some(b => (b.review || '').length > 5) },
-                { icon: '⏱️', name: 'Maratonista', desc: 'Alcanzá 300 min leídos', ok: totals.totalMinutes >= 300 },
+                { icon: '⏱️', name: 'Maratonista', desc: 'Alcanzá 300 min leídos', ok: totals.totalRealMinutes >= 300 },
                 { icon: '👑', name: 'Coleccionista', desc: 'Terminá 5 libros', ok: totals.finishedCount >= 5 }
             ];
+            const challenges = [
+                { icon: '📚', label: 'Biblioteca de leyenda', unit: 'libros', values: [10, 15, 25, 40, 60, 80, 100, 150, 200, 300], value: totals.finishedCount },
+                { icon: '📖', label: 'Páginas sin frontera', unit: 'páginas', values: [1000, 2500, 5000, 10000, 20000, 35000, 50000, 75000, 100000, 250000], value: totals.totalPages },
+                { icon: '⏳', label: 'Tiempo de lector', unit: 'minutos', values: [600, 1200, 2400, 4800, 10000, 15000, 25000, 40000, 60000, 100000], value: totals.totalRealMinutes },
+                { icon: '🔥', label: 'Racha extraordinaria', unit: 'días seguidos', values: [7, 14, 30, 60, 90, 120, 180, 270, 365, 730], value: state.streak || 0 },
+                { icon: '📝', label: 'Cuaderno de oro', unit: 'notas', values: [10, 25, 50, 100, 200, 350, 500, 750, 1000, 2000], value: totals.totalNotes }
+            ];
+            const advancedBadges = challenges.flatMap(challenge => challenge.values.map(threshold => ({
+                icon: challenge.icon,
+                name: `${challenge.label} ${threshold.toLocaleString('es-AR')}`,
+                desc: `Alcanzá ${threshold.toLocaleString('es-AR')} ${challenge.unit}`,
+                ok: challenge.value >= threshold,
+                difficultyTier: challenge.values.indexOf(threshold)
+            }))).sort((a, b) => a.difficultyTier - b.difficultyTier)
+                .map(({ difficultyTier, ...badge }) => badge);
+            return [...baseBadges, ...advancedBadges];
         }
 
+        let renderedBadgeNames = new Set();
+        const retiringBadgeTimers = new Map();
+        let badgesExpanded = false;
         function renderGamification() {
             const totals = calcTotals();
             const level = Math.floor(totals.xp / 200) + 1;
             const xpInLevel = totals.xp % 200;
             const rankName = RANKS[Math.min(RANKS.length - 1, level - 1)];
+            if (!Number.isFinite(Number(state.lastKnownLevel))) state.lastKnownLevel = level;
+            else if (level > Number(state.lastKnownLevel)) {
+                state.pendingLevelShare = level;
+                state.lastKnownLevel = level;
+                showTopNotification(`🎉 ¡Subiste al nivel ${level}!`);
+                showToast(`¡Subiste al nivel ${level}! Ya podés compartirlo en Social.`);
+            } else if (level < Number(state.lastKnownLevel)) state.lastKnownLevel = level;
+            const levelShareButton = document.getElementById('shareLevelBtn');
+            levelShareButton.hidden = !Number(state.pendingLevelShare)
+                || hasSharedSocial(`level:${Number(state.pendingLevelShare)}`);
+            levelShareButton.textContent = `📣 Compartir nivel ${Number(state.pendingLevelShare) || level}`;
 
             document.getElementById('headerXpCount').textContent = String(totals.xp);
             document.getElementById('xpLevelNum').textContent = String(level);
@@ -1718,12 +2158,12 @@
             document.getElementById('xpCurrent').textContent = String(xpInLevel);
             document.getElementById('xpNext').textContent = '200';
             document.getElementById('xpFill').style.width = `${Math.min(100, (xpInLevel / 200) * 100)}%`;
-            document.getElementById('totalMinutesChip').textContent = `${totals.totalMinutes} min`;
+            document.getElementById('totalMinutesChip').textContent = `${totals.totalRealMinutes} min`;
 
             // Misiones diarias
             const today = todayISO();
-            const log = state.dailyLog[today] || { s: 0, p: 0 };
-            const todayMin = Math.floor((log.s || 0) / 60);
+            const log = state.dailyLog[today] || { s: 0, p: 0, r: 0 };
+            const todayMin = Math.floor((log.r || 0) / 60);
             const todayNotes = state.activeBooks.reduce((a, b) => a + (b.notes || []).filter(n => n.date === today).length, 0);
             const quests = [
                 { key: `q_min_${today}`, title: 'Leer 15 minutos hoy', sub: `${todayMin}/15 min`, xp: 30, ok: todayMin >= 15 },
@@ -1755,37 +2195,89 @@
             const endDate = new Date();
             const heatmapToday = isoOf(endDate);
             const startDate = new Date(endDate);
-            startDate.setDate(startDate.getDate() - 27);
+            startDate.setDate(startDate.getDate() - 13);
             const leadingDays = (startDate.getDay() + 6) % 7;
-            const cells = Array(leadingDays).fill('<div class="heat-cell empty" aria-hidden="true"></div>');
+            const cells = Array(leadingDays).fill('            <div class="heat-cell empty" aria-hidden="true"></div>');
             for (let i = 0; i < 28; i++) {
                 const d = new Date(startDate);
                 d.setDate(startDate.getDate() + i);
                 const k = isoOf(d);
-                const mins = Math.floor(((state.dailyLog[k]?.s) || 0) / 60);
-                const cls = mins >= 30 ? 'lvl-3' : mins >= 15 ? 'lvl-2' : mins > 0 ? 'lvl-1' : '';
+                const future = k > heatmapToday;
+                const mins = future ? 0 : Math.floor(((state.dailyLog[k]?.r) || 0) / 60);
                 const monthStart = d.getDate() === 1;
                 const label = monthStart
                     ? `${d.getDate()} ${d.toLocaleDateString('es', { month: 'short' }).replace(/\.$/, '')}`
                     : String(d.getDate());
                 const fullDate = d.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
-                cells.push(`<div class="heat-cell ${cls} ${k === heatmapToday ? 'today' : ''} ${monthStart ? 'month-start' : ''}" title="${fullDate}: ${mins} min" aria-label="${fullDate}: ${mins} min">${label}</div>`);
+                const activityClass = future ? 'future' : mins > 0 ? 'lit' : 'unlit';
+                const activityText = future ? 'día futuro' : `${mins} min de lectura real`;
+                cells.push(`<div class="heat-cell ${activityClass} ${k === heatmapToday ? 'today' : ''} ${monthStart ? 'month-start' : ''}" title="${fullDate}: ${activityText}" aria-label="${fullDate}: ${activityText}">${future ? '' : mins > 0 ? '🔥' : '○'}<span>${label}</span></div>`);
             }
             hm.innerHTML = cells.join('');
 
             // Insignias
             const badges = getBadges(totals);
             const unlockedCount = badges.filter(b => b.ok).length;
-            document.getElementById('badgesCount').textContent = `${unlockedCount}/${badges.length}`;
-            document.getElementById('badgesGrid').innerHTML = badges.map(b => `
-                <div class="badge-card ${b.ok ? 'unlocked' : ''}">
-                    <span class="badge-icon">${b.icon}</span>
+            const badgeCountButton = document.getElementById('badgesCount');
+            badgeCountButton.textContent = `${unlockedCount}/${badges.length}`;
+            badgeCountButton.setAttribute('aria-expanded', String(badgesExpanded));
+            badgeCountButton.title = badgesExpanded ? 'Ocultar el resto de las insignias' : 'Mostrar todas las insignias';
+            const unlockRecordedAt = Date.now();
+            badges.filter(badge => badge.ok).forEach(badge => {
+                if (!Number(state.badgeUnlockedAt[badge.name])) state.badgeUnlockedAt[badge.name] = unlockRecordedAt;
+            });
+            const recentEarned = badges.filter(badge => badge.ok)
+                .sort((a, b) => (Number(state.badgeUnlockedAt[b.name]) || 0) - (Number(state.badgeUnlockedAt[a.name]) || 0)
+                    || badges.indexOf(b) - badges.indexOf(a))
+                .slice(0, 4);
+            const upcomingLocked = badges.filter(badge => !badge.ok).slice(0, 4);
+            const previewBadges = [...recentEarned, ...upcomingLocked];
+            if (!badgesExpanded) {
+                badges.forEach(badge => {
+                    if (badge.ok && renderedBadgeNames.has(badge.name) && !retiringBadgeTimers.has(badge.name)) {
+                        retiringBadgeTimers.set(badge.name, setTimeout(() => {
+                            retiringBadgeTimers.delete(badge.name);
+                            renderGamification();
+                        }, 1100));
+                    }
+                });
+                renderedBadgeNames = new Set(previewBadges.map(badge => badge.name));
+            }
+            const renderBadgeCard = badge => `
+                <div class="badge-card ${badge.ok ? 'unlocked' : ''} ${!badgesExpanded && retiringBadgeTimers.has(badge.name) ? 'retiring' : ''}">
+                    <span class="badge-icon">${badge.icon}</span>
                     <div class="badge-text">
-                        <div class="badge-name">${b.name}</div>
-                        <div class="badge-desc">${b.desc}</div>
+                        <div class="badge-name">${badge.name}</div>
+                        <div class="badge-desc">${badge.desc}</div>
+                        ${badge.ok ? `<button type="button" class="btn-mini-pill" data-share-badge="${badges.indexOf(badge)}" ${hasSharedSocial(`badge:${badge.name}`) ? 'disabled' : ''}>${hasSharedSocial(`badge:${badge.name}`) ? '✓ Compartida' : '📣 Compartir'}</button>` : ''}
                     </div>
-                </div>`).join('');
+                </div>`;
+            const badgesGrid = document.getElementById('badgesGrid');
+            if (badgesExpanded) {
+                badgesGrid.innerHTML = badges.map(renderBadgeCard).join('');
+            } else {
+                const sections = [];
+                if (recentEarned.length) sections.push(`<div class="badge-section-title">Últimas ganadas</div>${recentEarned.map(renderBadgeCard).join('')}`);
+                if (upcomingLocked.length) sections.push(`<div class="badge-section-title">Por ganar</div>${upcomingLocked.map(renderBadgeCard).join('')}`);
+                badgesGrid.innerHTML = sections.join('') || '<div class="empty-state">¡Desbloqueaste todas las insignias!</div>';
+            }
+            document.querySelectorAll('[data-share-badge]').forEach(button => button.addEventListener('click', () => {
+                const badge = badges[Number(button.dataset.shareBadge)];
+                publishSocialPost('badge_unlocked', `Desbloqueé la insignia ${badge.name}`, badge.desc, '', '', `badge:${badge.name}`);
+            }));
         }
+        document.getElementById('badgesCount').addEventListener('click', () => {
+            badgesExpanded = !badgesExpanded;
+            renderGamification();
+        });
+        document.getElementById('shareLevelBtn').addEventListener('click', async () => {
+            const level = Number(state.pendingLevelShare) || Number(document.getElementById('xpLevelNum').textContent);
+            const shared = await publishSocialPost('level_up', `¡Alcancé el nivel ${level}!`, RANKS[Math.min(RANKS.length - 1, level - 1)], '', '', `level:${level}`);
+            if (shared) {
+                state.pendingLevelShare = 0;
+                saveState();
+            }
+        });
 
         /* ==========================================================
            5. FRASES LITERARIAS
@@ -1837,7 +2329,7 @@
             if (!audioCtx) {
                 audioCtx = new AC();
                 masterGain = audioCtx.createGain();
-                masterGain.gain.value = parseFloat(document.getElementById('audioVolumeSlider').value) * 0.42;
+                masterGain.gain.value = 0.189;
                 masterGain.connect(audioCtx.destination);
                 instrumentBus = audioCtx.createGain();
                 instrumentBus.gain.value = 0.8;
@@ -1859,9 +2351,6 @@
             if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
             return audioCtx;
         }
-        document.getElementById('audioVolumeSlider').addEventListener('input', e => {
-            if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(parseFloat(e.target.value) * 0.42, audioCtx.currentTime, 0.08);
-        });
         function stopAudio() {
             audioTimers.forEach(clearInterval);
             audioTimers = [];
@@ -1872,7 +2361,6 @@
             activeSources = [];
             activeMood = null;
             audioBtns.forEach(b => b.classList.remove('active'));
-            document.getElementById('audioStatusLabel').textContent = 'Apagado';
         }
         function midiFrequency(note) { return 440 * Math.pow(2, (note - 69) / 12); }
         function playInstrumentNote(ctx, frequency, start, duration, instrument, velocity) {
@@ -1967,6 +2455,7 @@
         }
         audioBtns.forEach(btn => btn.addEventListener('click', () => {
             const mood = btn.dataset.mood;
+            if (musicStreamAudio) musicStreamAudio.pause();
             if (activeMood === mood) { stopAudio(); return; }
             stopAudio();
             const ctx = ensureAudio();
@@ -1976,7 +2465,6 @@
             }
             activeMood = mood;
             btn.classList.add('active');
-            document.getElementById('audioStatusLabel').textContent = btn.textContent.trim();
             playInstrumentalScene(ctx, mood);
         }));
 
@@ -1997,62 +2485,134 @@
         }
         function renderPresets() {
             const row = document.getElementById('presetRow');
-            row.innerHTML = READ_PRESETS.map(m => `<button type="button" class="preset-chip ${m === selectedMinutes ? 'active' : ''}" data-m="${m}">${m}m</button>`).join('');
+            row.innerHTML = READ_PRESETS.map(m => {
+                const selected = m === selectedMinutes;
+                return `<button type="button" class="preset-chip ${selected ? 'active' : ''}" data-m="${m}" aria-pressed="${selected}">${m}m</button>`;
+            }).join('');
             row.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
-                selectedMinutes = parseInt(b.dataset.m, 10); state.timerMinutes = selectedMinutes;
-                totalSeconds = selectedMinutes * 60; if (timerMode === 'down') elapsedSeconds = 0;
+                const minutes = parseInt(b.dataset.m, 10);
+                const changedPreset = minutes !== selectedMinutes;
+                selectedMinutes = minutes; state.timerMinutes = selectedMinutes;
+                totalSeconds = selectedMinutes * 60;
+                if (changedPreset) elapsedSeconds = 0;
                 renderPresets(); updateTimerUI(); saveState();
             }));
             document.querySelectorAll('[data-timer-mode]').forEach(b => b.classList.toggle('active', b.dataset.timerMode === timerMode));
-            document.getElementById('presetCaption').textContent = timerMode === 'up' ? `Cronómetro libre · anillo en ${selectedMinutes}m` : 'Elegí la duración de la sesión';
+            document.getElementById('presetCaption').textContent = timerMode === 'up'
+                ? 'Cronómetro progresivo · tocá el círculo para iniciar o pausar.'
+                : 'Elegí una duración y tocá el círculo para iniciar o pausar.';
         }
         function updateTimerUI() {
             const rem = Math.max(0, totalSeconds - elapsedSeconds);
             document.getElementById('timerDisplay').textContent = timerMode === 'up' ? formatClock(elapsedSeconds) : formatClock(rem);
             const frac = timerMode === 'up' ? Math.min(1, elapsedSeconds / totalSeconds) : rem / totalSeconds;
             ring.style.strokeDashoffset = `${CIRC * (1 - frac)}`;
-            document.getElementById('timerStatus').textContent = isRunning ? 'Leyendo…' : elapsedSeconds === 0 ? 'Listo para leer' : 'En pausa';
+            const control = document.getElementById('startPauseBtn');
+            control.setAttribute('aria-label', isRunning ? 'Pausar lectura' : 'Empezar o continuar lectura');
+            control.classList.toggle('running', isRunning);
+            document.getElementById('timerStatus').textContent = isRunning ? 'Tocá para pausar' : elapsedSeconds === 0 ? 'Tocá para empezar' : 'En pausa · tocá para seguir';
         }
-        function logReading({ seconds = 0, pages = 0 }) {
+        function logReading({ seconds = 0, pages = 0, realSeconds = 0, books = 0 }) {
             const k = todayISO();
-            const e = state.dailyLog[k] || { s: 0, p: 0 };
-            e.s = Math.max(0, (e.s || 0) + seconds); e.p = (e.p || 0) + pages;
+            const e = state.dailyLog[k] || { s: 0, p: 0, r: 0, b: 0 };
+            e.s = Math.max(0, (e.s || 0) + seconds);
+            e.p = Math.max(0, (e.p || 0) + pages);
+            e.r = Math.max(0, (e.r || 0) + realSeconds);
+            e.b = Math.max(0, (e.b || 0) + books);
             state.dailyLog[k] = e;
         }
+        function pageRateCeiling(book) {
+            if (book.pageBaseline === null || book.pageBaseline === undefined) return Infinity;
+            const baseline = Math.max(0, Number(book.pageBaseline) || 0);
+            const baselineSeconds = Math.max(0, Number(book.pageBaselineTimerSeconds) || 0);
+            const timedPages = Math.floor(Math.max(0, (Number(book.timerSeconds) || 0) - baselineSeconds) / 30);
+            return baseline + timedPages;
+        }
+        function pageLimitFor(book) {
+            return Math.min(Math.max(1, Number(book.totalPages) || 1), pageRateCeiling(book));
+        }
+        function renderPageLimitHint(book) {
+            document.getElementById('currentPage').max = String(Math.max(1, pageLimitFor(book)));
+        }
+        function setCurrentPage(book, requestedPage) {
+            const previousPage = Math.max(0, Number(book.currentPage) || 0);
+            const requested = Math.max(0, Math.floor(Number(requestedPage) || 0));
+            if (book.pageBaseline === null || book.pageBaseline === undefined) {
+                book.currentPage = Math.max(0, Math.min(Number(book.totalPages) || 1, requested));
+                book.pageBaseline = book.currentPage;
+                book.pageBaselineTimerSeconds = Math.max(0, Number(book.timerSeconds) || 0);
+                return { pagesAdded: 0, requestedPage: requested, nextPage: book.currentPage, initialBaselineSet: true, rateLimited: false };
+            }
+            const baselinePage = Math.max(0, Number(book.pageBaseline) || 0);
+            const baselineSeconds = Math.max(0, Number(book.pageBaselineTimerSeconds) || 0);
+            const elapsedSeconds = Math.max(0, (Number(book.timerSeconds) || 0) - baselineSeconds);
+            const rateCeiling = baselinePage + Math.floor(elapsedSeconds / 30);
+            const ceiling = pageLimitFor(book);
+            const nextPage = Math.max(0, Math.min(Number(book.totalPages) || 1, ceiling, requested));
+            book.currentPage = nextPage;
+            const pagesAdded = Math.max(0, nextPage - baselinePage);
+            if (pagesAdded) {
+                logReading({ pages: pagesAdded });
+                book.pageBaseline = nextPage;
+                book.pageBaselineTimerSeconds = Math.max(0, Number(book.timerSeconds) || 0);
+            }
+            const rateLimited = requested > rateCeiling;
+            return {
+                pagesAdded,
+                requestedPage: requested,
+                nextPage,
+                initialBaselineSet: false,
+                rateLimited,
+                attemptedPages: rateLimited ? Math.max(1, requested - Math.max(previousPage, baselinePage)) : 0,
+                elapsedSeconds
+            };
+        }
+        function showPageRateWarning(result) {
+            if (result.rateLimited) {
+                showToast(`Imposible leer "${result.attemptedPages}" páginas en el tiempo transcurrido (${formatDuration(result.elapsedSeconds)}).`);
+            }
+        }
         document.querySelectorAll('[data-timer-mode]').forEach(b => b.addEventListener('click', () => {
+            if (isRunning) pauseTimer();
             timerMode = b.dataset.timerMode; state.timerMode = timerMode; elapsedSeconds = 0;
             renderPresets(); updateTimerUI(); saveState();
         }));
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(intervalId);
+            renderPresets(); updateTimerUI(); saveState();
+        }
+        function startTimer() {
+            const book = getActiveBook();
+            renderPageLimitHint(book);
+            isRunning = true; lastTickMs = Date.now();
+            renderPresets(); updateTimerUI();
+            intervalId = setInterval(() => {
+                const now = Date.now(); const d = Math.floor((now - lastTickMs) / 1000);
+                if (d < 1) return; lastTickMs += d * 1000;
+                elapsedSeconds += d;
+                const activeBook = getActiveBook();
+                activeBook.secondsRead = (activeBook.secondsRead || 0) + d;
+                activeBook.timerSeconds = (activeBook.timerSeconds || 0) + d;
+                logReading({ seconds: d, realSeconds: d }); updateStreak();
+                renderPageLimitHint(activeBook);
+                if (elapsedSeconds % 10 === 0) saveState();
+                renderBookTime(); renderGoals(); updateTimerUI();
+                if (timerMode === 'down' && elapsedSeconds >= totalSeconds) {
+                    isRunning = false; clearInterval(intervalId);
+                    elapsedSeconds = 0; renderPresets(); saveState(); updateTimerUI();
+                    showToast(`¡Sesión de ${selectedMinutes}m completada!`);
+                }
+            }, 250);
+            saveState();
+        }
         document.getElementById('startPauseBtn').addEventListener('click', () => {
-            if (isRunning) {
-                isRunning = false; clearInterval(intervalId);
-                document.getElementById('startPauseBtn').textContent = '▶ Seguir';
-                saveState(); updateTimerUI();
-            } else {
-                ensureAudio(); isRunning = true; lastTickMs = Date.now();
-                document.getElementById('startPauseBtn').textContent = '⏸ Pausar';
-                intervalId = setInterval(() => {
-                    const now = Date.now(); const d = Math.floor((now - lastTickMs) / 1000);
-                    if (d < 1) return; lastTickMs += d * 1000;
-                    elapsedSeconds += d;
-                    const book = getActiveBook();
-                    book.secondsRead = (book.secondsRead || 0) + d;
-                    book.timerSeconds = (book.timerSeconds || 0) + d;
-                    logReading({ seconds: d }); updateStreak();
-                    if (elapsedSeconds % 10 === 0) saveState();
-                    renderBookTime(); renderGoals(); updateTimerUI();
-                    if (timerMode === 'down' && elapsedSeconds >= totalSeconds) {
-                        isRunning = false; clearInterval(intervalId);
-                        document.getElementById('startPauseBtn').textContent = '▶ Empezar';
-                        elapsedSeconds = 0; saveState(); updateTimerUI();
-                        showToast(`¡Sesión de ${selectedMinutes}m completada!`);
-                    }
-                }, 250);
-            }
+            if (isRunning) pauseTimer();
+            else startTimer();
         });
         document.getElementById('resetBtn').addEventListener('click', () => {
             isRunning = false; clearInterval(intervalId); elapsedSeconds = 0;
-            document.getElementById('startPauseBtn').textContent = '▶ Empezar'; updateTimerUI();
+            renderPresets(); updateTimerUI(); saveState();
         });
 
         /* ==========================================================
@@ -2060,13 +2620,13 @@
            ========================================================== */
         function renderGoals() {
             const g = state.goals, today = todayISO(), now = new Date();
-            const dLog = state.dailyLog[today] || { s: 0, p: 0 };
+            const dLog = state.dailyLog[today] || { s: 0, p: 0, r: 0 };
             const ws = new Date(); ws.setDate(ws.getDate() - ((ws.getDay() + 6) % 7));
             const wsIso = isoOf(ws);
             let wp = 0; Object.keys(state.dailyLog).forEach(k => { if (k >= wsIso && k <= today) wp += state.dailyLog[k].p || 0; });
             const yb = state.finishedBooks.filter(b => String(b.finishDate || '').startsWith(String(now.getFullYear()))).length;
             const items = [
-                { n: '⏱ Minutos hoy', v: Math.floor((dLog.s || 0) / 60), t: g.dailyMinutes, u: 'min' },
+                { n: '⏱ Minutos hoy', v: Math.floor((dLog.r || 0) / 60), t: g.dailyMinutes, u: 'min' },
                 { n: '📄 Páginas semana', v: wp, t: g.weeklyPages, u: 'págs' },
                 { n: `📚 Libros ${now.getFullYear()}`, v: yb, t: g.yearlyBooks, u: 'libros' }
             ];
@@ -2094,47 +2654,357 @@
         });
 
         function renderBookTime() { document.getElementById('bookTimeDisplay').textContent = formatDuration(getActiveBook().secondsRead || 0); }
+        function formatAverageReadingTime(pages) {
+            const pageCount = Math.max(0, Number(pages) || 0);
+            return pageCount ? `Tiempo promedio de lectura: ${formatDuration(pageCount * 120)}` : 'Tiempo promedio no disponible: faltan las páginas';
+        }
+        function applyBookCandidate(candidate) {
+            const book = getActiveBook();
+            book.title = candidate.title || book.title;
+            book.author = candidate.author || book.author;
+            book.totalPages = Math.max(1, parseInt(candidate.pages, 10) || book.totalPages || 300);
+            book.pageCountKnown = Number(candidate.pages) > 0;
+            book.isbn = candidate.isbn || book.isbn;
+            book.coverUrl = candidate.coverUrl || '';
+            saveState();
+            renderBookTracker();
+        }
+        const PALITO_ORIGIN = 'https://libreriapalito.com.ar';
+        function palitoReaderUrl(url) {
+            const pageUrl = new URL(url);
+            if (pageUrl.origin !== PALITO_ORIGIN) throw new Error('La página no pertenece a Librería Palito');
+            return `https://r.jina.ai/http://${pageUrl.host}${pageUrl.pathname}${pageUrl.search}`;
+        }
+        async function fetchPalitoSearchPage(url) {
+            const response = await fetch(palitoReaderUrl(url));
+            if (!response.ok) throw new Error(`Librería Palito respondió HTTP ${response.status}`);
+            const page = await response.text();
+            if (!page.includes('/productos/')) throw new Error('La búsqueda no devolvió resultados de productos');
+            return page;
+        }
+        async function fetchPalitoProductPage(url) {
+            const response = await fetch(palitoReaderUrl(url));
+            if (!response.ok) throw new Error(`El lector de fichas respondió HTTP ${response.status}`);
+            return response.text();
+        }
+        function parsePalitoSearchResults(markdown) {
+            const pattern = /\[!\[Image\s+\d+:\s*([^\]]*)\]\((https?:\/\/[^)]+)\)\]\((https:\/\/libreriapalito\.com\.ar\/productos\/[^)\s"]+)(?:\s+"([^"]*)")?\)/gi;
+            return [...markdown.matchAll(pattern)].map(match => {
+                const detailUrl = new URL(match[3]);
+                const imageUrl = new URL(match[2]);
+                const [title, author = ''] = (match[4] || match[1]).split(/\s+-\s+/, 2);
+                return {
+                    detailUrl: detailUrl.href,
+                    title: title.trim(),
+                    author: author.trim(),
+                    coverUrl: imageUrl.protocol === 'https:' ? imageUrl.href : '',
+                    isbn: '',
+                    pages: 0,
+                    publisher: ''
+                };
+            });
+        }
+        function parsePalitoProductDetails(text, candidate) {
+            const productTitle = text.match(/^Title:\s*(.+)$/mi)?.[1]
+                || text.match(/^#\s+(.+)$/m)?.[1]
+                || '';
+            const [titleFromMeta, authorFromMeta = ''] = productTitle.split(/\s+-\s+/, 2);
+            const author = text.match(/^Autor:\s*(.+)$/mi)?.[1]?.trim();
+            const publisher = text.match(/^Editorial:\s*(.+)$/mi)?.[1]?.trim();
+            const isbnText = text.match(/^ISBN:\s*([\dXx-]{10,20})/mi)?.[1] || '';
+            const pages = text.match(/^Cantidad de páginas:\s*(\d+)/mi)?.[1] || '';
+            const productImage = [...text.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)]+)\)/g)]
+                .find(match => match[1].toLowerCase().includes(candidate.title.toLowerCase()))?.[2];
+            let coverUrl = candidate.coverUrl;
+            if (productImage) {
+                const parsedCover = new URL(productImage, PALITO_ORIGIN);
+                if (parsedCover.protocol === 'https:') coverUrl = parsedCover.href;
+            }
+            return {
+                ...candidate,
+                title: titleFromMeta?.trim() || candidate.title,
+                author: author || authorFromMeta.trim() || candidate.author,
+                isbn: isbnText.replace(/[^0-9Xx]/g, '') || candidate.isbn,
+                pages: parseInt(pages, 10) || candidate.pages,
+                publisher: publisher || candidate.publisher,
+                coverUrl,
+                source: 'Librería Palito'
+            };
+        }
+        async function lookupBook(query, isbn = '', preferredInput = '', target = 'active') {
+            const isWishlistSearch = target === 'wishlist';
+            const status = document.getElementById(isWishlistSearch ? 'wishlistSearchStatus' : 'bookSearchStatus');
+            const source = isWishlistSearch ? null : document.getElementById('bookLookupSource');
+            const resultsEl = document.getElementById(isWishlistSearch ? 'wishlistSearchResults' : 'bookSearchResults');
+            const term = String(preferredInput === 'title' ? query : preferredInput === 'isbn' ? isbn : isbn || query || '').trim();
+            status.textContent = term ? 'Buscando...' : 'Escribí un título o ISBN para buscar.';
+            if (source) source.textContent = '';
+            resultsEl.innerHTML = '';
+            if (!term) return false;
+            const searchTerms = [term];
+            if (/^[\dXx\s-]+$/.test(term)) {
+                const normalizedIsbn = term.replace(/[^0-9Xx]/g, '');
+                if (normalizedIsbn && normalizedIsbn !== term) searchTerms.push(normalizedIsbn);
+            }
+            let searchUrl = '';
+            try {
+                let uniqueLinks = [];
+                let searchError = null;
+                for (const searchTerm of searchTerms) {
+                    searchUrl = `${PALITO_ORIGIN}/search/?q=${encodeURIComponent(searchTerm)}`;
+                    let searchDoc;
+                    try {
+                        searchDoc = await fetchPalitoSearchPage(searchUrl);
+                    } catch (error) {
+                        searchError = error;
+                        continue;
+                    }
+                    const links = parsePalitoSearchResults(searchDoc);
+                    uniqueLinks = links.filter((item, index) =>
+                        links.findIndex(other => other.detailUrl === item.detailUrl) === index
+                    ).slice(0, 8);
+                    if (uniqueLinks.length) break;
+                }
+                if (!uniqueLinks.length && searchError) throw searchError;
+                if (!uniqueLinks.length) {
+                    status.textContent = 'No encontramos coincidencias. Probá con otro título, autor o ISBN.';
+                    if (!isWishlistSearch) resultsEl.innerHTML = `<a class="book-result" href="${searchUrl}" target="_blank" rel="noopener noreferrer">Abrir búsqueda externa ↗</a>`;
+                    return false;
+                }
+                let detailFailures = 0;
+                const candidates = await Promise.all(uniqueLinks.map(async item => {
+                    try {
+                        const detailText = await fetchPalitoProductPage(item.detailUrl);
+                        return parsePalitoProductDetails(detailText, item);
+                    } catch (error) {
+                        detailFailures++;
+                        console.error('No se pudo leer la ficha del libro en Librería Palito:', error);
+                        return { ...item, source: 'Librería Palito' };
+                    }
+                }));
+                status.textContent = `${candidates.length} resultado${candidates.length === 1 ? '' : 's'} encontrado${candidates.length === 1 ? '' : 's'}. ${detailFailures ? 'Algunas fichas no cargaron todos los datos.' : 'Elegí el libro:'}`;
+                if (source) source.textContent = 'Título, autor, portada, ISBN y páginas';
+                resultsEl.innerHTML = candidates.map((item, index) => `
+                    <button type="button" class="book-result" data-book-result="${index}">
+                        ${item.coverUrl ? `<img class="book-result-cover" src="${escapeHtml(item.coverUrl)}" alt="">` : '<div class="book-result-cover"></div>'}
+                        <span class="book-result-info">
+                            <span class="book-result-title">${escapeHtml(item.title)}</span>
+                            <span class="book-result-meta">${escapeHtml(item.author || 'Autor no informado')} · ${item.pages ? `${item.pages} págs` : 'páginas no informadas'}${item.publisher ? ` · ${escapeHtml(item.publisher)}` : ''} · ${escapeHtml(formatAverageReadingTime(item.pages))}</span>
+                        </span>
+                        <span class="book-result-isbn">${escapeHtml(item.isbn || 'Sin ISBN')}</span>
+                    </button>`).join('');
+                resultsEl.querySelectorAll('[data-book-result]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const candidate = candidates[parseInt(button.dataset.bookResult, 10)];
+                        if (isWishlistSearch) {
+                            state.wishlist.unshift({
+                                title: candidate.title,
+                                author: candidate.author || '',
+                                isbn: candidate.isbn || '',
+                                coverUrl: candidate.coverUrl || '',
+                                totalPages: Number(candidate.pages) || 0
+                            });
+                            saveState();
+                            renderWishlist();
+                        } else applyBookCandidate(candidate);
+                        status.textContent = `Libro seleccionado. ${formatAverageReadingTime(candidate.pages)}`;
+                        resultsEl.innerHTML = '';
+                        showToast(isWishlistSearch ? 'Libro agregado a la lista de deseos' : 'Datos del libro cargados');
+                    });
+                });
+                return true;
+            } catch (error) {
+                console.error('Librería Palito search failed:', error);
+                status.textContent = 'No se pudo completar la búsqueda. Revisá la conexión e intentá de nuevo.';
+                if (!isWishlistSearch) resultsEl.innerHTML = `<a class="book-result" href="${searchUrl}" target="_blank" rel="noopener noreferrer">Abrir búsqueda externa ↗</a>`;
+                return false;
+            }
+        }
+
+        let barcodeStream = null;
+        let barcodeScanning = false;
+        async function scanIsbn() {
+            const video = document.getElementById('barcodeVideo');
+            const status = document.getElementById('bookSearchStatus');
+            if (!('BarcodeDetector' in window)) {
+                status.textContent = 'Este navegador no admite escaneo automático. Buscá el ISBN manualmente.';
+                document.getElementById('bookIsbn').focus();
+                return;
+            }
+            if (!navigator.mediaDevices?.getUserMedia) {
+                status.textContent = 'La cámara no está disponible en este navegador.';
+                return;
+            }
+            try {
+                barcodeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+                video.srcObject = barcodeStream;
+                video.classList.add('show');
+                await video.play();
+                const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
+                barcodeScanning = true;
+                status.textContent = 'Apuntá la cámara al código de barras...';
+                const scanLoop = async () => {
+                    if (!barcodeScanning) return;
+                    try {
+                        const codes = await detector.detect(video);
+                        if (codes.length) {
+                            const value = codes[0].rawValue.replace(/[^0-9Xx]/g, '');
+                            document.getElementById('bookIsbn').value = value;
+                            stopBarcodeScan();
+                            await lookupBook('', value);
+                            return;
+                        }
+                    } catch {}
+                    requestAnimationFrame(scanLoop);
+                };
+                requestAnimationFrame(scanLoop);
+            } catch (error) {
+                console.error('Camera unavailable:', error);
+                status.textContent = 'No se pudo activar la cámara.';
+            }
+        }
+        function stopBarcodeScan() {
+            barcodeScanning = false;
+            if (barcodeStream) barcodeStream.getTracks().forEach(track => track.stop());
+            barcodeStream = null;
+            document.getElementById('barcodeVideo').classList.remove('show');
+        }
         function renderBookTracker() {
             ensureState(); const book = getActiveBook();
             document.getElementById('activeBooksCount').textContent = String(state.activeBooks.length);
             const strip = document.getElementById('activeBooksStrip');
-            strip.innerHTML = state.activeBooks.map(b => `<button type="button" class="book-pill ${b.id === state.activeBookId ? 'active' : ''}" data-bid="${b.id}">${escapeHtml(b.title || 'Sin título')}</button>`).join('') + `<button type="button" class="book-pill add-new" id="addBookPill">+ Nuevo</button>`;
+            strip.innerHTML = state.activeBooks.map(b => `
+                <div class="active-book-pill">
+                    <button type="button" class="book-pill ${b.id === state.activeBookId ? 'active' : ''}" data-bid="${escapeHtml(b.id)}">${escapeHtml(b.title || 'Sin título')}</button>
+                    <button type="button" class="btn-delete active-book-remove" data-delete-active="${escapeHtml(b.id)}" aria-label="Quitar ${escapeHtml(b.title || 'Sin título')} de Leyendo ahora" title="Quitar de Leyendo ahora">✕</button>
+                </div>`).join('') + `<button type="button" class="book-pill add-new" id="addBookPill">+ Nuevo</button>`;
             strip.querySelectorAll('[data-bid]').forEach(b => b.addEventListener('click', () => { state.activeBookId = b.dataset.bid; saveState(); renderBookTracker(); }));
+            strip.querySelectorAll('[data-delete-active]').forEach(button => button.addEventListener('click', () => removeActiveBook(button.dataset.deleteActive)));
             document.getElementById('addBookPill').addEventListener('click', () => { const nb = createEmptyBook(); state.activeBooks.push(nb); state.activeBookId = nb.id; saveState(); renderBookTracker(); });
 
             document.getElementById('bookTitle').value = book.title || '';
             document.getElementById('bookAuthor').value = book.author || '';
+            document.getElementById('bookIsbn').value = book.isbn || '';
             document.getElementById('bookStartDate').value = book.startDate || todayISO();
             document.getElementById('currentPage').value = book.currentPage || 0;
             document.getElementById('totalPages').value = book.totalPages || 300;
+            renderPageLimitHint(book);
+            const cover = document.getElementById('bookCoverPreview');
+            cover.src = book.coverUrl || '';
+            cover.style.display = book.coverUrl ? 'block' : 'none';
+            document.getElementById('bookLookupSource').textContent = [
+                book.coverUrl ? 'Portada guardada' : '',
+                book.pageCountKnown ? formatAverageReadingTime(book.totalPages) : ''
+            ].filter(Boolean).join(' · ');
             const pct = Math.min(100, Math.round(((book.currentPage || 0) / Math.max(1, book.totalPages || 1)) * 100));
             document.getElementById('progressPercent').textContent = `${pct}% leído`;
             document.getElementById('progressFill').style.width = `${pct}%`;
             renderBookTime();
+            const shareStartedButton = document.getElementById('shareBookStartedBtn');
+            const startedShareKey = `started:${book.id}`;
+            shareStartedButton.disabled = !book.title.trim() || hasSharedSocial(startedShareKey);
+            shareStartedButton.textContent = hasSharedSocial(startedShareKey) ? '✓ Inicio compartido en Social' : '📣 Compartir inicio de lectura';
 
             const nList = document.getElementById('notesList');
             const notes = book.notes || [];
             nList.innerHTML = notes.length ? notes.map((n, i) => `<div class="note-item"><div><span class="note-badge">Pág. ${n.page}</span>${escapeHtml(n.text)}</div><button type="button" class="btn-delete" data-ni="${i}">✕</button></div>`).join('') : '<div style="font-size:0.76rem;color:var(--text-muted);text-align:center;">Sin notas todavía.</div>';
             nList.querySelectorAll('[data-ni]').forEach(b => b.addEventListener('click', () => { book.notes.splice(parseInt(b.dataset.ni, 10), 1); saveState(); renderBookTracker(); }));
         }
+        function removeActiveBook(bookId) {
+            const book = state.activeBooks.find(item => item.id === bookId);
+            if (!book) return;
+            const wasActive = book.id === state.activeBookId;
+            if (wasActive && isRunning) pauseTimer();
+            state.removedActiveTotals.secondsRead += Math.max(0, Number(book.secondsRead) || 0);
+            state.removedActiveTotals.timerSeconds += Math.max(0, Number(book.timerSeconds) || 0);
+            state.removedActiveTotals.pages += Math.max(0, Number(book.currentPage) || 0);
+            state.removedActiveTotals.notes += (book.notes || []).length;
+            state.activeBooks = state.activeBooks.filter(item => item.id !== bookId);
+            if (!state.activeBooks.length) {
+                const newBook = createEmptyBook();
+                state.activeBooks = [newBook];
+                state.activeBookId = newBook.id;
+            } else if (wasActive) {
+                state.activeBookId = state.activeBooks[0].id;
+            }
+            if (wasActive) {
+                elapsedSeconds = 0;
+                renderPresets();
+                updateTimerUI();
+            }
+            ensureState();
+            saveState();
+            renderBookTracker();
+            renderGoals();
+            showToast('Libro quitado; se conservaron sus estadísticas');
+        }
+        document.getElementById('deleteActiveBookBtn').addEventListener('click', () => removeActiveBook(state.activeBookId));
 
+        let lastBookSearchInput = 'isbn';
         ['bookTitle', 'bookAuthor'].forEach(id => document.getElementById(id).addEventListener('input', e => {
             getActiveBook()[id === 'bookTitle' ? 'title' : 'author'] = e.target.value; saveState();
-            if (id === 'bookTitle') renderBookTracker();
+            if (id === 'bookTitle') {
+                lastBookSearchInput = 'title';
+                renderBookTracker();
+            }
         }));
-        document.getElementById('bookStartDate').addEventListener('change', e => { getActiveBook().startDate = e.target.value; saveState(); });
-        document.getElementById('currentPage').addEventListener('change', e => {
-            const b = getActiveBook(); const prev = b.currentPage || 0;
-            b.currentPage = Math.max(0, parseInt(e.target.value, 10) || 0);
-            logReading({ pages: b.currentPage - prev }); updateStreak(); saveState(); renderBookTracker(); renderGoals();
+        document.getElementById('bookIsbn').addEventListener('change', e => {
+            const value = e.target.value.trim();
+            getActiveBook().isbn = /^[\dXx\s-]+$/.test(value) ? value.replace(/[^0-9Xx]/g, '') : '';
+            saveState();
         });
-        document.getElementById('totalPages').addEventListener('change', e => { getActiveBook().totalPages = Math.max(1, parseInt(e.target.value, 10) || 1); saveState(); renderBookTracker(); });
+        document.getElementById('bookIsbn').addEventListener('input', () => { lastBookSearchInput = 'isbn'; });
+        document.getElementById('searchBookBtn').addEventListener('click', () => {
+            const isbn = document.getElementById('bookIsbn').value.trim();
+            const title = document.getElementById('bookTitle').value.trim();
+            lookupBook(title, isbn, lastBookSearchInput);
+        });
+        document.getElementById('bookIsbn').addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                lookupBook(document.getElementById('bookTitle').value.trim(), event.target.value.trim(), 'isbn');
+            }
+        });
+        document.getElementById('bookTitle').addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                lookupBook(event.target.value.trim(), document.getElementById('bookIsbn').value.trim(), 'title');
+            }
+        });
+        document.getElementById('scanIsbnBtn').addEventListener('click', () => {
+            if (barcodeScanning) stopBarcodeScan();
+            else scanIsbn();
+        });
+        document.getElementById('bookStartDate').addEventListener('change', e => { getActiveBook().startDate = e.target.value; saveState(); });
+        document.getElementById('shareBookStartedBtn').addEventListener('click', async () => {
+            const book = getActiveBook();
+            if (!book.title.trim()) {
+                showToast('Cargá un libro antes de compartir su inicio');
+                return;
+            }
+            const shared = await publishSocialPost('book_started', `Empecé a leer "${book.title.trim()}"`, '¡Arranqué una nueva lectura!', book.title.trim(), book.author.trim(), `started:${book.id}`);
+            if (shared) renderBookTracker();
+        });
+        document.getElementById('currentPage').addEventListener('change', e => {
+            const b = getActiveBook();
+            const result = setCurrentPage(b, e.target.value);
+            showPageRateWarning(result);
+            updateStreak(); saveState(); renderBookTracker(); renderGoals();
+        });
+        document.getElementById('totalPages').addEventListener('change', e => {
+            const book = getActiveBook();
+            book.totalPages = Math.max(1, parseInt(e.target.value, 10) || 1);
+            book.pageCountKnown = true;
+            saveState(); renderBookTracker();
+        });
         document.getElementById('toggleQuickPagesBtn').addEventListener('click', () => document.getElementById('quickPagesPopover').classList.toggle('show'));
         document.querySelectorAll('[data-step]').forEach(btn => btn.addEventListener('click', () => {
             const s = parseInt(btn.dataset.step, 10), b = getActiveBook();
-            b.currentPage = Math.min(b.totalPages || 9999, (b.currentPage || 0) + s);
-            logReading({ pages: s }); updateStreak(); saveState(); renderBookTracker(); renderGoals();
-            showToast(`+${s} págs sumadas`);
+            const result = setCurrentPage(b, (b.currentPage || 0) + s);
+            updateStreak(); saveState(); renderBookTracker(); renderGoals();
+            if (result.initialBaselineSet) showToast('Progreso inicial registrado. Los próximos avances se validan con el cronómetro.');
+            else if (result.pagesAdded) showToast(`+${result.pagesAdded} págs sumadas`);
+            else showPageRateWarning(result);
         }));
         function adjMin(m) {
             const b = getActiveBook(); const prev = b.secondsRead || 0;
@@ -2160,12 +3030,25 @@
             const el = document.getElementById('wishlistList');
             el.innerHTML = state.wishlist.length ? state.wishlist.map((w, i) => `
                 <div class="wishlist-item">
-                    <span class="finished-title">${escapeHtml(w.title)}</span>
+                    <div style="display:flex;gap:10px;min-width:0;">
+                        ${w.coverUrl ? `<img class="book-result-cover" src="${escapeHtml(w.coverUrl)}" alt="">` : ''}
+                        <div>
+                            <div class="finished-title">${escapeHtml(w.title)}</div>
+                            ${w.author ? `<div class="finished-author">${escapeHtml(w.author)}</div>` : ''}
+                            <div class="finished-meta">${w.totalPages ? `${Number(w.totalPages)} págs · ${formatAverageReadingTime(w.totalPages)}` : 'Páginas sin informar'}</div>
+                        </div>
+                    </div>
                     <div style="display:flex;gap:6px;"><button type="button" class="btn-start-wish" data-sw="${i}">Empezar</button><button type="button" class="btn-delete" data-dw="${i}">✕</button></div>
                 </div>`).join('') : '<div class="empty-state">Tu lista de deseos está vacía.</div>';
             el.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => {
                 const it = state.wishlist.splice(parseInt(b.dataset.sw, 10), 1)[0];
-                const nb = createEmptyBook(it.title); state.activeBooks.push(nb); state.activeBookId = nb.id;
+                const nb = createEmptyBook(it.title);
+                nb.author = it.author || '';
+                nb.isbn = it.isbn || '';
+                nb.coverUrl = it.coverUrl || '';
+                nb.totalPages = Math.max(1, Number(it.totalPages) || 300);
+                nb.pageCountKnown = Number(it.totalPages) > 0;
+                state.activeBooks.push(nb); state.activeBookId = nb.id;
                 saveState(); renderWishlist(); renderBookTracker(); showToast(`Empezaste "${it.title}"`);
             }));
             el.querySelectorAll('[data-dw]').forEach(b => b.addEventListener('click', () => {
@@ -2176,6 +3059,17 @@
             const v = document.getElementById('wishlistTitleInput').value.trim(); if (!v) return;
             state.wishlist.unshift({ title: v }); document.getElementById('wishlistTitleInput').value = '';
             saveState(); renderWishlist();
+        });
+        document.getElementById('wishlistSearchBtn').addEventListener('click', () => {
+            const term = document.getElementById('wishlistSearchInput').value.trim();
+            lookupBook(term, term, 'title', 'wishlist');
+        });
+        document.getElementById('wishlistSearchInput').addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const term = event.target.value.trim();
+                lookupBook(term, term, 'title', 'wishlist');
+            }
         });
 
         function renderFinished() {
@@ -2194,7 +3088,7 @@
                         ${b.review ? `<p class="finished-review-text">“${escapeHtml(b.review)}”</p>` : ''}
                         <div class="finished-actions-row">
                             <button type="button" class="btn-mini-pill" data-sh="${i}">📤 Compartir</button>
-                            <button type="button" class="btn-mini-pill" data-pb="${i}">🌍 Publicar</button>
+                            <button type="button" class="btn-mini-pill" data-pb="${i}" ${hasSharedSocial(finishedBookShareKey(b)) ? 'disabled' : ''}>${hasSharedSocial(finishedBookShareKey(b)) ? '✓ Publicado en Social' : '🌍 Publicar en Social'}</button>
                             ${(b.notes?.length) ? `<button type="button" class="btn-mini-pill" data-tn="${i}">📝 Notas (${b.notes.length})</button>` : ''}
                         </div>
                         ${(b.notes?.length) ? `<div class="finished-notes-drawer" id="fn_${i}">${b.notes.map(n => `<div style="font-size:0.78rem;"><span class="note-badge">Pág. ${n.page}</span>${escapeHtml(n.text)}</div>`).join('')}</div>` : ''}
@@ -2203,7 +3097,7 @@
                 </div>`).join('') : '<div class="empty-state">Todavía no guardaste libros terminados.</div>';
             el.querySelectorAll('[data-tn]').forEach(b => b.addEventListener('click', () => document.getElementById(`fn_${b.dataset.tn}`).classList.toggle('show')));
             el.querySelectorAll('[data-sh]').forEach(b => b.addEventListener('click', () => openAchModal(state.finishedBooks[parseInt(b.dataset.sh, 10)], true)));
-            el.querySelectorAll('[data-pb]').forEach(b => b.addEventListener('click', () => publishBookToCommunity(state.finishedBooks[parseInt(b.dataset.pb, 10)])));
+            el.querySelectorAll('[data-pb]').forEach(b => b.addEventListener('click', () => openReviewPublishModal(state.finishedBooks[parseInt(b.dataset.pb, 10)])));
             el.querySelectorAll('[data-df]').forEach(b => b.addEventListener('click', () => { state.finishedBooks.splice(parseInt(b.dataset.df, 10), 1); saveState(); renderFinished(); renderGoals(); }));
         }
 
@@ -2215,7 +3109,7 @@
             }
             const reviews = await loadCommunityFeed();
             if (!reviews) {
-                el.innerHTML = '<div class="empty-state">No se pudo cargar la comunidad.</div>';
+                el.innerHTML = '<div class="empty-state">No se pudo cargar Social.</div>';
                 return;
             }
             el.innerHTML = reviews.length ? reviews.map(review => {
@@ -2225,19 +3119,20 @@
                     <article class="community-review">
                         <div class="community-review-meta">${escapeHtml(review.reader_name || 'Lector')}</div>
                         <div class="community-review-title">${escapeHtml(review.book_title || 'Libro sin título')}</div>
+                        ${currentUser?.id === review.user_id ? `<button type="button" class="btn-mini-pill" data-delete-review="${escapeHtml(review.id)}">🗑️ Borrar mi reseña</button>` : ''}
                         ${review.book_author ? `<div class="community-review-meta">de ${escapeHtml(review.book_author)}</div>` : ''}
                         <div class="community-review-meta">${Number(review.total_pages) || 0} págs · ${formatDuration(review.total_seconds || 0)}${review.rating ? ` · ★ ${Number(review.rating).toFixed(2)}` : ''}</div>
                         ${review.review ? `<div class="community-comment">${escapeHtml(review.review)}</div>` : ''}
                         ${notes.length ? `<details class="community-notes"><summary>📝 Notas (${notes.length})</summary><div class="community-comments">${notes.map(note => `<div class="community-comment"><strong>Pág. ${escapeHtml(note.page)}:</strong> ${escapeHtml(note.text)}</div>`).join('')}</div></details>` : ''}
                         <div class="community-comments">
-                            ${comments.map(comment => `<div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment || '')}</div>`).join('')}
+                            ${comments.map(comment => `<div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment || '')}${currentUser?.id === comment.user_id ? ` <button type="button" class="btn-mini-pill" data-delete-review-comment="${escapeHtml(comment.id)}">Borrar</button>` : ''}</div>`).join('')}
                         </div>
                         <div class="community-comment-form">
                             <input type="text" class="text-input" maxlength="400" placeholder="Escribí un comentario..." aria-label="Escribí un comentario">
                             <button type="button" class="btn btn-secondary" data-comment-review="${escapeHtml(review.id)}">Enviar</button>
                         </div>
                     </article>`;
-            }).join('') : '<div class="empty-state">Todavía no hay reseñas en la comunidad.</div>';
+            }).join('') : '<div class="empty-state">Todavía no hay reseñas en Social.</div>';
 
             el.querySelectorAll('[data-comment-review]').forEach(button => button.addEventListener('click', async () => {
                 const form = button.closest('.community-comment-form');
@@ -2245,6 +3140,8 @@
                 if (!input.value.trim()) return;
                 if (await addCommentToReview(button.dataset.commentReview, input.value)) await renderCommunityFeed();
             }));
+            el.querySelectorAll('[data-delete-review]').forEach(button => button.addEventListener('click', () => deleteCommunityReview(button.dataset.deleteReview)));
+            el.querySelectorAll('[data-delete-review-comment]').forEach(button => button.addEventListener('click', () => deleteReviewComment(button.dataset.deleteReviewComment)));
         }
 
         // Backup JSON & Google Sync
@@ -2315,9 +3212,10 @@
         document.getElementById('onboardingGoogleBtn').addEventListener('click', connectWithGoogle);
         document.getElementById('refreshCommunityBtn').addEventListener('click', renderCommunityFeed);
         document.getElementById('refreshLeaderboardBtn').addEventListener('click', renderCommunityLeaderboard);
-        document.querySelectorAll('[data-ranking]').forEach(button => button.addEventListener('click', () => {
-            activeRanking = button.dataset.ranking;
-            document.querySelectorAll('[data-ranking]').forEach(tab => tab.classList.toggle('active', tab === button));
+        document.getElementById('refreshSocialBtn').addEventListener('click', renderSocialPosts);
+        document.querySelectorAll('[data-period]').forEach(button => button.addEventListener('click', () => {
+            activeRankingPeriod = button.dataset.period;
+            document.querySelectorAll('[data-period]').forEach(tab => tab.classList.toggle('active', tab === button));
             renderCommunityLeaderboard();
         }));
         if (sb) {
@@ -2340,67 +3238,171 @@
            ========================================================== */
         let pendingBook = null;
         const achModal = document.getElementById('achievementModal');
+        const shareCardImageCache = new Map();
+        function loadShareCardImage(src) {
+            if (!src) return Promise.resolve(null);
+            if (shareCardImageCache.has(src)) return shareCardImageCache.get(src);
+            const imagePromise = new Promise(resolve => {
+                const image = new Image();
+                if (new URL(src, window.location.href).origin !== window.location.origin) image.crossOrigin = 'anonymous';
+                image.onload = () => resolve(image);
+                image.onerror = () => {
+                    shareCardImageCache.delete(src);
+                    resolve(null);
+                };
+                image.src = src;
+            });
+            shareCardImageCache.set(src, imagePromise);
+            return imagePromise;
+        }
         function openAchModal(book, isShareOnly = false) {
             pendingBook = isShareOnly ? { ...book, secondsRead: book.totalSeconds || 0 } : book;
             document.getElementById('achievementModalTitle').textContent = isShareOnly ? '📤 Compartir logro' : '🎉 ¡Libro terminado!';
-            document.getElementById('achievementBookLabel').textContent = book.title || '';
-            document.getElementById('achPages').textContent = String(book.totalPages || 0);
-            document.getElementById('achTime').textContent = formatDuration(pendingBook.secondsRead || 0);
+            const cover = document.getElementById('certificateCover');
+            cover.src = book.coverUrl || '';
+            cover.style.display = book.coverUrl ? 'block' : 'none';
             document.getElementById('finalRatingInput').value = book.rating ?? '';
             document.getElementById('finalReviewInput').value = book.review || '';
             document.getElementById('saveAchievementBtn').style.display = isShareOnly ? 'none' : '';
+            const publishButton = document.getElementById('publishBookSocialBtn');
+            publishButton.hidden = true;
+            publishButton.style.display = 'none';
+            const notesCheckbox = document.getElementById('shareNotesCheckbox');
+            notesCheckbox.checked = false;
+            notesCheckbox.disabled = !(book.notes || []).length;
             drawShareCard();
             achModal.classList.add('show');
         }
-        function drawShareCard() {
-            if (!pendingBook) return;
-            const r = parseFloat(document.getElementById('finalRatingInput').value);
-            document.getElementById('achRating').textContent = !isNaN(r) ? r.toFixed(2) : '—';
-            document.getElementById('finalStarsPreview').textContent = !isNaN(r) ? '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r)) : '☆☆☆☆☆';
+        function openReviewPublishModal(book) {
+            openAchModal(book, true);
+            document.getElementById('achievementModalTitle').textContent = '🌍 Publicar reseña en Social';
+            const publishButton = document.getElementById('publishBookSocialBtn');
+            publishButton.hidden = false;
+            publishButton.style.display = '';
+        }
+        function updateRatingPreview() {
+            const rating = parseFloat(document.getElementById('finalRatingInput').value);
+            const stars = Math.max(0, Math.min(5, Math.round(rating) || 0));
+            document.getElementById('finalStarsPreview').textContent = !isNaN(rating)
+                ? '★'.repeat(stars) + '☆'.repeat(5 - stars)
+                : '☆☆☆☆☆';
+        }
+        async function drawShareCard() {
+            if (!pendingBook) return null;
+            const book = pendingBook;
+            updateRatingPreview();
 
+            const pages = Math.max(0, Number(book.totalPages) || 0);
+            const time = formatDuration(book.timerSeconds || 0);
+            document.getElementById('certificatePages').textContent = `${pages} páginas`;
+            document.getElementById('certificateTime').textContent = `Tiempo de lectura: ${time}`;
             const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
             const ctx = c.getContext('2d');
-            ctx.fillStyle = '#0f1715'; ctx.fillRect(0, 0, 1080, 1350);
-            ctx.strokeStyle = 'rgba(212,168,79,0.5)'; ctx.lineWidth = 6; ctx.strokeRect(44, 44, 992, 1262);
-            ctx.fillStyle = '#d4a84f'; ctx.textAlign = 'center'; ctx.font = 'bold 34px sans-serif'; ctx.fillText('CREABLE · LIBRO TERMINADO', 540, 160);
-            ctx.fillStyle = '#f5f0e6'; ctx.font = 'bold 68px Georgia, serif'; ctx.fillText((pendingBook.title || 'Libro').slice(0, 24), 540, 420);
-            if (pendingBook.author) { ctx.fillStyle = '#b9c4be'; ctx.font = 'italic 38px Georgia, serif'; ctx.fillText(`de ${pendingBook.author}`, 540, 490); }
-            ctx.fillStyle = '#d4a84f'; ctx.font = 'bold 54px sans-serif'; ctx.fillText(`⏱ ${formatDuration(pendingBook.secondsRead || 0)}  ·  📖 ${pendingBook.totalPages} págs`, 540, 680);
-            if (!isNaN(r)) { ctx.font = 'bold 68px sans-serif'; ctx.fillText(`★ ${r.toFixed(2)} / 5`, 540, 810); }
-            const rev = document.getElementById('finalReviewInput').value.trim();
-            if (rev) { ctx.fillStyle = '#e5e7eb'; ctx.font = 'italic 34px Georgia, serif'; ctx.fillText(`“${rev.slice(0, 48)}”`, 540, 960); }
-            ctx.fillStyle = '#7f9188'; ctx.font = 'bold 32px sans-serif'; ctx.fillText('@Creable3D', 540, 1220);
-            document.getElementById('sharePreviewImg').src = c.toDataURL('image/png');
+            const [coverImage, logoImage] = await Promise.all([
+                loadShareCardImage(book.coverUrl),
+                loadShareCardImage(new URL('logo.png', window.location.href).href)
+            ]);
+            document.getElementById('certificatePreview').dataset.coverExportable = coverImage ? 'true' : 'false';
+            ctx.fillStyle = '#0f1715'; ctx.fillRect(0, 0, c.width, c.height);
+            if (coverImage) {
+                const scale = Math.max(c.width / coverImage.width, c.height / coverImage.height);
+                const width = coverImage.width * scale, height = coverImage.height * scale;
+                ctx.drawImage(coverImage, (c.width - width) / 2, (c.height - height) / 2, width, height);
+            }
+            const overlay = ctx.createLinearGradient(0, 620, 0, c.height);
+            overlay.addColorStop(0, 'rgba(0,0,0,0)');
+            overlay.addColorStop(0.5, 'rgba(0,0,0,0.55)');
+            overlay.addColorStop(1, 'rgba(0,0,0,0.88)');
+            ctx.fillStyle = overlay; ctx.fillRect(0, 620, c.width, c.height - 620);
+            ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = 'bold 54px sans-serif';
+            ctx.fillText(`${pages} páginas`, 540, 1130);
+            ctx.fillStyle = '#f2d18a'; ctx.font = 'bold 42px sans-serif';
+            ctx.fillText(`Tiempo de lectura: ${time}`, 540, 1205, 930);
+            if (logoImage) {
+                const logoScale = Math.min(110 / logoImage.width, 62 / logoImage.height);
+                const logoWidth = logoImage.width * logoScale, logoHeight = logoImage.height * logoScale;
+                ctx.globalAlpha = 0.82;
+                ctx.drawImage(logoImage, 1030 - logoWidth, 54, logoWidth, logoHeight);
+                ctx.globalAlpha = 1;
+            }
+            else {
+                console.error('No se pudo cargar logo.png para la constancia.');
+                ctx.fillStyle = '#d4a84f'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'right';
+                ctx.fillText('CREABLE', 1030, 80);
+            }
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 4; ctx.strokeRect(26, 26, 1028, 1298);
             return c;
         }
         document.getElementById('finishBookBtn').addEventListener('click', () => {
             const b = getActiveBook();
             if (!b.title.trim()) { showToast('Escribí el título primero'); return; }
+            if (!b.pageCountKnown || !(Number(b.totalPages) > 0)) {
+                showToast('Ingresá la cantidad real de páginas antes de terminar el libro.');
+                return;
+            }
+            const minimumReadingSeconds = Math.ceil(Number(b.totalPages) * 120);
+            const realReadingSeconds = Math.max(0, Number(b.timerSeconds) || 0);
+            if (realReadingSeconds < minimumReadingSeconds) {
+                showToast(`Todavía faltan ${formatDuration(minimumReadingSeconds - realReadingSeconds)} de lectura real para terminarlo.`);
+                return;
+            }
             openAchModal(b, false);
         });
-        document.getElementById('finalRatingInput').addEventListener('input', drawShareCard);
-        document.getElementById('finalReviewInput').addEventListener('input', drawShareCard);
+        document.getElementById('finalRatingInput').addEventListener('input', updateRatingPreview);
         document.getElementById('closeAchievementModalBtn').addEventListener('click', () => achModal.classList.remove('show'));
-        document.getElementById('downloadAchievementBtn').addEventListener('click', () => {
-            const c = drawShareCard();
-            const a = document.createElement('a'); a.download = 'logro-creable.png'; a.href = c.toDataURL('image/png'); a.click();
+        document.getElementById('downloadAchievementBtn').addEventListener('click', async () => {
+            const c = await drawShareCard();
+            if (!c) return;
+            try {
+                const a = document.createElement('a'); a.download = 'logro-creable.png'; a.href = c.toDataURL('image/png'); a.click();
+            } catch (error) {
+                console.error('No se pudo exportar la portada en la constancia:', error);
+                showToast('No se pudo exportar la portada por restricciones del sitio de origen.');
+                return;
+            }
+            if (document.getElementById('certificatePreview').dataset.coverExportable !== 'true') {
+                showToast('Descargada sin portada: el servidor del libro no permitió cargarla en la imagen.');
+                return;
+            }
             showToast('Imagen descargada');
         });
         document.getElementById('shareAchievementBtn').addEventListener('click', async () => {
-            const txt = `¡Terminé "${pendingBook.title}" en ${formatDuration(pendingBook.secondsRead || 0)}! 📖✨ @Creable3D`;
+            const notes = document.getElementById('shareNotesCheckbox').checked
+                ? `\n\nMis notas:\n${(pendingBook.notes || []).map(note => `Pág. ${note.page}: ${note.text}`).join('\n')}`
+                : '';
+            const txt = `¡Terminé "${pendingBook.title}" después de ${formatDuration(pendingBook.timerSeconds || 0)} de lectura real y ${pendingBook.totalPages || 0} páginas! 📖✨ @Creable3D${notes}`;
             if (navigator.share) { try { await navigator.share({ title: 'Logro CREABLE', text: txt }); } catch {} }
             else { navigator.clipboard?.writeText(txt); showToast('Texto copiado'); }
         });
+        document.getElementById('publishBookSocialBtn').addEventListener('click', async () => {
+            const ratingInput = document.getElementById('finalRatingInput').value;
+            const rating = Number(ratingInput);
+            const bookForSocial = {
+                ...pendingBook,
+                rating: ratingInput && Number.isFinite(rating) && rating >= 1 && rating <= 5 ? rating : null,
+                review: document.getElementById('finalReviewInput').value.trim()
+            };
+            const published = await publishBookToCommunity(bookForSocial, document.getElementById('shareNotesCheckbox').checked);
+            if (published) {
+                achModal.classList.remove('show');
+                renderFinished();
+            }
+        });
         document.getElementById('saveAchievementBtn').addEventListener('click', () => {
             const r = parseFloat(document.getElementById('finalRatingInput').value);
+            if (isRunning) pauseTimer();
             state.finishedBooks.unshift({
+                id: pendingBook.id || pendingBook.shareId || `finished_${Date.now()}`,
+                shareId: pendingBook.shareId || pendingBook.id || `finished_${Date.now()}`,
                 title: pendingBook.title.trim(), author: pendingBook.author.trim(),
+                isbn: pendingBook.isbn || '', coverUrl: pendingBook.coverUrl || '',
                 totalPages: pendingBook.totalPages, startDate: pendingBook.startDate,
                 finishDate: todayISO(), totalSeconds: pendingBook.secondsRead || 0,
                 timerSeconds: pendingBook.timerSeconds || 0,
                 rating: !isNaN(r) ? r : null, review: document.getElementById('finalReviewInput').value.trim(),
                 notes: pendingBook.notes || []
             });
+            logReading({ books: 1 });
             state.activeBooks = state.activeBooks.filter(b => b.id !== pendingBook.id);
             ensureState(); achModal.classList.remove('show');
             updateStreak(); saveState(); renderBookTracker(); renderFinished(); renderGoals();
@@ -2413,6 +3415,78 @@
         ensureState(); updateStreak(); applyTheme(activeThemeId, false); renderGreeting();
         renderPresets(); updateTimerUI(); renderBookTracker(); renderWishlist();
         renderFinished(); renderGoals(); renderGamification();
+        const musicStreamAudio = document.getElementById('musicStreamAudio');
+        const audioStreamButtons = document.querySelectorAll('.audio-stream-btn');
+        const audioVolume = document.getElementById('audioVolume');
+        musicStreamAudio.volume = Number(audioVolume.value);
+        audioVolume.addEventListener('input', () => {
+            musicStreamAudio.volume = Number(audioVolume.value);
+        });
+        const MUSIC_STREAMS = {
+            fantasia: 'https://ice1.somafm.com/dronezone-128-mp3',
+            ambiental: 'https://ice1.somafm.com/deepspaceone-128-mp3'
+        };
+        let activeMusicStream = null;
+        let musicPlaybackRequest = 0;
+        function resetMusicButtons() {
+            audioStreamButtons.forEach(button => {
+                button.classList.remove('active');
+                button.setAttribute('aria-pressed', 'false');
+                button.textContent = button.dataset.stream === 'fantasia' ? '▶ Fantasía épica' : '▶ Ambiental';
+            });
+        }
+        audioStreamButtons.forEach(button => button.addEventListener('click', async () => {
+            const requestId = ++musicPlaybackRequest;
+            const stream = button.dataset.stream;
+            if (!stream || !MUSIC_STREAMS[stream]) {
+                console.error('No se encontró el stream ambiental seleccionado.');
+                showToast('No se pudo encontrar este sonido.');
+                return;
+            }
+            if (activeMusicStream === stream && !musicStreamAudio.paused) {
+                musicStreamAudio.pause();
+                activeMusicStream = null;
+                resetMusicButtons();
+                return;
+            }
+            musicStreamAudio.pause();
+            resetMusicButtons();
+            activeMusicStream = stream;
+            musicStreamAudio.src = MUSIC_STREAMS[stream];
+            musicStreamAudio.load();
+            try {
+                await musicStreamAudio.play();
+                if (requestId !== musicPlaybackRequest || activeMusicStream !== stream || musicStreamAudio.paused) return;
+                button.classList.add('active');
+                button.setAttribute('aria-pressed', 'true');
+                button.textContent = stream === 'fantasia' ? 'Ⅱ Pausar Fantasía épica' : 'Ⅱ Pausar Ambiental';
+            } catch (error) {
+                if (requestId !== musicPlaybackRequest) return;
+                activeMusicStream = null;
+                resetMusicButtons();
+                console.error('No se pudo reproducir el sonido ambiental:', error);
+                showToast('No se pudo reproducir el sonido. Revisá tu conexión.');
+            }
+        }));
+        musicStreamAudio.addEventListener('playing', () => {
+            const button = [...audioStreamButtons].find(item => item.dataset.stream === activeMusicStream);
+            if (button) {
+                button.classList.add('active');
+                button.setAttribute('aria-pressed', 'true');
+            }
+        });
+        musicStreamAudio.addEventListener('error', () => {
+            if (!activeMusicStream) return;
+            musicPlaybackRequest++;
+            activeMusicStream = null;
+            resetMusicButtons();
+            showToast('No se pudo cargar el sonido ambiental.');
+        });
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(error => console.error('No se pudo registrar el Service Worker:', error));
+            });
+        }
         if (!state.userName) onboardingModal.classList.add('show');
         loadFromCloud().catch(error => {
             console.error('No se pudo cargar Supabase:', error);
