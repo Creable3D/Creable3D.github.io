@@ -714,6 +714,7 @@
         }
         .community-review-title { color: var(--text-primary); font-weight: 700; }
         .community-review-meta, .community-comment { color: var(--text-secondary); font-size: 0.78rem; }
+        .community-book-cover { width: 76px; max-height: 114px; object-fit: cover; border-radius: 8px; }
         .community-comments { display: flex; flex-direction: column; gap: 6px; padding-left: 10px; }
         .community-comment-form { display: flex; gap: 8px; }
         .community-comment-form .text-input { min-width: 0; }
@@ -1372,6 +1373,14 @@
         function escapeHtml(s) {
             return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
+        function safeBookCoverUrl(value) {
+            try {
+                const url = new URL(String(value || ''), window.location.href);
+                return url.protocol === 'https:' ? url.href : '';
+            } catch {
+                return '';
+            }
+        }
         function formatDuration(sec) {
             const s = Math.max(0, Math.floor(sec || 0));
             const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
@@ -1766,6 +1775,7 @@
                     reader_name: state.userName || 'Lector',
                     book_title: finishedBook.title,
                     book_author: finishedBook.author || '',
+                    cover_url: safeBookCoverUrl(finishedBook.coverUrl) || null,
                     total_pages: finishedBook.totalPages || 0,
                     total_seconds: finishedBook.timerSeconds || 0,
                     rating: finishedBook.rating || null,
@@ -2312,164 +2322,7 @@
         document.getElementById('refreshQuoteBtn').addEventListener('click', () => renderQuote(true));
 
         /* ==========================================================
-           6. BANDA SONORA INSTRUMENTAL (WEB AUDIO)
-           ========================================================== */
-        let audioCtx = null, masterGain = null, instrumentBus = null, activeSources = [], audioTimers = [], activeMood = null;
-        const audioBtns = document.querySelectorAll('.audio-mood-btn');
-        const AUDIO_SCENES = {
-            epic: { instrument: 'bowed', chords: [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59]], melody: [64, 67, 69, 72], interval: 7200 },
-            medieval: { instrument: 'plucked', chords: [[48, 55, 60, 64], [43, 50, 55, 59], [45, 52, 57, 60]], melody: [72, 76, 79, 76, 74], interval: 5600 },
-            forest: { instrument: 'flute', chords: [[50, 57, 62], [45, 52, 57], [48, 55, 60]], melody: [74, 76, 81, 79, 76], interval: 6400, ambience: 'forest' },
-            hope: { instrument: 'soft', chords: [[48, 55, 60, 64], [53, 60, 65, 69], [55, 62, 67, 71]], melody: [72, 76, 79, 84], interval: 6800 },
-            sea: { instrument: 'plucked', chords: [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59]], melody: [69, 72, 76, 72], interval: 7600, ambience: 'sea' }
-        };
-        function ensureAudio() {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (!AC) return null;
-            if (!audioCtx) {
-                audioCtx = new AC();
-                masterGain = audioCtx.createGain();
-                masterGain.gain.value = 0.189;
-                masterGain.connect(audioCtx.destination);
-                instrumentBus = audioCtx.createGain();
-                instrumentBus.gain.value = 0.8;
-                instrumentBus.connect(masterGain);
-                const convolver = audioCtx.createConvolver();
-                const impulseLength = Math.floor(audioCtx.sampleRate * 2.4);
-                const impulse = audioCtx.createBuffer(2, impulseLength, audioCtx.sampleRate);
-                for (let channel = 0; channel < impulse.numberOfChannels; channel++) {
-                    const data = impulse.getChannelData(channel);
-                    for (let i = 0; i < impulseLength; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / impulseLength, 3.2);
-                }
-                convolver.buffer = impulse;
-                const reverbGain = audioCtx.createGain();
-                reverbGain.gain.value = 0.22;
-                instrumentBus.connect(convolver);
-                convolver.connect(reverbGain);
-                reverbGain.connect(masterGain);
-            }
-            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-            return audioCtx;
-        }
-        function stopAudio() {
-            audioTimers.forEach(clearInterval);
-            audioTimers = [];
-            activeSources.forEach(source => {
-                try { source.stop(); } catch {}
-                source.disconnect();
-            });
-            activeSources = [];
-            activeMood = null;
-            audioBtns.forEach(b => b.classList.remove('active'));
-        }
-        function midiFrequency(note) { return 440 * Math.pow(2, (note - 69) / 12); }
-        function playInstrumentNote(ctx, frequency, start, duration, instrument, velocity) {
-            const profiles = {
-                plucked: [{ ratio: 1, type: 'triangle', level: 1 }, { ratio: 2.01, type: 'sine', level: 0.24 }, { ratio: 3.96, type: 'sine', level: 0.07 }],
-                bowed: [{ ratio: 1, type: 'sawtooth', level: 0.55 }, { ratio: 1.004, type: 'sawtooth', level: 0.3 }, { ratio: 2, type: 'triangle', level: 0.12 }],
-                flute: [{ ratio: 1, type: 'sine', level: 1 }, { ratio: 2, type: 'sine', level: 0.08 }, { ratio: 3, type: 'sine', level: 0.025 }],
-                soft: [{ ratio: 1, type: 'triangle', level: 0.7 }, { ratio: 2, type: 'sine', level: 0.24 }, { ratio: 3, type: 'sine', level: 0.06 }]
-            }[instrument];
-            profiles.forEach(partial => {
-                const osc = ctx.createOscillator();
-                const filter = ctx.createBiquadFilter();
-                const envelope = ctx.createGain();
-                osc.type = partial.type;
-                osc.frequency.setValueAtTime(frequency * partial.ratio, start);
-                if (instrument === 'bowed') osc.detune.setValueAtTime((Math.random() - 0.5) * 5, start);
-                filter.type = 'lowpass';
-                filter.frequency.value = instrument === 'plucked' ? 3600 : instrument === 'bowed' ? 1500 : instrument === 'flute' ? 2100 : 2800;
-                envelope.gain.setValueAtTime(0.0001, start);
-                if (instrument === 'plucked') {
-                    envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, velocity * partial.level), start + 0.012);
-                    envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-                } else {
-                    const attack = instrument === 'bowed' ? 0.55 : 0.18;
-                    envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, velocity * partial.level), start + attack);
-                    envelope.gain.setValueAtTime(Math.max(0.0002, velocity * partial.level * 0.72), start + Math.max(attack, duration - 0.35));
-                    envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-                }
-                osc.connect(filter);
-                filter.connect(envelope);
-                envelope.connect(instrumentBus);
-                osc.onended = () => {
-                    osc.disconnect();
-                    filter.disconnect();
-                    envelope.disconnect();
-                    activeSources = activeSources.filter(source => source !== osc);
-                };
-                osc.start(start);
-                osc.stop(start + duration + 0.03);
-                activeSources.push(osc);
-            });
-        }
-        function playAmbientBed(ctx, mood) {
-            const length = ctx.sampleRate * 4;
-            const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-            const samples = buffer.getChannelData(0);
-            let brown = 0;
-            for (let i = 0; i < length; i++) {
-                brown = (brown + 0.025 * (Math.random() * 2 - 1)) / 1.025;
-                samples[i] = brown * 3.2;
-            }
-            const source = ctx.createBufferSource();
-            const filter = ctx.createBiquadFilter();
-            const gain = ctx.createGain();
-            source.buffer = buffer;
-            source.loop = true;
-            filter.type = mood === 'sea' ? 'lowpass' : 'bandpass';
-            filter.frequency.value = mood === 'sea' ? 420 : 1250;
-            filter.Q.value = mood === 'forest' ? 0.55 : 0.35;
-            gain.gain.value = mood === 'sea' ? 0.12 : 0.07;
-            source.connect(filter);
-            filter.connect(gain);
-            gain.connect(instrumentBus);
-            source.start();
-            activeSources.push(source);
-            if (mood === 'sea') {
-                audioTimers.push(setInterval(() => {
-                    const now = ctx.currentTime;
-                    gain.gain.cancelScheduledValues(now);
-                    gain.gain.setValueAtTime(gain.gain.value, now);
-                    gain.gain.linearRampToValueAtTime(0.2, now + 2.8);
-                    gain.gain.linearRampToValueAtTime(0.06, now + 7);
-                }, 7000));
-            }
-        }
-        function playInstrumentalScene(ctx, mood) {
-            const scene = AUDIO_SCENES[mood];
-            let phraseIndex = 0;
-            const playPhrase = () => {
-                const now = ctx.currentTime + 0.04;
-                const chord = scene.chords[phraseIndex % scene.chords.length];
-                chord.forEach(note => playInstrumentNote(ctx, midiFrequency(note), now, 5.4, scene.instrument, 0.075));
-                scene.melody.forEach((note, index) => {
-                    const noteStart = now + index * 0.62;
-                    playInstrumentNote(ctx, midiFrequency(note), noteStart, scene.instrument === 'plucked' ? 1.8 : 2.3, scene.instrument, 0.11);
-                });
-                phraseIndex++;
-            };
-            if (scene.ambience) playAmbientBed(ctx, scene.ambience);
-            playPhrase();
-            audioTimers.push(setInterval(playPhrase, scene.interval));
-        }
-        audioBtns.forEach(btn => btn.addEventListener('click', () => {
-            const mood = btn.dataset.mood;
-            if (musicStreamAudio) musicStreamAudio.pause();
-            if (activeMood === mood) { stopAudio(); return; }
-            stopAudio();
-            const ctx = ensureAudio();
-            if (!ctx) {
-                showToast('Este navegador no admite audio Web');
-                return;
-            }
-            activeMood = mood;
-            btn.classList.add('active');
-            playInstrumentalScene(ctx, mood);
-        }));
-
-        /* ==========================================================
-           7. TEMPORIZADOR (REGRESIVO / PROGRESIVO)
+           6. TEMPORIZADOR (REGRESIVO / PROGRESIVO)
            ========================================================== */
         const READ_PRESETS = [15, 25, 45, 60];
         let timerMode = state.timerMode === 'up' ? 'up' : 'down';
@@ -2616,7 +2469,7 @@
         });
 
         /* ==========================================================
-           8. METAS, MULTI-LIBRO, NOTAS, WISHLIST, BIBLIOTECA & BACKUP
+           7. METAS, MULTI-LIBRO, NOTAS, WISHLIST, BIBLIOTECA & BACKUP
            ========================================================== */
         function renderGoals() {
             const g = state.goals, today = todayISO(), now = new Date();
@@ -3115,8 +2968,10 @@
             el.innerHTML = reviews.length ? reviews.map(review => {
                 const comments = Array.isArray(review.review_comments) ? review.review_comments : [];
                 const notes = Array.isArray(review.notes) ? review.notes : [];
+                const coverUrl = safeBookCoverUrl(review.cover_url);
                 return `
                     <article class="community-review">
+                        ${coverUrl ? `<img class="community-book-cover" src="${escapeHtml(coverUrl)}" alt="Portada de ${escapeHtml(review.book_title || 'libro')}" loading="lazy">` : ''}
                         <div class="community-review-meta">${escapeHtml(review.reader_name || 'Lector')}</div>
                         <div class="community-review-title">${escapeHtml(review.book_title || 'Libro sin título')}</div>
                         ${currentUser?.id === review.user_id ? `<button type="button" class="btn-mini-pill" data-delete-review="${escapeHtml(review.id)}">🗑️ Borrar mi reseña</button>` : ''}
@@ -3234,7 +3089,7 @@
         }
 
         /* ==========================================================
-           9. MODAL DE LOGRO & COMPARTIR IMAGEN 1080x1350
+           8. MODAL DE LOGRO & COMPARTIR IMAGEN 1080x1350
            ========================================================== */
         let pendingBook = null;
         const achModal = document.getElementById('achievementModal');
@@ -3333,6 +3188,12 @@
             ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 4; ctx.strokeRect(26, 26, 1028, 1298);
             return c;
         }
+        function getFinishReadingEstimate(book) {
+            const totalPages = Math.max(0, Math.ceil(Number(book.totalPages) || 0));
+            const pagesAlreadyRead = Math.min(totalPages, Math.max(0, Math.floor(Number(book.currentPage) || 0)));
+            const remainingPages = totalPages - pagesAlreadyRead;
+            return { remainingPages, seconds: remainingPages * 120 };
+        }
         document.getElementById('finishBookBtn').addEventListener('click', () => {
             const b = getActiveBook();
             if (!b.title.trim()) { showToast('Escribí el título primero'); return; }
@@ -3340,10 +3201,10 @@
                 showToast('Ingresá la cantidad real de páginas antes de terminar el libro.');
                 return;
             }
-            const minimumReadingSeconds = Math.ceil(Number(b.totalPages) * 120);
+            const estimate = getFinishReadingEstimate(b);
             const realReadingSeconds = Math.max(0, Number(b.timerSeconds) || 0);
-            if (realReadingSeconds < minimumReadingSeconds) {
-                showToast(`Todavía faltan ${formatDuration(minimumReadingSeconds - realReadingSeconds)} de lectura real para terminarlo.`);
+            if (realReadingSeconds < estimate.seconds) {
+                showToast(`Todavía faltan ${formatDuration(estimate.seconds - realReadingSeconds)} de lectura real estimada para las ${estimate.remainingPages} páginas restantes.`);
                 return;
             }
             openAchModal(b, false);
@@ -3410,7 +3271,7 @@
         });
 
         /* ==========================================================
-           10. INICIALIZACIÓN
+           9. INICIALIZACIÓN
            ========================================================== */
         ensureState(); updateStreak(); applyTheme(activeThemeId, false); renderGreeting();
         renderPresets(); updateTimerUI(); renderBookTracker(); renderWishlist();
@@ -3423,11 +3284,19 @@
             musicStreamAudio.volume = Number(audioVolume.value);
         });
         const MUSIC_STREAMS = {
-            fantasia: 'https://ice1.somafm.com/dronezone-128-mp3',
-            ambiental: 'https://ice1.somafm.com/deepspaceone-128-mp3'
+            fantasia: [
+                'https://ice1.somafm.com/dronezone-128-mp3',
+                'https://ice2.somafm.com/dronezone-128-mp3'
+            ],
+            ambiental: [
+                'https://ice1.somafm.com/deepspaceone-128-mp3',
+                'https://ice2.somafm.com/deepspaceone-128-mp3'
+            ]
         };
         let activeMusicStream = null;
+        let activeMusicSourceIndex = 0;
         let musicPlaybackRequest = 0;
+        const handledMusicFailures = new Set();
         function resetMusicButtons() {
             audioStreamButtons.forEach(button => {
                 button.classList.remove('active');
@@ -3435,7 +3304,46 @@
                 button.textContent = button.dataset.stream === 'fantasia' ? '▶ Fantasía épica' : '▶ Ambiental';
             });
         }
-        audioStreamButtons.forEach(button => button.addEventListener('click', async () => {
+        function setActiveMusicButton(stream) {
+            const button = [...audioStreamButtons].find(item => item.dataset.stream === stream);
+            if (!button) return;
+            button.classList.add('active');
+            button.setAttribute('aria-pressed', 'true');
+            button.textContent = stream === 'fantasia' ? 'Ⅱ Pausar Fantasía épica' : 'Ⅱ Pausar Ambiental';
+        }
+        function startMusicStream(stream, requestId, sourceIndex) {
+            if (requestId !== musicPlaybackRequest || activeMusicStream !== stream) return;
+            activeMusicSourceIndex = sourceIndex;
+            musicStreamAudio.src = MUSIC_STREAMS[stream][sourceIndex];
+            musicStreamAudio.load();
+            try {
+                Promise.resolve(musicStreamAudio.play())
+                    .then(() => {
+                        if (requestId === musicPlaybackRequest && activeMusicStream === stream && !musicStreamAudio.paused) {
+                            setActiveMusicButton(stream);
+                        }
+                    })
+                    .catch(error => handleMusicStreamFailure(stream, requestId, sourceIndex, error));
+            } catch (error) {
+                handleMusicStreamFailure(stream, requestId, sourceIndex, error);
+            }
+        }
+        function handleMusicStreamFailure(stream, requestId, sourceIndex, error) {
+            const failureKey = `${requestId}:${stream}:${sourceIndex}`;
+            if (handledMusicFailures.has(failureKey) || requestId !== musicPlaybackRequest || activeMusicStream !== stream) return;
+            handledMusicFailures.add(failureKey);
+            if (sourceIndex + 1 < MUSIC_STREAMS[stream].length) {
+                console.warn('El servidor de música no respondió; probando el servidor alternativo de la misma radio.');
+                startMusicStream(stream, requestId, sourceIndex + 1);
+                return;
+            }
+            console.error('No se pudo reproducir el sonido ambiental:', error);
+            musicPlaybackRequest++;
+            activeMusicStream = null;
+            resetMusicButtons();
+            showToast('No se pudo reproducir el sonido. Revisá tu conexión.');
+        }
+        audioStreamButtons.forEach(button => button.addEventListener('click', () => {
             const requestId = ++musicPlaybackRequest;
             const stream = button.dataset.stream;
             if (!stream || !MUSIC_STREAMS[stream]) {
@@ -3452,35 +3360,19 @@
             musicStreamAudio.pause();
             resetMusicButtons();
             activeMusicStream = stream;
-            musicStreamAudio.src = MUSIC_STREAMS[stream];
-            musicStreamAudio.load();
-            try {
-                await musicStreamAudio.play();
-                if (requestId !== musicPlaybackRequest || activeMusicStream !== stream || musicStreamAudio.paused) return;
-                button.classList.add('active');
-                button.setAttribute('aria-pressed', 'true');
-                button.textContent = stream === 'fantasia' ? 'Ⅱ Pausar Fantasía épica' : 'Ⅱ Pausar Ambiental';
-            } catch (error) {
-                if (requestId !== musicPlaybackRequest) return;
-                activeMusicStream = null;
-                resetMusicButtons();
-                console.error('No se pudo reproducir el sonido ambiental:', error);
-                showToast('No se pudo reproducir el sonido. Revisá tu conexión.');
-            }
+            handledMusicFailures.clear();
+            startMusicStream(stream, requestId, 0);
         }));
         musicStreamAudio.addEventListener('playing', () => {
-            const button = [...audioStreamButtons].find(item => item.dataset.stream === activeMusicStream);
-            if (button) {
-                button.classList.add('active');
-                button.setAttribute('aria-pressed', 'true');
-            }
+            if (activeMusicStream) setActiveMusicButton(activeMusicStream);
         });
         musicStreamAudio.addEventListener('error', () => {
             if (!activeMusicStream) return;
-            musicPlaybackRequest++;
-            activeMusicStream = null;
-            resetMusicButtons();
-            showToast('No se pudo cargar el sonido ambiental.');
+            const stream = activeMusicStream;
+            const sourceIndex = activeMusicSourceIndex;
+            const sourceUrl = MUSIC_STREAMS[stream][sourceIndex];
+            if (musicStreamAudio.currentSrc && musicStreamAudio.currentSrc !== sourceUrl) return;
+            handleMusicStreamFailure(stream, musicPlaybackRequest, sourceIndex, musicStreamAudio.error);
         });
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
