@@ -3398,8 +3398,8 @@
             musicStreamAudio.volume = Number(audioVolume.value);
         });
         const MUSIC_STREAMS = {
-            fantasia: 'https://ice1.somafm.com/dronezone-128-mp3',
-            ambiental: 'https://ice1.somafm.com/deepspaceone-128-mp3'
+            fantasia: 'https://stream.radioparadise.com/global-320',
+            ambiental: 'https://stream.radioparadise.com/mellow-320'
         };
         let activeMusicStream = null;
         let musicPlaybackRequest = 0;
@@ -3427,6 +3427,7 @@
             musicStreamAudio.pause();
             resetMusicButtons();
             activeMusicStream = stream;
+            button.textContent = stream === 'fantasia' ? '⏳ Cargando Fantasía épica' : '⏳ Cargando Ambiental';
             musicStreamAudio.src = MUSIC_STREAMS[stream];
             musicStreamAudio.load();
             try {
