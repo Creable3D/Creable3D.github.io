@@ -3396,6 +3396,9 @@
         musicStreamAudio.volume = Number(audioVolume.value);
         audioVolume.addEventListener('input', () => {
             musicStreamAudio.volume = Number(audioVolume.value);
+            if (localMasterGain && localAudioContext) {
+                localMasterGain.gain.setTargetAtTime(Number(audioVolume.value) * 0.35, localAudioContext.currentTime, 0.08);
+            }
         });
         const MUSIC_STREAMS = {
             fantasia: [
@@ -3411,6 +3414,115 @@
                 'https://ice5.somafm.com/deepspaceone-128-mp3'
             ]
         };
+        const LOCAL_MUSIC_SCENES = {
+            fantasia: { wave: 'sawtooth', chords: [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59]], melody: [64, 67, 69, 72], interval: 7200, filter: 1500 },
+            ambiental: { wave: 'sine', chords: [[50, 57, 62], [45, 52, 57], [48, 55, 60]], melody: [74, 76, 81, 79, 76], interval: 6400, filter: 2100, ambience: true }
+        };
+        let localAudioContext = null;
+        let localMasterGain = null;
+        let localAudioSources = [];
+        let localAudioTimers = [];
+        let activeLocalMusic = null;
+        function prepareLocalMusic() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            try {
+                if (!localAudioContext || localAudioContext.state === 'closed') {
+                    localAudioContext = new AudioContextClass();
+                    localMasterGain = localAudioContext.createGain();
+                    localMasterGain.gain.value = Number(audioVolume.value) * 0.35;
+                    localMasterGain.connect(localAudioContext.destination);
+                }
+                if (localAudioContext.state === 'suspended') localAudioContext.resume().catch(error => {
+                    console.error('No se pudo habilitar la música local:', error);
+                });
+                return localAudioContext;
+            } catch (error) {
+                console.error('No se pudo preparar la música local:', error);
+                return null;
+            }
+        }
+        function stopLocalMusic() {
+            localAudioTimers.forEach(clearInterval);
+            localAudioTimers = [];
+            localAudioSources.forEach(source => {
+                try { source.stop(); } catch {}
+                source.disconnect();
+            });
+            localAudioSources = [];
+            activeLocalMusic = null;
+        }
+        function playLocalNote(ctx, note, start, duration, level, wave, filterFrequency) {
+            const oscillator = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const envelope = ctx.createGain();
+            oscillator.type = wave;
+            oscillator.frequency.setValueAtTime(440 * Math.pow(2, (note - 69) / 12), start);
+            filter.type = 'lowpass';
+            filter.frequency.value = filterFrequency;
+            envelope.gain.setValueAtTime(0.0001, start);
+            envelope.gain.exponentialRampToValueAtTime(level, start + (wave === 'sawtooth' ? 0.45 : 0.16));
+            envelope.gain.setValueAtTime(level * 0.7, start + duration * 0.75);
+            envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+            oscillator.connect(filter);
+            filter.connect(envelope);
+            envelope.connect(localMasterGain);
+            oscillator.onended = () => {
+                oscillator.disconnect();
+                filter.disconnect();
+                envelope.disconnect();
+                localAudioSources = localAudioSources.filter(source => source !== oscillator);
+            };
+            oscillator.start(start);
+            oscillator.stop(start + duration + 0.04);
+            localAudioSources.push(oscillator);
+        }
+        function playLocalAmbience(ctx) {
+            const length = ctx.sampleRate * 4;
+            const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+            const samples = buffer.getChannelData(0);
+            let brown = 0;
+            for (let index = 0; index < length; index++) {
+                brown = (brown + 0.025 * (Math.random() * 2 - 1)) / 1.025;
+                samples[index] = brown * 3.2;
+            }
+            const source = ctx.createBufferSource();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+            source.buffer = buffer;
+            source.loop = true;
+            filter.type = 'bandpass';
+            filter.frequency.value = 1250;
+            filter.Q.value = 0.55;
+            gain.gain.value = 0.035;
+            source.connect(filter);
+            filter.connect(gain);
+            gain.connect(localMasterGain);
+            source.start();
+            localAudioSources.push(source);
+        }
+        function playLocalMusic(stream) {
+            const ctx = prepareLocalMusic();
+            if (!ctx) return false;
+            stopLocalMusic();
+            const scene = LOCAL_MUSIC_SCENES[stream];
+            activeLocalMusic = stream;
+            let phraseIndex = 0;
+            const playPhrase = () => {
+                const start = ctx.currentTime + 0.04;
+                scene.chords[phraseIndex % scene.chords.length].forEach(note => {
+                    playLocalNote(ctx, note, start, 5.4, 0.025, scene.wave, scene.filter);
+                });
+                scene.melody.forEach((note, index) => {
+                    playLocalNote(ctx, note, start + index * 0.62, 2.3, 0.045, scene.wave, scene.filter);
+                });
+                phraseIndex++;
+            };
+            if (scene.ambience) playLocalAmbience(ctx);
+            playPhrase();
+            localAudioTimers.push(setInterval(playPhrase, scene.interval));
+            return true;
+        }
         let activeMusicStream = null;
         let activeMusicSourceIndex = 0;
         let musicPlaybackRequest = 0;
@@ -3427,7 +3539,8 @@
             if (!button) return;
             button.classList.add('active');
             button.setAttribute('aria-pressed', 'true');
-            button.textContent = stream === 'fantasia' ? 'Ⅱ Pausar Fantasía épica' : 'Ⅱ Pausar Ambiental';
+            const label = stream === 'fantasia' ? 'Fantasía épica' : 'Ambiental';
+            button.textContent = `Ⅱ Pausar ${label}${activeLocalMusic === stream ? ' · local' : ''}`;
         }
         function startMusicStream(stream, requestId, sourceIndex) {
             if (requestId !== musicPlaybackRequest || activeMusicStream !== stream) return;
@@ -3458,12 +3571,16 @@
                 return;
             }
             console.error('No se pudo reproducir el sonido ambiental:', error);
+            musicStreamAudio.pause();
+            if (playLocalMusic(stream)) {
+                setActiveMusicButton(stream);
+                showToast('La radio no respondió; reproduciendo música local.');
+                return;
+            }
             musicPlaybackRequest++;
             activeMusicStream = null;
             resetMusicButtons();
-            showToast(error?.name === 'NotAllowedError'
-                ? 'El navegador bloqueó el audio. Tocá Play para volver a intentar.'
-                : 'No se pudo acceder a la radio desde esta red o navegador.');
+            showToast('No se pudo reproducir la música en este navegador.');
         }
         audioStreamButtons.forEach(button => button.addEventListener('click', () => {
             const requestId = ++musicPlaybackRequest;
@@ -3473,14 +3590,17 @@
                 showToast('No se pudo encontrar este sonido.');
                 return;
             }
-            if (activeMusicStream === stream && !musicStreamAudio.paused) {
+            if (activeMusicStream === stream && (!musicStreamAudio.paused || activeLocalMusic === stream)) {
                 musicStreamAudio.pause();
+                stopLocalMusic();
                 activeMusicStream = null;
                 resetMusicButtons();
                 return;
             }
             musicStreamAudio.pause();
+            stopLocalMusic();
             resetMusicButtons();
+            prepareLocalMusic();
             activeMusicStream = stream;
             handledMusicFailures.clear();
             startMusicStream(stream, requestId, 0);
