@@ -3398,34 +3398,11 @@
             musicStreamAudio.volume = Number(audioVolume.value);
         });
         const MUSIC_STREAMS = {
-            fantasia: [
-                'https://ice1.somafm.com/dronezone-128-mp3',
-                'https://ice2.somafm.com/dronezone-128-mp3',
-                'https://ice6.somafm.com/dronezone-128-mp3',
-                'https://ice4.somafm.com/dronezone-128-mp3',
-                'https://ice5.somafm.com/dronezone-128-mp3'
-            ],
-            ambiental: [
-                'https://ice1.somafm.com/deepspaceone-128-mp3',
-                'https://ice2.somafm.com/deepspaceone-128-mp3',
-                'https://ice6.somafm.com/deepspaceone-128-mp3',
-                'https://ice4.somafm.com/deepspaceone-128-mp3',
-                'https://ice5.somafm.com/deepspaceone-128-mp3'
-            ]
+            fantasia: 'https://ice1.somafm.com/dronezone-128-mp3',
+            ambiental: 'https://ice1.somafm.com/deepspaceone-128-mp3'
         };
         let activeMusicStream = null;
-        let activeMusicSources = [];
-        let activeMusicSourceIndex = 0;
         let musicPlaybackRequest = 0;
-        const handledMusicFailures = new Set();
-        function shuffleMusicSources(sources) {
-            const shuffled = [...sources];
-            for (let index = shuffled.length - 1; index > 0; index--) {
-                const swapIndex = Math.floor(Math.random() * (index + 1));
-                [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
-            }
-            return shuffled;
-        }
         function resetMusicButtons() {
             audioStreamButtons.forEach(button => {
                 button.classList.remove('active');
@@ -3433,52 +3410,7 @@
                 button.textContent = button.dataset.stream === 'fantasia' ? '▶ Fantasía épica' : '▶ Ambiental';
             });
         }
-        function setActiveMusicButton(stream) {
-            const button = [...audioStreamButtons].find(item => item.dataset.stream === stream);
-            if (!button) return;
-            button.classList.add('active');
-            button.setAttribute('aria-pressed', 'true');
-            const label = stream === 'fantasia' ? 'Fantasía épica' : 'Ambiental';
-            button.textContent = `Ⅱ Pausar ${label}`;
-        }
-        function startMusicStream(stream, requestId, sourceIndex) {
-            if (requestId !== musicPlaybackRequest || activeMusicStream !== stream) return;
-            activeMusicSourceIndex = sourceIndex;
-            const button = [...audioStreamButtons].find(item => item.dataset.stream === stream);
-            if (button) button.textContent = stream === 'fantasia' ? '⏳ Cargando Fantasía épica' : '⏳ Cargando Ambiental';
-            musicStreamAudio.src = activeMusicSources[sourceIndex];
-            musicStreamAudio.load();
-            try {
-                Promise.resolve(musicStreamAudio.play())
-                    .then(() => {
-                        if (requestId === musicPlaybackRequest && activeMusicStream === stream && !musicStreamAudio.paused) {
-                            setActiveMusicButton(stream);
-                        }
-                    })
-                    .catch(error => handleMusicStreamFailure(stream, requestId, sourceIndex, error));
-            } catch (error) {
-                handleMusicStreamFailure(stream, requestId, sourceIndex, error);
-            }
-        }
-        function handleMusicStreamFailure(stream, requestId, sourceIndex, error) {
-            const failureKey = `${requestId}:${stream}:${sourceIndex}`;
-            if (handledMusicFailures.has(failureKey) || requestId !== musicPlaybackRequest || activeMusicStream !== stream) return;
-            handledMusicFailures.add(failureKey);
-            if (sourceIndex + 1 < activeMusicSources.length) {
-                console.warn('El servidor de música no respondió; probando el servidor alternativo de la misma radio.');
-                startMusicStream(stream, requestId, sourceIndex + 1);
-                return;
-            }
-            console.error('No se pudo reproducir el sonido ambiental:', error);
-            musicStreamAudio.pause();
-            musicPlaybackRequest++;
-            activeMusicStream = null;
-            resetMusicButtons();
-            showToast(error?.name === 'NotAllowedError'
-                ? 'El navegador bloqueó el audio. Tocá el botón otra vez para habilitarlo.'
-                : 'No se pudo acceder a la radio desde esta red o navegador.');
-        }
-        audioStreamButtons.forEach(button => button.addEventListener('click', () => {
+        audioStreamButtons.forEach(button => button.addEventListener('click', async () => {
             const requestId = ++musicPlaybackRequest;
             const stream = button.dataset.stream;
             if (!stream || !MUSIC_STREAMS[stream]) {
@@ -3495,20 +3427,35 @@
             musicStreamAudio.pause();
             resetMusicButtons();
             activeMusicStream = stream;
-            activeMusicSources = shuffleMusicSources(MUSIC_STREAMS[stream]);
-            handledMusicFailures.clear();
-            startMusicStream(stream, requestId, 0);
+            musicStreamAudio.src = MUSIC_STREAMS[stream];
+            musicStreamAudio.load();
+            try {
+                await musicStreamAudio.play();
+                if (requestId !== musicPlaybackRequest || activeMusicStream !== stream || musicStreamAudio.paused) return;
+                button.classList.add('active');
+                button.setAttribute('aria-pressed', 'true');
+                button.textContent = stream === 'fantasia' ? 'Ⅱ Pausar Fantasía épica' : 'Ⅱ Pausar Ambiental';
+            } catch (error) {
+                if (requestId !== musicPlaybackRequest) return;
+                activeMusicStream = null;
+                resetMusicButtons();
+                console.error('No se pudo reproducir el sonido ambiental:', error);
+                showToast('No se pudo reproducir el sonido. Revisá tu conexión.');
+            }
         }));
         musicStreamAudio.addEventListener('playing', () => {
-            if (activeMusicStream) setActiveMusicButton(activeMusicStream);
+            const button = [...audioStreamButtons].find(item => item.dataset.stream === activeMusicStream);
+            if (button) {
+                button.classList.add('active');
+                button.setAttribute('aria-pressed', 'true');
+            }
         });
         musicStreamAudio.addEventListener('error', () => {
             if (!activeMusicStream) return;
-            const stream = activeMusicStream;
-            const sourceIndex = activeMusicSourceIndex;
-            const sourceUrl = activeMusicSources[sourceIndex];
-            if (musicStreamAudio.currentSrc && musicStreamAudio.currentSrc !== sourceUrl) return;
-            handleMusicStreamFailure(stream, musicPlaybackRequest, sourceIndex, musicStreamAudio.error);
+            musicPlaybackRequest++;
+            activeMusicStream = null;
+            resetMusicButtons();
+            showToast('No se pudo cargar el sonido ambiental.');
         });
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
