@@ -519,6 +519,15 @@
             background: linear-gradient(135deg, var(--accent-soft), var(--bg-input));
             box-shadow: 0 4px 16px rgba(0,0,0,0.25);
         }
+        @keyframes badge-color-reveal {
+            0% { opacity: 0.42; filter: grayscale(0.9); transform: scale(0.94); }
+            65% { opacity: 1; filter: grayscale(0); transform: scale(1.04); }
+            100% { opacity: 1; filter: none; transform: scale(1); }
+        }
+        .badge-card.just-unlocked { animation: badge-color-reveal 1s ease-out both; }
+        @media (prefers-reduced-motion: reduce) { .badge-card.just-unlocked { animation: none; } }
+        .social-badge-mark { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; font-weight: 700; }
+        .social-badge-icon { font-size: 2rem; line-height: 1; }
         .badge-card.retiring { opacity: 0.42; filter: grayscale(0.85); transform: scale(0.97); }
         .badge-icon { font-size: 1.55rem; flex-shrink: 0; }
         .badge-text { min-width: 0; }
@@ -714,7 +723,7 @@
         }
         .community-review-title { color: var(--text-primary); font-weight: 700; }
         .community-review-meta, .community-comment { color: var(--text-secondary); font-size: 0.78rem; }
-        .community-book-cover { width: 76px; max-height: 114px; object-fit: cover; border-radius: 8px; }
+        .community-book-cover { width: 120px; max-height: 180px; object-fit: cover; border-radius: 8px; }
         .community-comments { display: flex; flex-direction: column; gap: 6px; padding-left: 10px; }
         .community-comment-form { display: flex; gap: 8px; }
         .community-comment-form .text-input { min-width: 0; }
@@ -1766,7 +1775,59 @@
                 return false;
             }
             const shareKey = finishedBookShareKey(finishedBook);
-            if (!canShareOnce(shareKey)) return false;
+            const coverUrl = safeBookCoverUrl(finishedBook.coverUrl);
+            let existingReview = null;
+            try {
+                const { data: matchingReviews, error: matchingReviewsError } = await sb.from('public_reviews')
+                    .select('id,cover_url')
+                    .eq('user_id', user.id)
+                    .eq('share_key', shareKey)
+                    .limit(1);
+                if (matchingReviewsError) throw matchingReviewsError;
+                existingReview = matchingReviews?.[0] || null;
+
+                if (!existingReview) {
+                    const { data: legacyReviews, error: legacyReviewsError } = await sb.from('public_reviews')
+                        .select('id,cover_url')
+                        .eq('user_id', user.id)
+                        .eq('book_title', finishedBook.title)
+                        .eq('book_author', finishedBook.author || '')
+                        .is('share_key', null)
+                        .order('created_at', { ascending: false })
+                        .limit(1);
+                    if (legacyReviewsError) throw legacyReviewsError;
+                    existingReview = legacyReviews?.[0] || null;
+                }
+
+                if (existingReview) {
+                    if (!coverUrl) {
+                        showToast('La reseña ya está en Social, pero este libro no tiene una portada guardada.');
+                        finishShareOnce(shareKey, true);
+                        return false;
+                    }
+                    if (existingReview.cover_url !== coverUrl) {
+                        const { data, error } = await sb.from('public_reviews')
+                            .update({ cover_url: coverUrl })
+                            .eq('id', existingReview.id)
+                            .eq('user_id', user.id)
+                            .select('id')
+                            .maybeSingle();
+                        if (error) throw error;
+                        if (!data) throw new Error('No se pudo actualizar la portada de la reseña propia');
+                    }
+                    finishShareOnce(shareKey, true);
+                    showToast(existingReview.cover_url === coverUrl
+                        ? 'La portada de tu publicación ya estaba actualizada.'
+                        : 'Se agregó la portada a tu publicación anterior en Social.');
+                    await renderCommunityFeed();
+                    return true;
+                }
+                if (!canShareOnce(shareKey)) return false;
+            } catch (error) {
+                console.error('No se pudo buscar o actualizar la portada de la reseña:', error);
+                showToast('No se pudo actualizar la portada. Revisá la migración de Social en Supabase.');
+                return false;
+            }
             let published = false;
             try {
                 const { error } = await sb.from('public_reviews').insert({
@@ -1775,7 +1836,7 @@
                     reader_name: state.userName || 'Lector',
                     book_title: finishedBook.title,
                     book_author: finishedBook.author || '',
-                    cover_url: safeBookCoverUrl(finishedBook.coverUrl) || null,
+                    cover_url: coverUrl || null,
                     total_pages: finishedBook.totalPages || 0,
                     total_seconds: finishedBook.timerSeconds || 0,
                     rating: finishedBook.rating || null,
@@ -1863,7 +1924,7 @@
             }
         }
 
-        async function publishSocialPost(postType, title, details, bookTitle = '', bookAuthor = '', shareKey = '') {
+        async function publishSocialPost(postType, title, details, bookTitle = '', bookAuthor = '', shareKey = '', badgeIcon = '') {
             if (!sb) {
                 showToast('Configurá Supabase para compartir en Social');
                 return false;
@@ -1891,7 +1952,8 @@
                     title,
                     details: details || '',
                     book_title: bookTitle || null,
-                    book_author: bookAuthor || null
+                    book_author: bookAuthor || null,
+                    badge_icon: postType === 'badge_unlocked' ? badgeIcon || null : null
                 });
                 if (error) throw error;
                 published = true;
@@ -1923,7 +1985,7 @@
             }
             try {
                 const { data, error } = await sb.from('social_posts')
-                    .select('id,user_id,reader_name,post_type,title,details,book_title,book_author,created_at')
+                    .select('id,user_id,reader_name,post_type,title,details,book_title,book_author,badge_icon,created_at')
                     .order('created_at', { ascending: false })
                     .limit(60);
                 if (error) throw error;
@@ -1931,6 +1993,7 @@
                 const renderPosts = items => items.length ? items.map(post => `
                     <article class="community-review">
                         <div class="community-review-meta">${escapeHtml(post.reader_name || 'Lector')} · ${formatDisplayDate(String(post.created_at || '').slice(0, 10))}</div>
+                        ${post.post_type === 'badge_unlocked' && post.badge_icon ? `<div class="social-badge-mark"><span class="social-badge-icon" aria-hidden="true">${escapeHtml(post.badge_icon)}</span><span>Insignia desbloqueada</span></div>` : ''}
                         <div class="community-review-title">${escapeHtml(post.title || '')}</div>
                         ${post.book_title ? `<div class="community-review-meta">${escapeHtml(post.book_title)}${post.book_author ? ` · ${escapeHtml(post.book_author)}` : ''}</div>` : ''}
                         ${post.details ? `<div class="community-comment">${escapeHtml(post.details)}</div>` : ''}
@@ -2009,6 +2072,37 @@
         }
         async function deleteReviewComment(id) {
             if (await deleteOwnedSocialRow('review_comments', id, 'este comentario')) await renderCommunityFeed();
+        }
+        async function updateCommunityReviewCover(reviewId, value) {
+            if (!sb || !currentUser) {
+                showToast('Conectate con Google para actualizar tu portada');
+                return false;
+            }
+            const coverUrl = safeBookCoverUrl(value);
+            if (!coverUrl) {
+                showToast('No se encontró una portada válida para este libro.');
+                return false;
+            }
+            try {
+                const { data, error } = await sb.from('public_reviews')
+                    .update({ cover_url: coverUrl })
+                    .eq('id', reviewId)
+                    .eq('user_id', currentUser.id)
+                    .select('id')
+                    .maybeSingle();
+                if (error) throw error;
+                if (!data) {
+                    showToast('No se pudo encontrar tu reseña para actualizar.');
+                    return false;
+                }
+                showToast('Se agregó la portada a tu publicación anterior.');
+                await renderCommunityFeed();
+                return true;
+            } catch (error) {
+                console.error('No se pudo actualizar la portada de la reseña:', error);
+                showToast('No se pudo actualizar la portada. Revisá la migración de Social en Supabase.');
+                return false;
+            }
         }
 
         function calculateReadingStreak(dailyLog, today) {
@@ -2233,8 +2327,12 @@
             badgeCountButton.setAttribute('aria-expanded', String(badgesExpanded));
             badgeCountButton.title = badgesExpanded ? 'Ocultar el resto de las insignias' : 'Mostrar todas las insignias';
             const unlockRecordedAt = Date.now();
+            const newlyUnlockedBadgeNames = new Set();
             badges.filter(badge => badge.ok).forEach(badge => {
-                if (!Number(state.badgeUnlockedAt[badge.name])) state.badgeUnlockedAt[badge.name] = unlockRecordedAt;
+                if (!Number(state.badgeUnlockedAt[badge.name])) {
+                    state.badgeUnlockedAt[badge.name] = unlockRecordedAt;
+                    newlyUnlockedBadgeNames.add(badge.name);
+                }
             });
             const recentEarned = badges.filter(badge => badge.ok)
                 .sort((a, b) => (Number(state.badgeUnlockedAt[b.name]) || 0) - (Number(state.badgeUnlockedAt[a.name]) || 0)
@@ -2254,7 +2352,7 @@
                 renderedBadgeNames = new Set(previewBadges.map(badge => badge.name));
             }
             const renderBadgeCard = badge => `
-                <div class="badge-card ${badge.ok ? 'unlocked' : ''} ${!badgesExpanded && retiringBadgeTimers.has(badge.name) ? 'retiring' : ''}">
+                <div class="badge-card ${badge.ok ? 'unlocked' : ''} ${newlyUnlockedBadgeNames.has(badge.name) ? 'just-unlocked' : ''} ${!badgesExpanded && retiringBadgeTimers.has(badge.name) ? 'retiring' : ''}">
                     <span class="badge-icon">${badge.icon}</span>
                     <div class="badge-text">
                         <div class="badge-name">${badge.name}</div>
@@ -2271,9 +2369,10 @@
                 if (upcomingLocked.length) sections.push(`<div class="badge-section-title">Por ganar</div>${upcomingLocked.map(renderBadgeCard).join('')}`);
                 badgesGrid.innerHTML = sections.join('') || '<div class="empty-state">¡Desbloqueaste todas las insignias!</div>';
             }
-            document.querySelectorAll('[data-share-badge]').forEach(button => button.addEventListener('click', () => {
+            document.querySelectorAll('[data-share-badge]').forEach(button => button.addEventListener('click', async () => {
                 const badge = badges[Number(button.dataset.shareBadge)];
-                publishSocialPost('badge_unlocked', `Desbloqueé la insignia ${badge.name}`, badge.desc, '', '', `badge:${badge.name}`);
+                const shared = await publishSocialPost('badge_unlocked', `Desbloqueé la insignia ${badge.name}`, badge.desc, '', '', `badge:${badge.name}`, badge.icon);
+                if (shared) renderGamification();
             }));
         }
         document.getElementById('badgesCount').addEventListener('click', () => {
@@ -2941,7 +3040,9 @@
                         ${b.review ? `<p class="finished-review-text">“${escapeHtml(b.review)}”</p>` : ''}
                         <div class="finished-actions-row">
                             <button type="button" class="btn-mini-pill" data-sh="${i}">📤 Compartir</button>
-                            <button type="button" class="btn-mini-pill" data-pb="${i}" ${hasSharedSocial(finishedBookShareKey(b)) ? 'disabled' : ''}>${hasSharedSocial(finishedBookShareKey(b)) ? '✓ Publicado en Social' : '🌍 Publicar en Social'}</button>
+                            ${hasSharedSocial(finishedBookShareKey(b))
+                                ? `<button type="button" class="btn-mini-pill" data-pb="${i}" ${safeBookCoverUrl(b.coverUrl) ? '' : 'disabled'}>${safeBookCoverUrl(b.coverUrl) ? '🖼️ Actualizar portada en Social' : '✓ Publicado en Social'}</button>`
+                                : `<button type="button" class="btn-mini-pill" data-pb="${i}">🌍 Publicar en Social</button>`}
                             ${(b.notes?.length) ? `<button type="button" class="btn-mini-pill" data-tn="${i}">📝 Notas (${b.notes.length})</button>` : ''}
                         </div>
                         ${(b.notes?.length) ? `<div class="finished-notes-drawer" id="fn_${i}">${b.notes.map(n => `<div style="font-size:0.78rem;"><span class="note-badge">Pág. ${n.page}</span>${escapeHtml(n.text)}</div>`).join('')}</div>` : ''}
@@ -2965,16 +3066,24 @@
                 el.innerHTML = '<div class="empty-state">No se pudo cargar Social.</div>';
                 return;
             }
+            const findLocalBookForReview = review => {
+                if (currentUser?.id !== review.user_id) return null;
+                return state.finishedBooks.find(book => review.share_key
+                    ? finishedBookShareKey(book) === review.share_key
+                    : book.title === review.book_title && (book.author || '') === (review.book_author || '')) || null;
+            };
             el.innerHTML = reviews.length ? reviews.map(review => {
                 const comments = Array.isArray(review.review_comments) ? review.review_comments : [];
                 const notes = Array.isArray(review.notes) ? review.notes : [];
-                const coverUrl = safeBookCoverUrl(review.cover_url);
+                const localBook = findLocalBookForReview(review);
+                const coverUrl = safeBookCoverUrl(review.cover_url || localBook?.coverUrl);
                 return `
                     <article class="community-review">
                         ${coverUrl ? `<img class="community-book-cover" src="${escapeHtml(coverUrl)}" alt="Portada de ${escapeHtml(review.book_title || 'libro')}" loading="lazy">` : ''}
                         <div class="community-review-meta">${escapeHtml(review.reader_name || 'Lector')}</div>
                         <div class="community-review-title">${escapeHtml(review.book_title || 'Libro sin título')}</div>
                         ${currentUser?.id === review.user_id ? `<button type="button" class="btn-mini-pill" data-delete-review="${escapeHtml(review.id)}">🗑️ Borrar mi reseña</button>` : ''}
+                        ${!review.cover_url && safeBookCoverUrl(localBook?.coverUrl) ? `<button type="button" class="btn-mini-pill" data-update-review-cover="${escapeHtml(review.id)}">🖼️ Guardar portada en Social</button>` : ''}
                         ${review.book_author ? `<div class="community-review-meta">de ${escapeHtml(review.book_author)}</div>` : ''}
                         <div class="community-review-meta">${Number(review.total_pages) || 0} págs · ${formatDuration(review.total_seconds || 0)}${review.rating ? ` · ★ ${Number(review.rating).toFixed(2)}` : ''}</div>
                         ${review.review ? `<div class="community-comment">${escapeHtml(review.review)}</div>` : ''}
@@ -2994,6 +3103,11 @@
                 const input = form.querySelector('input');
                 if (!input.value.trim()) return;
                 if (await addCommentToReview(button.dataset.commentReview, input.value)) await renderCommunityFeed();
+            }));
+            el.querySelectorAll('[data-update-review-cover]').forEach(button => button.addEventListener('click', async () => {
+                const review = reviews.find(item => item.id === button.dataset.updateReviewCover);
+                const localBook = review && findLocalBookForReview(review);
+                if (review && localBook) await updateCommunityReviewCover(review.id, localBook.coverUrl);
             }));
             el.querySelectorAll('[data-delete-review]').forEach(button => button.addEventListener('click', () => deleteCommunityReview(button.dataset.deleteReview)));
             el.querySelectorAll('[data-delete-review-comment]').forEach(button => button.addEventListener('click', () => deleteReviewComment(button.dataset.deleteReviewComment)));
@@ -3285,12 +3399,16 @@
         });
         const MUSIC_STREAMS = {
             fantasia: [
-                'https://ice1.somafm.com/dronezone-128-mp3',
-                'https://ice2.somafm.com/dronezone-128-mp3'
+                'https://ice2.somafm.com/dronezone-128-mp3',
+                'https://ice6.somafm.com/dronezone-128-mp3',
+                'https://ice4.somafm.com/dronezone-128-mp3',
+                'https://ice5.somafm.com/dronezone-128-mp3'
             ],
             ambiental: [
-                'https://ice1.somafm.com/deepspaceone-128-mp3',
-                'https://ice2.somafm.com/deepspaceone-128-mp3'
+                'https://ice2.somafm.com/deepspaceone-128-mp3',
+                'https://ice6.somafm.com/deepspaceone-128-mp3',
+                'https://ice4.somafm.com/deepspaceone-128-mp3',
+                'https://ice5.somafm.com/deepspaceone-128-mp3'
             ]
         };
         let activeMusicStream = null;
@@ -3314,6 +3432,8 @@
         function startMusicStream(stream, requestId, sourceIndex) {
             if (requestId !== musicPlaybackRequest || activeMusicStream !== stream) return;
             activeMusicSourceIndex = sourceIndex;
+            const button = [...audioStreamButtons].find(item => item.dataset.stream === stream);
+            if (button) button.textContent = stream === 'fantasia' ? '⏳ Cargando Fantasía épica' : '⏳ Cargando Ambiental';
             musicStreamAudio.src = MUSIC_STREAMS[stream][sourceIndex];
             musicStreamAudio.load();
             try {
@@ -3341,7 +3461,9 @@
             musicPlaybackRequest++;
             activeMusicStream = null;
             resetMusicButtons();
-            showToast('No se pudo reproducir el sonido. Revisá tu conexión.');
+            showToast(error?.name === 'NotAllowedError'
+                ? 'El navegador bloqueó el audio. Tocá Play para volver a intentar.'
+                : 'No se pudo acceder a la radio desde esta red o navegador.');
         }
         audioStreamButtons.forEach(button => button.addEventListener('click', () => {
             const requestId = ++musicPlaybackRequest;
