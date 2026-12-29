@@ -3006,6 +3006,10 @@
             if (barcodeScanning) stopBarcodeScan();
             const book = getActiveBook();
             pageProgressBookId = book.id;
+            if (book.pageBaseline === null || book.pageBaseline === undefined) {
+                book.pageBaseline = Math.max(0, Number(book.currentPage) || 0);
+                book.pageBaselineTimerSeconds = Math.max(0, Number(book.timerSeconds) || 0);
+            }
             renderBookTracker();
             renderPageLimitHint(book);
             isRunning = true; lastTickMs = Date.now();
