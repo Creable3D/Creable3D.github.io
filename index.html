@@ -3939,15 +3939,15 @@
         });
         const MUSIC_STREAMS = {
             fantasia: [
-                'https://ice2.somafm.com/dronezone-128-mp3',
                 'https://ice6.somafm.com/dronezone-128-mp3',
                 'https://ice4.somafm.com/dronezone-128-mp3',
+                'https://ice2.somafm.com/dronezone-128-mp3',
                 'https://ice5.somafm.com/dronezone-128-mp3'
             ],
             ambiental: [
-                'https://ice2.somafm.com/deepspaceone-128-mp3',
                 'https://ice6.somafm.com/deepspaceone-128-mp3',
                 'https://ice4.somafm.com/deepspaceone-128-mp3',
+                'https://ice2.somafm.com/deepspaceone-128-mp3',
                 'https://ice5.somafm.com/deepspaceone-128-mp3'
             ]
         };
@@ -3992,6 +3992,14 @@
             const failureKey = `${requestId}:${stream}:${sourceIndex}`;
             if (handledMusicFailures.has(failureKey) || requestId !== musicPlaybackRequest || activeMusicStream !== stream) return;
             handledMusicFailures.add(failureKey);
+            if (error?.name === 'NotAllowedError') {
+                console.error('El navegador bloqueó la reproducción de audio:', error);
+                musicPlaybackRequest++;
+                activeMusicStream = null;
+                resetMusicButtons();
+                showToast('El navegador bloqueó el audio. Tocá Play para volver a intentar.');
+                return;
+            }
             if (sourceIndex + 1 < MUSIC_STREAMS[stream].length) {
                 console.warn('El servidor de música no respondió; probando el servidor alternativo de la misma radio.');
                 startMusicStream(stream, requestId, sourceIndex + 1);
@@ -4001,9 +4009,7 @@
             musicPlaybackRequest++;
             activeMusicStream = null;
             resetMusicButtons();
-            showToast(error?.name === 'NotAllowedError'
-                ? 'El navegador bloqueó el audio. Tocá Play para volver a intentar.'
-                : 'No se pudo acceder a la radio desde esta red o navegador.');
+            showToast('No se pudo acceder a la radio desde esta red o navegador.');
         }
         audioStreamButtons.forEach(button => button.addEventListener('click', () => {
             const requestId = ++musicPlaybackRequest;
