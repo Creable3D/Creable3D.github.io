@@ -542,8 +542,8 @@
             box-shadow: 0 4px 16px rgba(0,0,0,0.25);
         }
         @keyframes badge-color-reveal {
-            0% { opacity: 0.42; filter: grayscale(0.9); transform: scale(0.94); }
-            65% { opacity: 1; filter: grayscale(0); transform: scale(1.04); }
+            0% { opacity: 1; filter: none; transform: scale(0.94); }
+            65% { opacity: 1; filter: none; transform: scale(1.04); }
             100% { opacity: 1; filter: none; transform: scale(1); }
         }
         .badge-card.just-unlocked { animation: badge-color-reveal 1s ease-out both; }
@@ -551,6 +551,7 @@
         .social-badge-mark { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; font-weight: 700; }
         .social-badge-icon { font-size: 2rem; line-height: 1; }
         .badge-card.retiring { opacity: 0.42; filter: grayscale(0.85); transform: scale(0.97); }
+        .badge-card.unlocked.retiring { opacity: 1; filter: none; transform: none; }
         .badge-icon { font-size: 1.55rem; flex-shrink: 0; }
         .badge-text { min-width: 0; }
         .badge-name { font-size: 0.82rem; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
@@ -2967,11 +2968,11 @@
             if (askForPage && pausedForSeconds >= 60) openPageProgressModal(pageProgressBookId);
         }
         const bookPickerModal = document.getElementById('bookPickerModal');
-        function openBookPicker() {
+        function openBookPicker(books = state.activeBooks.filter(book => book.title.trim())) {
             const list = document.getElementById('bookPickerList');
-            list.innerHTML = state.activeBooks.map(book => `
+            list.innerHTML = books.map(book => `
                 <button type="button" class="btn btn-secondary book-picker-option" data-start-book="${escapeHtml(book.id)}">
-                    <strong>${escapeHtml(book.title || 'Libro sin título')}</strong>
+                    <strong>${escapeHtml(book.title)}</strong>
                     <span class="library-active-meta">${escapeHtml(book.author || 'Autor/a sin indicar')} · pág. ${Math.max(0, Number(book.currentPage) || 0)}</span>
                 </button>`).join('');
             list.querySelectorAll('[data-start-book]').forEach(button => button.addEventListener('click', () => {
@@ -2984,11 +2985,23 @@
         document.getElementById('closeBookPickerBtn').addEventListener('click', () => bookPickerModal.classList.remove('show'));
         function startTimer(bookId = null) {
             if (isRunning) return;
-            if (!bookId && state.activeBooks.length > 1) {
-                openBookPicker();
+            const availableBooks = state.activeBooks.filter(book => book.title.trim());
+            if (!availableBooks.length) {
+                showToast('Cargá un libro antes de iniciar el cronómetro.');
                 return;
             }
-            if (bookId) state.activeBookId = bookId;
+            if (bookId) {
+                if (!availableBooks.some(book => book.id === bookId)) {
+                    showToast('Elegí un libro cargado para iniciar el cronómetro.');
+                    return;
+                }
+                state.activeBookId = bookId;
+            } else if (availableBooks.length > 1) {
+                openBookPicker(availableBooks);
+                return;
+            } else {
+                state.activeBookId = availableBooks[0].id;
+            }
             editingActiveBookId = null;
             if (barcodeScanning) stopBarcodeScan();
             const book = getActiveBook();
