@@ -2838,11 +2838,12 @@
             e.b = Math.max(0, (e.b || 0) + books);
             state.dailyLog[k] = e;
         }
+        const MIN_SECONDS_PER_PAGE = 15;
         function pageRateCeiling(book) {
             if (book.pageBaseline === null || book.pageBaseline === undefined) return Infinity;
             const baseline = Math.max(0, Number(book.pageBaseline) || 0);
             const baselineSeconds = Math.max(0, Number(book.pageBaselineTimerSeconds) || 0);
-            const timedPages = Math.floor(Math.max(0, (Number(book.timerSeconds) || 0) - baselineSeconds) / 30);
+            const timedPages = Math.floor(Math.max(0, (Number(book.timerSeconds) || 0) - baselineSeconds) / MIN_SECONDS_PER_PAGE);
             return baseline + timedPages;
         }
         function pageLimitFor(book) {
@@ -2863,7 +2864,7 @@
             const baselinePage = Math.max(0, Number(book.pageBaseline) || 0);
             const baselineSeconds = Math.max(0, Number(book.pageBaselineTimerSeconds) || 0);
             const elapsedSeconds = Math.max(0, (Number(book.timerSeconds) || 0) - baselineSeconds);
-            const rateCeiling = baselinePage + Math.floor(elapsedSeconds / 30);
+            const rateCeiling = baselinePage + Math.floor(elapsedSeconds / MIN_SECONDS_PER_PAGE);
             const ceiling = pageLimitFor(book);
             const nextPage = Math.max(0, Math.min(Number(book.totalPages) || 1, ceiling, requested));
             book.currentPage = nextPage;
