@@ -32,7 +32,7 @@
             --bg-main: #0b1311;
             --bg-gradient: radial-gradient(circle at 20% 0%, rgba(212, 168, 79, 0.14), transparent 45%),
                            radial-gradient(circle at 90% 80%, rgba(16, 120, 88, 0.2), transparent 45%);
-            --bg-pattern: none;
+            --bg-pattern: radial-gradient(circle at 1px 1px, rgba(212, 168, 79, 0.12) 1px, transparent 1.5px);
             --bg-card: rgba(18, 29, 26, 0.88);
             --bg-elevated: #1b2c27;
             --bg-input: #0e1815;
@@ -54,7 +54,7 @@
             --bg-main: #101012;
             --bg-gradient: radial-gradient(circle at 80% 5%, rgba(230, 57, 70, 0.14), transparent 40%),
                            radial-gradient(circle at 10% 90%, rgba(255, 255, 255, 0.04), transparent 35%);
-            --bg-pattern: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+            --bg-pattern: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
             --bg-card: rgba(24, 24, 28, 0.92);
             --bg-elevated: #232329;
             --bg-input: #141417;
@@ -76,7 +76,7 @@
             --bg-main: #0f1720;
             --bg-gradient: radial-gradient(circle at 15% 0%, rgba(126, 179, 152, 0.16), transparent 48%),
                            radial-gradient(circle at 85% 95%, rgba(96, 145, 184, 0.18), transparent 45%);
-            --bg-pattern: none;
+            --bg-pattern: linear-gradient(135deg, transparent 46%, rgba(126, 196, 165, 0.1) 49%, rgba(126, 196, 165, 0.1) 51%, transparent 54%);
             --bg-card: rgba(22, 34, 46, 0.86);
             --bg-elevated: #203244;
             --bg-input: #111c27;
@@ -98,7 +98,7 @@
             --bg-main: #181611;
             --bg-gradient: radial-gradient(circle at 25% 5%, rgba(224, 142, 79, 0.16), transparent 45%),
                            radial-gradient(circle at 85% 85%, rgba(139, 157, 102, 0.16), transparent 45%);
-            --bg-pattern: none;
+            --bg-pattern: radial-gradient(circle at 4px 4px, rgba(224, 142, 79, 0.13) 1px, transparent 1.5px), radial-gradient(circle at 12px 12px, rgba(139, 157, 102, 0.12) 1px, transparent 1.5px);
             --bg-card: rgba(34, 31, 24, 0.88);
             --bg-elevated: #2e2a1f;
             --bg-input: #1c1913;
@@ -121,7 +121,7 @@
             --bg-gradient: radial-gradient(circle at 20% 0%, rgba(138, 28, 46, 0.3), transparent 48%),
                            radial-gradient(circle at 85% 85%, rgba(21, 35, 66, 0.44), transparent 50%),
                            radial-gradient(circle at 50% 45%, rgba(226, 179, 77, 0.08), transparent 55%);
-            --bg-pattern: none;
+            --bg-pattern: radial-gradient(circle at 4px 4px, rgba(226, 179, 77, 0.2) 1px, transparent 1.5px), radial-gradient(circle at 12px 12px, rgba(226, 179, 77, 0.12) 1px, transparent 1.5px);
             --bg-card: rgba(34, 18, 27, 0.88);
             --bg-elevated: #2e1925;
             --bg-input: #1b0e15;
@@ -250,6 +250,7 @@
             gap: 6px;
         }
         .theme-wheel-btn.streak-settings-btn { width: 28px; height: 28px; flex: 0 0 28px; }
+        .help-button { width: 28px; height: 28px; flex: 0 0 28px; font-size: 0.82rem; font-weight: 800; }
 
         .stat-chip {
             display: inline-flex;
@@ -275,6 +276,27 @@
             gap: 10px;
             padding: 0 2px;
         }
+        .login-alert {
+            display: grid;
+            grid-template-columns: 30px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            background: linear-gradient(110deg, var(--accent-soft), var(--bg-card));
+            color: var(--text-primary);
+        }
+        .login-alert[hidden] { display: none; }
+        .login-alert-icon {
+            width: 30px; height: 30px; display: grid; place-items: center;
+            border-radius: 9px; background: var(--accent-soft);
+            color: var(--accent); font-size: 0.95rem;
+        }
+        .login-alert-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .login-alert strong { color: var(--text-primary); font-size: 0.74rem; line-height: 1.2; }
+        .login-alert span { color: var(--text-secondary); font-size: 0.66rem; line-height: 1.2; }
+        .login-alert .btn { padding: 7px 10px; font-size: 0.68rem; white-space: nowrap; }
 
         .user-identity {
             display: flex;
@@ -520,31 +542,19 @@
             box-shadow: 0 4px 16px rgba(0,0,0,0.25);
         }
         @keyframes badge-color-reveal {
-            0% { opacity: 0.65; transform: scale(0.94); }
-            65% { opacity: 1; transform: scale(1.04); }
+            0% { opacity: 0.42; filter: grayscale(0.9); transform: scale(0.94); }
+            65% { opacity: 1; filter: grayscale(0); transform: scale(1.04); }
             100% { opacity: 1; filter: none; transform: scale(1); }
         }
         .badge-card.just-unlocked { animation: badge-color-reveal 1s ease-out both; }
         @media (prefers-reduced-motion: reduce) { .badge-card.just-unlocked { animation: none; } }
         .social-badge-mark { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; font-weight: 700; }
         .social-badge-icon { font-size: 2rem; line-height: 1; }
-        .badge-card.retiring:not(.unlocked) { opacity: 0.42; filter: grayscale(0.85); transform: scale(0.97); }
+        .badge-card.retiring { opacity: 0.42; filter: grayscale(0.85); transform: scale(0.97); }
         .badge-icon { font-size: 1.55rem; flex-shrink: 0; }
         .badge-text { min-width: 0; }
         .badge-name { font-size: 0.82rem; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
         .badge-desc { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; line-height: 1.25; }
-
-        .auth-warning {
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            padding: 11px 12px; border: 1px solid #d6a52d; border-radius: var(--radius-md);
-            background: rgba(214, 165, 45, 0.14); color: var(--text-primary);
-            font-size: 0.76rem; font-weight: 800; line-height: 1.35;
-        }
-        .auth-warning[hidden] { display: none; }
-        .auth-warning button {
-            flex: 0 0 auto; border: 0; border-radius: var(--radius-sm); padding: 7px 9px;
-            background: #d6a52d; color: #17130a; font: inherit; font-size: 0.7rem; cursor: pointer;
-        }
 
         /* ==========================================================
            8. FRASE, TEMPORIZADOR & AUDIO
@@ -599,6 +609,7 @@
             transition: stroke-dashoffset 0.35s linear;
         }
         .timer-center { position: relative; text-align: center; }
+        .timer-icon { margin-bottom: 4px; font-size: 1.15rem; line-height: 1; }
         .timer-display { font-size: 2.9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
         .timer-status { font-size: 0.76rem; color: var(--text-secondary); margin-top: 4px; }
         .timer-controls { display: flex; justify-content: center; }
@@ -691,10 +702,18 @@
         .progress-track { width: 100%; height: 10px; background: var(--bg-input); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-subtle); }
         .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-alt), var(--accent-hover)); transition: width 0.35s ease; }
 
-        .notes-box {
+        .reading-time-box, .notes-box {
             background: var(--bg-input); border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 10px;
         }
+        .reading-time-header { display: flex; justify-content: space-between; align-items: center; }
+        .reading-time-value { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+        .quick-time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .btn-time-adjust {
+            min-height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated); color: var(--text-primary); font-weight: 600; font-size: 0.82rem; cursor: pointer;
+        }
+        .btn-time-adjust.minus:hover { border-color: var(--danger); color: var(--danger); }
 
         .notes-form-row { display: grid; grid-template-columns: 72px 1fr auto; gap: 8px; }
         .notes-list { display: flex; flex-direction: column; gap: 6px; }
@@ -731,6 +750,33 @@
         .community-comments { display: flex; flex-direction: column; gap: 6px; padding-left: 10px; }
         .community-comment-form { display: flex; gap: 8px; }
         .community-comment-form .text-input { min-width: 0; }
+        .help-content { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+        .help-section { padding: 11px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-input); }
+        .help-section h3 { margin-bottom: 5px; font-size: 0.88rem; color: var(--accent); }
+        .help-section p, .help-section li { color: var(--text-secondary); font-size: 0.78rem; }
+        .help-section ul { padding-left: 18px; }
+        .book-picker-list { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+        .book-picker-option { width: 100%; text-align: left; }
+        .page-progress-input { font-size: 1.1rem; text-align: center; }
+        .page-progress-error { color: var(--danger); font-size: 0.78rem; text-align: center; }
+        .book-title-row { display: flex; align-items: center; gap: 8px; }
+        .book-title-row .text-input { min-width: 0; flex: 1; }
+        .book-edit-button { white-space: nowrap; }
+        .book-edit-button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+        .form-grid input:disabled { cursor: not-allowed; opacity: 0.68; }
+        .library-active-list { display: flex; flex-direction: column; gap: 8px; }
+        .library-active-item { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 3px; }
+        .library-active-meta { color: var(--text-secondary); font-size: 0.74rem; }
+        .weekly-stats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+        .weekly-stat-day {
+            min-width: 0; padding: 8px 3px; border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm); background: var(--bg-input); text-align: center;
+        }
+        .weekly-stat-day.today { border-color: var(--accent); background: var(--accent-soft); }
+        .weekly-stat-label { display: block; color: var(--text-muted); font-size: 0.58rem; font-weight: 700; }
+        .weekly-stat-day strong { display: block; margin-top: 4px; color: var(--text-primary); font-size: 0.7rem; }
+        .weekly-stat-day small { display: block; color: var(--text-secondary); font-size: 0.58rem; white-space: nowrap; }
+        .weekly-stat-description { color: var(--text-secondary); font-size: 0.7rem; }
         .leaderboard-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
         .leaderboard-tab {
             min-height: 36px; border: 1px solid var(--border-subtle); border-radius: 999px;
@@ -746,8 +792,23 @@
         }
         .leaderboard-place { color: var(--accent); font-weight: 800; text-align: center; }
         .leaderboard-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+        .leaderboard-profile-button {
+            display: block; max-width: 100%; padding: 0; border: 0; background: transparent;
+            color: var(--text-primary); text-align: left; font: inherit; cursor: pointer;
+        }
+        .leaderboard-profile-button:hover { color: var(--accent); text-decoration: underline; }
         .leaderboard-metrics { display: block; margin-top: 3px; color: var(--text-muted); font-size: 0.68rem; }
         .leaderboard-value { color: var(--accent); font-size: 0.82rem; font-weight: 800; white-space: nowrap; }
+        .reader-profile-section { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+        .reader-profile-section h3 { margin: 0; font-size: 0.9rem; }
+        .reader-profile-list { width: 100%; display: flex; flex-direction: column; gap: 7px; }
+        .reader-profile-book {
+            padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+            background: var(--bg-input);
+        }
+        .reader-profile-book strong { display: block; overflow-wrap: anywhere; }
+        .reader-profile-book span { display: block; margin-top: 4px; color: var(--text-secondary); font-size: 0.75rem; }
+        .reader-profile-empty { color: var(--text-muted); font-size: 0.78rem; }
         .settings-section { width: 100%; display: flex; flex-direction: column; gap: 8px; }
         .finished-actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
         .btn-mini-pill {
@@ -910,6 +971,30 @@
             opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 1200;
         }
         .top-notification.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        body.reading-focus { overflow: hidden; padding: 0; }
+        body.reading-focus .app-header,
+        body.reading-focus .user-bar,
+        body.reading-focus .login-alert,
+        body.reading-focus .bottom-nav,
+        body.reading-focus .app-footer,
+        body.reading-focus .toast,
+        body.reading-focus .top-notification { display: none !important; }
+        body.reading-focus .container {
+            position: fixed; inset: 0; z-index: 950; width: 100%; max-width: none;
+            display: block; padding: 0; overflow: auto;
+        }
+        body.reading-focus #tab-read {
+            display: flex !important; min-height: 100%; justify-content: center; align-items: center;
+            padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+        }
+        body.reading-focus #tab-read > section:first-child {
+            width: min(100%, 480px); min-height: 0; justify-content: center; align-items: center;
+            border: 0; box-shadow: none; background: transparent; padding: 18px 0;
+        }
+        body.reading-focus #tab-read > section:not(:first-child) { display: none !important; }
+        body.reading-focus #tab-read > section:first-child > :not(.timer-ring-wrap) { display: none !important; }
+        body.reading-focus .timer-ring-wrap { width: min(78vw, 360px); height: min(78vw, 360px); }
+        body.reading-focus .timer-display { font-size: clamp(3rem, 14vw, 5rem); }
     </style>
 </head>
 <body>
@@ -925,6 +1010,7 @@
             </div>
             <h2 class="modal-title">¡Bienvenido/a a tu señalador inteligente!</h2>
             <p class="modal-subtitle">Conectá Google para usar tu primer nombre y sincronizar tu progreso, o ingresalo manualmente.</p>
+            <p class="modal-subtitle">Si empezás sin iniciar sesión, esos datos no se sincronizarán al conectarte más adelante. Te recomendamos iniciar sesión desde el principio.</p>
             <button type="button" class="btn google-btn" id="onboardingGoogleBtn">
                 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.74 12.27c0-.85-.07-1.68-.22-2.48H12v4.69h6.59c-.28 1.52-1.14 2.81-2.42 3.67v3.04h3.92c2.29-2.11 3.65-5.22 3.65-8.92z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.92-3.04c-1.08.73-2.47 1.16-4.01 1.16-3.08 0-5.69-2.08-6.62-4.88H1.33v3.07C3.31 21.33 7.36 24 12 24z"/><path fill="#FBBC05" d="M5.38 14.33A7.2 7.2 0 0 1 5 12c0-.81.14-1.6.38-2.33V6.6H1.33A12 12 0 0 0 0 12c0 1.94.46 3.77 1.33 5.4l4.05-3.07z"/><path fill="#EA4335" d="M12 4.79c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.36 0 3.31 2.67 1.33 6.6l4.05 3.07c.93-2.8 3.54-4.88 6.62-4.88z"/></svg>
                 <span>Continuar con Google</span>
@@ -934,6 +1020,84 @@
                 <input type="text" id="onboardingNameInput" class="text-input" placeholder="¿Cómo te llamás?" maxlength="28" required>
                 <button type="submit" class="btn btn-primary">Empezar a leer</button>
             </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+        <div class="modal-card">
+            <div class="modal-header-row">
+                <h2 class="modal-title" id="helpModalTitle">❔ Ayuda de CREABLE</h2>
+                <button type="button" class="modal-close-btn" id="closeHelpModalBtn" aria-label="Cerrar ayuda">✕</button>
+            </div>
+            <div class="help-content">
+                <section class="help-section">
+                    <h3>Cuenta y progreso</h3>
+                    <p>Si no iniciás sesión con Google, tu progreso se guarda sólo en este celular. No se transferirá ni sincronizará automáticamente si iniciás sesión después. Recomendamos conectarte desde el principio.</p>
+                </section>
+                <section class="help-section">
+                    <h3>Cómo ganar XP</h3>
+                    <ul>
+                        <li>2 XP por cada minuto completo de lectura cronometrada.</li>
+                        <li>1 XP por cada página registrada.</li>
+                        <li>1 XP por cada nota guardada.</li>
+                        <li>150 XP al terminar un libro, más las recompensas de las misiones diarias.</li>
+                    </ul>
+                    <p>Cada nivel requiere 200 XP.</p>
+                </section>
+                <section class="help-section">
+                    <h3>Perfil del ranking</h3>
+                    <p>Si participás del Ranking, cualquiera puede abrir tu perfil desde tu nombre. Allí se muestran tus lecturas en curso y hasta cinco libros terminados recientemente, con sus páginas y tiempo de lectura.</p>
+                </section>
+                <section class="help-section">
+                    <h3>Temas de fondo</h3>
+                    <p>Desde ⚙️ Configuración podés elegir un tema; cada uno tiene su propia trama y paleta de colores.</p>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="bookPickerModal" role="dialog" aria-modal="true" aria-labelledby="bookPickerTitle">
+        <div class="modal-card">
+            <div class="modal-header-row">
+                <h2 class="modal-title" id="bookPickerTitle">📚 ¿Qué vas a leer?</h2>
+                <button type="button" class="modal-close-btn" id="closeBookPickerBtn" aria-label="Cancelar">✕</button>
+            </div>
+            <p class="modal-subtitle">Elegí el libro al que se sumará esta sesión.</p>
+            <div class="book-picker-list" id="bookPickerList"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="readerProfileModal" role="dialog" aria-modal="true" aria-labelledby="readerProfileTitle">
+        <div class="modal-card">
+            <div class="modal-header-row">
+                <h2 class="modal-title" id="readerProfileTitle">Perfil de lector/a</h2>
+                <button type="button" class="modal-close-btn" id="closeReaderProfileBtn" aria-label="Cerrar perfil">✕</button>
+            </div>
+            <p class="modal-subtitle" id="readerProfileName">Perfil público del ranking</p>
+            <section class="reader-profile-section">
+                <h3>📖 Leyendo ahora</h3>
+                <div class="reader-profile-list" id="readerProfileCurrentBooks"></div>
+            </section>
+            <section class="reader-profile-section">
+                <h3>📚 Libros leídos recientemente</h3>
+                <div class="reader-profile-list" id="readerProfileRecentBooks"></div>
+            </section>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="pageProgressModal" role="dialog" aria-modal="true" aria-labelledby="pageProgressTitle">
+        <div class="modal-card">
+            <div class="modal-header-row">
+                <h2 class="modal-title" id="pageProgressTitle">📖 ¿En qué página te quedaste?</h2>
+                <button type="button" class="modal-close-btn" id="skipPageProgressBtn" aria-label="Ahora no">✕</button>
+            </div>
+            <p class="modal-subtitle" id="pageProgressBookTitle"></p>
+            <input type="number" id="pausedPageInput" class="text-input page-progress-input" min="0" inputmode="numeric" aria-label="Página actual">
+            <p class="page-progress-error" id="pausedPageError" role="alert" hidden></p>
+            <div class="modal-form">
+                <button type="button" class="btn btn-primary" id="savePausedPageBtn">Guardar avance</button>
+                <button type="button" class="btn btn-secondary" id="cancelPausedPageBtn">Ahora no</button>
+            </div>
         </div>
     </div>
 
@@ -1026,6 +1190,7 @@
             </div>
             <div class="stats-mini">
                 <div class="stat-chip">🔥 <strong id="streakCount">1</strong><span id="streakLabel">d</span></div>
+                <button type="button" class="theme-wheel-btn help-button" id="openHelpModalBtn" aria-label="Ayuda" title="Ayuda">?</button>
                 <div id="settingsButtonSlot">
                     <button type="button" class="theme-wheel-btn streak-settings-btn" id="openThemeModalBtn" aria-label="Abrir configuración" title="Configuración">⚙</button>
                 </div>
@@ -1045,10 +1210,14 @@
                 <span class="save-indicator" id="saveIndicator">● Guardado</span>
             </div>
         </div>
-        <div class="auth-warning" id="googleLoginWarning" role="alert" aria-live="polite" hidden>
-            <span>ATENCIÓN: LOGUEATE CON GOOGLE PARA GUARDAR TU PROGRESO</span>
-            <button type="button" id="googleLoginWarningButton">Conectar</button>
-        </div>
+        <aside class="login-alert" id="loginAlert" role="status" aria-live="polite">
+            <div class="login-alert-icon" aria-hidden="true">☁️</div>
+            <div class="login-alert-copy">
+                <strong>Google no conectado</strong>
+                <span>Progreso guardado solo en este celular.</span>
+            </div>
+            <button type="button" class="btn btn-secondary" id="loginAlertButton">Conectar</button>
+        </aside>
 
         <!-- ==================================================
              PESTAÑA 1: INICIO (XP, FRASE, MISIONES, METAS)
@@ -1058,7 +1227,6 @@
                 <div class="xp-top">
                     <div class="xp-level-badge"><span>Nv</span><strong id="xpLevelNum">1</strong></div>
                     <div class="xp-info">
-                        <div class="xp-rank-title" id="xpRankTitle">Curioso de Páginas</div>
                         <div class="xp-numbers"><strong id="xpCurrent">0</strong> / <span id="xpNext">200</span> XP para el próximo nivel</div>
                     </div>
                 </div>
@@ -1115,6 +1283,7 @@
                         <circle class="timer-ring-progress" id="timerRingProgress" cx="110" cy="110" r="98"></circle>
                     </svg>
                     <div class="timer-center">
+                        <div class="timer-icon" aria-hidden="true">⏱️</div>
                         <div class="timer-display" id="timerDisplay">25:00</div>
                         <div class="timer-status" id="timerStatus">Listo para leer</div>
                     </div>
@@ -1136,51 +1305,54 @@
             </section>
 
             <section class="card">
-                <div class="card-header">
+                <div class="card-header" id="readingBookCardHeader">
                     <h2 class="card-title">📖 Leyendo ahora</h2>
                     <span class="badge-count" id="activeBooksCount">1</span>
-                    <button type="button" class="btn-mini-pill" id="deleteActiveBookBtn">🗑️ Quitar actual</button>
+                    <button type="button" class="btn-mini-pill book-edit-button" id="editActiveBookBtn" aria-label="Editar los datos del libro" aria-pressed="false">✎ Editar</button>
+                    <button type="button" class="btn-mini-pill" id="deleteActiveBookBtn" data-book-edit-control>🗑️ Quitar actual</button>
                 </div>
                 <div class="active-books-strip" id="activeBooksStrip"></div>
                 <div class="form-grid">
                     <div class="book-search-row">
                         <div class="input-group">
                             <label class="input-label" for="bookIsbn">ISBN o búsqueda</label>
-                            <input type="text" id="bookIsbn" class="text-input" placeholder="ISBN, título o autor...">
+                            <input type="text" id="bookIsbn" class="text-input" data-book-edit-control placeholder="ISBN, título o autor...">
                         </div>
-                        <button type="button" class="btn btn-secondary" id="searchBookBtn">🔎 Buscar</button>
-                        <button type="button" class="btn btn-secondary" id="scanIsbnBtn">📷 Escanear</button>
+                        <button type="button" class="btn btn-secondary" id="searchBookBtn" data-book-edit-control>🔎 Buscar</button>
+                        <button type="button" class="btn btn-secondary" id="scanIsbnBtn" data-book-edit-control>📷 Escanear</button>
                     </div>
                     <video id="barcodeVideo" class="barcode-video" autoplay muted playsinline></video>
                     <div id="bookSearchStatus" class="book-search-status"></div>
                     <div id="bookSearchResults" class="book-search-results"></div>
                     <div class="input-group">
                         <label class="input-label" for="bookTitle">Título</label>
-                        <input type="text" id="bookTitle" class="text-input" placeholder="Ej: El nombre del viento">
+                        <div class="book-title-row">
+                            <input type="text" id="bookTitle" class="text-input" data-book-edit-control placeholder="Ej: El nombre del viento">
+                        </div>
                     </div>
                     <div class="book-cover-row">
                         <img id="bookCoverPreview" class="book-cover-preview" alt="Portada del libro">
                         <span id="bookLookupSource" class="book-search-status"></span>
                     </div>
                     <div class="two-col-grid">
-                        <div class="input-group"><label class="input-label" for="bookAuthor">Autor/a</label><input type="text" id="bookAuthor" class="text-input" placeholder="Ej: Patrick Rothfuss"></div>
-                        <div class="input-group"><label class="input-label" for="bookStartDate">Inicio</label><input type="date" id="bookStartDate" class="text-input"></div>
+                        <div class="input-group"><label class="input-label" for="bookAuthor">Autor/a</label><input type="text" id="bookAuthor" class="text-input" data-book-edit-control placeholder="Ej: Patrick Rothfuss"></div>
+                        <div class="input-group"><label class="input-label" for="bookStartDate">Inicio</label><input type="date" id="bookStartDate" class="text-input" data-book-edit-control></div>
                     </div>
                     <div class="two-col-grid">
                         <div class="input-group">
                             <label class="input-label" for="currentPage">Página actual</label>
                             <div class="page-quick-wrap">
-                                <input type="number" id="currentPage" class="text-input" min="0" value="0">
-                                <button type="button" class="btn-plus-pages" id="toggleQuickPagesBtn">+</button>
+                                <input type="number" id="currentPage" class="text-input" data-book-edit-control min="0" value="0">
+                                <button type="button" class="btn-plus-pages" id="toggleQuickPagesBtn" data-book-edit-control>+</button>
                             </div>
                         </div>
-                        <div class="input-group"><label class="input-label" for="totalPages">Total páginas</label><input type="number" id="totalPages" class="text-input" min="1" value="300"></div>
+                        <div class="input-group"><label class="input-label" for="totalPages">Total páginas (mín. 50)</label><input type="number" id="totalPages" class="text-input" data-book-edit-control min="50" value="300"></div>
                     </div>
                     <div class="quick-pages-popover" id="quickPagesPopover">
-                        <button type="button" class="btn-page-step" data-step="1">+1</button>
-                        <button type="button" class="btn-page-step" data-step="10">+10</button>
-                        <button type="button" class="btn-page-step" data-step="50">+50</button>
-                        <button type="button" class="btn-page-step" data-step="100">+100</button>
+                        <button type="button" class="btn-page-step" data-book-edit-control data-step="1">+1</button>
+                        <button type="button" class="btn-page-step" data-book-edit-control data-step="10">+10</button>
+                        <button type="button" class="btn-page-step" data-book-edit-control data-step="50">+50</button>
+                        <button type="button" class="btn-page-step" data-book-edit-control data-step="100">+100</button>
                     </div>
                     <div>
                         <div class="progress-header"><span>Progreso</span><strong id="progressPercent">0% leído</strong></div>
@@ -1188,11 +1360,11 @@
                         <button type="button" class="btn-mini-pill" id="shareBookStartedBtn">📣 Compartir inicio de lectura</button>
                     </div>
                     <div class="notes-box">
-                        <span class="input-label">📝 Notas por página (+5 XP c/u)</span>
+                        <span class="input-label">📝 Notas por página (+1 XP c/u)</span>
                         <div class="notes-form-row">
-                            <input type="number" id="notePageInput" class="text-input" min="1" placeholder="Pág.">
-                            <input type="text" id="noteTextInput" class="text-input" placeholder="Anotá una idea...">
-                            <button type="button" class="btn btn-secondary" id="addNoteBtn" style="padding:0 12px;">+</button>
+                            <input type="number" id="notePageInput" class="text-input" data-book-edit-control min="1" placeholder="Pág.">
+                            <input type="text" id="noteTextInput" class="text-input" data-book-edit-control placeholder="Anotá una idea...">
+                            <button type="button" class="btn btn-secondary" id="addNoteBtn" data-book-edit-control style="padding:0 12px;">+</button>
                         </div>
                         <div class="notes-list" id="notesList"></div>
                     </div>
@@ -1220,6 +1392,17 @@
 
             <section class="card">
                 <div class="card-header">
+                    <div>
+                        <h2 class="card-title">📊 Actividad semanal</h2>
+                        <p class="weekly-stat-description">Minutos y páginas por día</p>
+                    </div>
+                    <span class="badge-count" id="weeklyTotals">0 min · 0 pág.</span>
+                </div>
+                <div class="weekly-stats" id="weeklyStats"></div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
                     <h2 class="card-title">🏅 Insignias y logros</h2>
                     <button type="button" class="badge-count" id="badgesCount" aria-controls="badgesGrid" aria-expanded="false" title="Mostrar todas las insignias">0/58</button>
                 </div>
@@ -1231,6 +1414,14 @@
              PESTAÑA 4: BIBLIOTECA
              ================================================== -->
         <div class="tab-panel" id="tab-library">
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📖 Lecturas en curso</h2>
+                    <span class="badge-count" id="activeLibraryCount">0</span>
+                </div>
+                <div class="library-active-list" id="activeLibraryList"></div>
+            </section>
+
             <section class="card">
                 <div class="card-header">
                     <h2 class="card-title">⭐ Lista de deseos</h2>
@@ -1346,8 +1537,7 @@
         function updateGoogleAuthUI() {
             const label = document.getElementById('googleSyncButtonLabel');
             const status = document.getElementById('googleSyncStatus');
-            const warning = document.getElementById('googleLoginWarning');
-            warning.hidden = Boolean(currentUser);
+            document.getElementById('loginAlert').hidden = Boolean(currentUser);
             if (currentUser) {
                 label.textContent = `✓ Conectado (${currentUser.email}) · Salir`;
                 status.textContent = `Sincronizando como ${currentUser.email}.`;
@@ -1358,18 +1548,12 @@
         }
 
         const THEMES = {
-            fantasia: { id: 'fantasia', name: 'Dorado', icon: '✨', dot: '#d4a84f', desc: 'Dorado antiguo sobre verde oscuro', swatch: 'linear-gradient(135deg, #0b1311, #d4a84f)', quotes: [{ text: 'No todos los que vagan están perdidos.', author: 'J. R. R. Tolkien' }] },
-            manga: { id: 'manga', name: 'Rojo', icon: '🖋️', dot: '#e63946', desc: 'Rojo intenso con alto contraste', swatch: 'linear-gradient(135deg, #101012, #e63946)', quotes: [{ text: 'Un lector vive mil vidas antes de morir.', author: 'George R. R. Martin' }] },
-            paisajes: { id: 'paisajes', name: 'Verde', icon: '🌲', dot: '#7ec4a5', desc: 'Verde salvia sobre azul noche', swatch: 'linear-gradient(135deg, #0f1720, #7ec4a5)', quotes: [{ text: 'Para viajar lejos, no hay mejor nave que un libro.', author: 'Emily Dickinson' }] },
-            animales: { id: 'animales', name: 'Naranja', icon: '🍂', dot: '#e59852', desc: 'Naranja ámbar, cálido y relajado', swatch: 'linear-gradient(135deg, #181611, #e59852)', quotes: [{ text: 'Lo esencial es invisible a los ojos.', author: 'Antoine de Saint-Exupéry' }] },
-            harrypotter: { id: 'harrypotter', name: 'Granate', icon: '🕯️', dot: '#8a1c2e', desc: 'Granate profundo con detalles en oro', swatch: 'linear-gradient(135deg, #160c12, #e2b34d)', quotes: [{ text: 'Las palabras son nuestra más inagotable fuente de magia.', author: 'J. K. Rowling' }] }
+            fantasia: { id: 'fantasia', name: 'Dorado', icon: '✨', dot: '#d4a84f', desc: 'Estrellas doradas sobre verde oscuro', swatch: 'linear-gradient(135deg, #0b1311, #d4a84f)', quotes: [{ text: 'No todos los que vagan están perdidos.', author: 'J. R. R. Tolkien' }] },
+            manga: { id: 'manga', name: 'Rojo', icon: '🖋️', dot: '#e63946', desc: 'Trama de puntos con alto contraste', swatch: 'linear-gradient(135deg, #101012, #e63946)', quotes: [{ text: 'Un lector vive mil vidas antes de morir.', author: 'George R. R. Martin' }] },
+            paisajes: { id: 'paisajes', name: 'Verde', icon: '🌲', dot: '#7ec4a5', desc: 'Líneas diagonales verde salvia y azul', swatch: 'linear-gradient(135deg, #0f1720, #7ec4a5)', quotes: [{ text: 'Para viajar lejos, no hay mejor nave que un libro.', author: 'Emily Dickinson' }] },
+            animales: { id: 'animales', name: 'Naranja', icon: '🍂', dot: '#e59852', desc: 'Trama orgánica en tonos cálidos', swatch: 'linear-gradient(135deg, #181611, #e59852)', quotes: [{ text: 'Lo esencial es invisible a los ojos.', author: 'Antoine de Saint-Exupéry' }] },
+            harrypotter: { id: 'harrypotter', name: 'Granate', icon: '🕯️', dot: '#8a1c2e', desc: 'Constelaciones doradas sobre granate', swatch: 'linear-gradient(135deg, #160c12, #e2b34d)', quotes: [{ text: 'Las palabras son nuestra más inagotable fuente de magia.', author: 'J. K. Rowling' }] }
         };
-
-        const RANKS = [
-            'Curioso.', 'Explorador de Capítulos', 'Viajero Literario',
-            'Guardián de Historias', 'Cronista Nocturno', 'Sabio',
-            'Arquitecto de Mundos', 'Leyenda Literaria'
-        ];
 
         function isoOf(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
         function todayISO() { return isoOf(new Date()); }
@@ -1453,7 +1637,7 @@
             dailyLog: {}, goalsCelebrated: {}, questRewarded: {}, sharedSocialKeys: [],
             badgeUnlockedAt: {},
             removedActiveTotals: { secondsRead: 0, timerSeconds: 0, pages: 0, notes: 0 },
-            timerMode: 'down', timerMinutes: 25
+            timerMode: 'up', timerMinutes: 25
         };
         defaultState.activeBookId = defaultState.activeBooks[0].id;
 
@@ -1485,6 +1669,9 @@
             if (!state.activeBooks.some(b => b.id === state.activeBookId)) state.activeBookId = state.activeBooks[0].id;
             if (!Array.isArray(state.wishlist)) state.wishlist = [];
             if (!Array.isArray(state.finishedBooks)) state.finishedBooks = [];
+            state.activeBooks.forEach(book => {
+                book.totalPages = Math.max(50, parseInt(book.totalPages, 10) || 300);
+            });
             [...state.activeBooks, ...state.finishedBooks].forEach(book => {
                 book.timerSeconds = Math.max(0, Number(book.timerSeconds) || 0);
                 book.isbn = book.isbn || '';
@@ -1529,11 +1716,12 @@
             if (currentUser) {
                 syncToCloud().catch(error => {
                     console.error('No se pudo sincronizar con Supabase:', error);
-                    showToast('No se pudo sincronizar; revisá Supabase y la migración de Ranking/Social.');
+                    showToast('No se pudo sincronizar; revisá Supabase y las migraciones de Ranking/Social y Perfil público.');
                 });
             }
         }
 
+        let lastPublicProfileSnapshot = '';
         async function syncToCloud() {
             if (!sb || !currentUser) return;
             const userId = currentUser.id;
@@ -1567,6 +1755,32 @@
                 const { error: dailyStatsError } = await sb.from('reader_daily_stats')
                     .upsert(dailyRows, { onConflict: 'user_id,activity_date' });
                 if (dailyStatsError) throw dailyStatsError;
+            }
+            const profileSnapshot = {
+                user_id: userId,
+                currently_reading: state.activeBooks.filter(book => book.title.trim()).map(book => ({
+                    title: book.title,
+                    author: book.author || '',
+                    current_page: Math.max(0, Number(book.currentPage) || 0),
+                    total_pages: Math.max(0, Number(book.totalPages) || 0),
+                    reading_seconds: Math.floor(Math.max(0, Number(book.timerSeconds) || 0) / 60) * 60
+                })),
+                recent_books: state.finishedBooks.slice(0, 5).map(book => ({
+                    title: book.title || '',
+                    author: book.author || '',
+                    total_pages: Math.max(0, Number(book.totalPages) || 0),
+                    reading_seconds: Math.max(0, Number(book.timerSeconds) || 0),
+                    finish_date: book.finishDate || ''
+                }))
+            };
+            const snapshotKey = JSON.stringify(profileSnapshot);
+            if (snapshotKey !== lastPublicProfileSnapshot) {
+                const { error: profileError } = await sb.from('reader_profiles').upsert({
+                    ...profileSnapshot,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'user_id' });
+                if (profileError) throw profileError;
+                lastPublicProfileSnapshot = snapshotKey;
             }
         }
 
@@ -1615,7 +1829,8 @@
                 const queries = await Promise.all([
                     sb.from('social_posts').select('user_id,reader_name,post_type').gt('created_at', since).lte('created_at', until).neq('user_id', userId).limit(1000),
                     sb.from('public_reviews').select('user_id,reader_name').gt('created_at', since).lte('created_at', until).neq('user_id', userId).limit(1000),
-                    sb.from('review_comments').select('user_id,author_name').gt('created_at', since).lte('created_at', until).neq('user_id', userId).limit(1000)
+                    sb.from('review_comments').select('user_id,author_name').gt('created_at', since).lte('created_at', until).neq('user_id', userId).limit(1000),
+                    sb.from('social_post_comments').select('user_id,author_name').gt('created_at', since).lte('created_at', until).neq('user_id', userId).limit(1000)
                 ]);
                 if (currentUser?.id !== userId) return;
                 socialNotificationSince = until;
@@ -1631,7 +1846,7 @@
                 socialNotificationErrorShown = false;
                 const posts = queries[0].data || [];
                 const reviews = queries[1].data || [];
-                const comments = queries[2].data || [];
+                const comments = [...(queries[2].data || []), ...(queries[3].data || [])];
                 const labels = [];
                 const firstName = item => item.reader_name || item.author_name || 'Alguien';
                 posts.forEach(post => {
@@ -1732,7 +1947,7 @@
             localStorage.setItem(userStorageKey(user.id), JSON.stringify(state));
             renderCurrentState();
             showToast(syncFailed
-                ? 'No se pudo sincronizar todo; revisá Supabase y la migración de Ranking/Social'
+                ? 'No se pudo sincronizar todo; revisá Supabase y las migraciones de Ranking/Social y Perfil público'
                 : data?.data ? '☁️ Biblioteca sincronizada' : '☁️ Datos de esta cuenta preparados');
         }
 
@@ -1898,7 +2113,7 @@
             }
             const { startDate, endDate } = rankingDateRange(activeRankingPeriod);
             try {
-                const { data, error } = await sb.rpc('reader_period_rankings', {
+                const { data, error } = await sb.rpc('reader_period_rankings_with_user', {
                     p_start_date: startDate,
                     p_end_date: endDate
                 });
@@ -1912,18 +2127,65 @@
                     return `<div class="leaderboard-item">
                         <span class="leaderboard-place">#${index + 1}</span>
                         <div>
-                            <span class="leaderboard-name">${escapeHtml(reader.reader_name || 'Lector')}</span>
+                            <button type="button" class="leaderboard-name leaderboard-profile-button" aria-label="Ver perfil de ${escapeHtml(reader.reader_name || 'Lector')}" data-reader-profile="${escapeHtml(reader.user_id)}" data-reader-name="${escapeHtml(reader.reader_name || 'Lector')}">${escapeHtml(reader.reader_name || 'Lector')}</button>
                             <span class="leaderboard-metrics">${formatDuration(reader.reading_seconds || 0)} de lectura real · ${Number(reader.books_read) || 0} libros</span>
                         </div>
                         <span class="leaderboard-value">${Number(reader.pages_read) || 0} págs</span>
                     </div>`;
-                }).join('') : `<div class="empty-state">Todavía no hay lectores en este período.${activeRankingPeriod !== 'all' ? ' Los totales antiguos sin fecha solo pueden aparecer en el ranking Histórico.' : ''}</div>`;
+                }).join('') : '<div class="empty-state">Todavía no hay lectores en este período.</div>';
+                el.querySelectorAll('[data-reader-profile]').forEach(button => button.addEventListener('click', () => {
+                    openReaderProfile(button.dataset.readerProfile, button.dataset.readerName);
+                }));
             } catch (error) {
                 console.error('No se pudo cargar el ranking:', error);
-                    el.innerHTML = '<div class="empty-state">No se pudo cargar el ranking. Aplicá la migración de rankings y Social en Supabase y volvé a intentar.</div>';
-                    showToast('Revisá la migración y configuración de Supabase');
+                    el.innerHTML = '<div class="empty-state">No se pudo cargar el ranking. Aplicá las migraciones de Ranking/Social y Perfil público en Supabase y volvé a intentar.</div>';
+                    showToast('Revisá las migraciones y la configuración de Supabase');
             }
         }
+
+        async function openReaderProfile(userId, readerName) {
+            const modal = document.getElementById('readerProfileModal');
+            const currentList = document.getElementById('readerProfileCurrentBooks');
+            const recentList = document.getElementById('readerProfileRecentBooks');
+            document.getElementById('readerProfileName').textContent = `${readerName || 'Lector/a'} · Perfil público`;
+            currentList.innerHTML = '<div class="reader-profile-empty">Cargando lecturas…</div>';
+            recentList.innerHTML = '<div class="reader-profile-empty">Cargando libros…</div>';
+            modal.classList.add('show');
+            if (!sb || !userId) {
+                currentList.innerHTML = '<div class="reader-profile-empty">No se pudo identificar este perfil.</div>';
+                recentList.replaceChildren();
+                return;
+            }
+            try {
+                const { startDate, endDate } = rankingDateRange(activeRankingPeriod);
+                const { data, error } = await sb.rpc('reader_public_profile', {
+                    p_user_id: userId,
+                    p_start_date: startDate,
+                    p_end_date: endDate
+                });
+                if (error) throw error;
+                const currentBooks = Array.isArray(data?.currently_reading) ? data.currently_reading : [];
+                const recentBooks = Array.isArray(data?.recent_books) ? data.recent_books : [];
+                currentList.innerHTML = currentBooks.length ? currentBooks.map(book => `
+                    <div class="reader-profile-book">
+                        <strong>${escapeHtml(book.title || 'Libro sin título')}</strong>
+                        <span>${escapeHtml(book.author || 'Autor/a sin indicar')} · pág. ${Number(book.current_page) || 0} de ${Number(book.total_pages) || 0} · ${formatDuration(book.reading_seconds || 0)} de lectura</span>
+                    </div>`).join('') : '<div class="reader-profile-empty">No hay libros en curso compartidos.</div>';
+                recentList.innerHTML = recentBooks.length ? recentBooks.map(book => `
+                    <div class="reader-profile-book">
+                        <strong>${escapeHtml(book.title || 'Libro sin título')}</strong>
+                        <span>${escapeHtml(book.author || 'Autor/a sin indicar')} · ${Number(book.total_pages) || 0} páginas · ${formatDuration(book.reading_seconds || 0)} de lectura${book.finish_date ? ` · Terminado ${escapeHtml(formatDisplayDate(book.finish_date))}` : ''}</span>
+                    </div>`).join('') : '<div class="reader-profile-empty">Todavía no hay libros terminados sincronizados.</div>';
+            } catch (error) {
+                console.error('No se pudo cargar el perfil del lector:', error);
+                currentList.innerHTML = '<div class="reader-profile-empty">No se pudo cargar este perfil. Revisá la conexión e intentá de nuevo.</div>';
+                recentList.replaceChildren();
+                showToast('No se pudo cargar el perfil del lector');
+            }
+        }
+        document.getElementById('closeReaderProfileBtn').addEventListener('click', () => {
+            document.getElementById('readerProfileModal').classList.remove('show');
+        });
 
         async function publishSocialPost(postType, title, details, bookTitle = '', bookAuthor = '', shareKey = '', badgeIcon = '') {
             if (!sb) {
@@ -1986,23 +2248,43 @@
             }
             try {
                 const { data, error } = await sb.from('social_posts')
-                    .select('id,user_id,reader_name,post_type,title,details,book_title,book_author,badge_icon,created_at')
+                    .select('id,user_id,reader_name,post_type,title,details,book_title,book_author,badge_icon,created_at,social_post_comments(id,user_id,author_name,comment,created_at)')
                     .order('created_at', { ascending: false })
                     .limit(60);
                 if (error) throw error;
                 const posts = data || [];
-                const renderPosts = items => items.length ? items.map(post => `
+                const renderPosts = items => items.length ? items.map(post => {
+                    const comments = Array.isArray(post.social_post_comments)
+                        ? [...post.social_post_comments].sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+                        : [];
+                    return `
                     <article class="community-review">
                         <div class="community-review-meta">${escapeHtml(post.reader_name || 'Lector')} · ${formatDisplayDate(String(post.created_at || '').slice(0, 10))}</div>
                         ${post.post_type === 'badge_unlocked' && post.badge_icon ? `<div class="social-badge-mark"><span class="social-badge-icon" aria-hidden="true">${escapeHtml(post.badge_icon)}</span><span>Insignia desbloqueada</span></div>` : ''}
                         <div class="community-review-title">${escapeHtml(post.title || '')}</div>
                         ${post.book_title ? `<div class="community-review-meta">${escapeHtml(post.book_title)}${post.book_author ? ` · ${escapeHtml(post.book_author)}` : ''}</div>` : ''}
                         ${post.details ? `<div class="community-comment">${escapeHtml(post.details)}</div>` : ''}
+                        ${post.post_type === 'book_started' ? `
+                            <div class="community-comments">
+                                ${comments.map(comment => `<div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment || '')}${currentUser?.id === comment.user_id ? ` <button type="button" class="btn-mini-pill" data-delete-social-post-comment="${escapeHtml(comment.id)}">Borrar</button>` : ''}</div>`).join('')}
+                            </div>
+                            <div class="community-comment-form">
+                                <input type="text" class="text-input" maxlength="400" placeholder="Comentá esta lectura..." aria-label="Comentá esta lectura">
+                                <button type="button" class="btn btn-secondary" data-comment-social-post="${escapeHtml(post.id)}">Enviar</button>
+                            </div>` : ''}
                         ${currentUser?.id === post.user_id ? `<button type="button" class="btn-mini-pill" data-delete-social-post="${escapeHtml(post.id)}">🗑️ Borrar mi publicación</button>` : ''}
-                    </article>`).join('') : '<div class="empty-state">Todavía no hay publicaciones.</div>';
+                    </article>`;
+                }).join('') : '<div class="empty-state">Todavía no hay publicaciones.</div>';
                 startedEl.innerHTML = renderPosts(posts.filter(post => post.post_type === 'book_started'));
                 achievementsEl.innerHTML = renderPosts(posts.filter(post => post.post_type === 'badge_unlocked' || post.post_type === 'level_up'));
                 document.querySelectorAll('[data-delete-social-post]').forEach(button => button.addEventListener('click', () => deleteSocialPost(button.dataset.deleteSocialPost)));
+                startedEl.querySelectorAll('[data-comment-social-post]').forEach(button => button.addEventListener('click', async () => {
+                    const input = button.closest('.community-comment-form').querySelector('input');
+                    if (await addCommentToSocialPost(button.dataset.commentSocialPost, input.value)) await renderSocialPosts();
+                }));
+                startedEl.querySelectorAll('[data-delete-social-post-comment]').forEach(button => button.addEventListener('click', async () => {
+                    if (await deleteOwnedSocialRow('social_post_comments', button.dataset.deleteSocialPostComment, 'este comentario')) await renderSocialPosts();
+                }));
             } catch (error) {
                 console.error('No se pudo cargar Social:', error);
                 const message = '<div class="empty-state">No se pudo cargar Social. Revisá la migración y configuración de Supabase.</div>';
@@ -2039,6 +2321,44 @@
             } catch (error) {
                 console.error('No se pudo publicar el comentario:', error);
                 showToast('No se pudo publicar el comentario');
+                return false;
+            }
+            showToast('💬 Comentario publicado');
+            return true;
+        }
+        async function addCommentToSocialPost(postId, text) {
+            const comment = text.trim();
+            if (!comment || comment.length > 400) {
+                showToast('El comentario debe tener entre 1 y 400 caracteres.');
+                return false;
+            }
+            if (!sb) {
+                showToast('Configurá Supabase para comentar');
+                return false;
+            }
+            let user;
+            try {
+                user = await refreshCurrentUser();
+            } catch (error) {
+                console.error('No se pudo verificar la sesión:', error);
+                showToast('No se pudo verificar la sesión');
+                return false;
+            }
+            if (!user) {
+                showToast('Conectate con Google para comentar');
+                return false;
+            }
+            try {
+                const { error } = await sb.from('social_post_comments').insert({
+                    post_id: postId,
+                    user_id: user.id,
+                    author_name: state.userName || 'Lector',
+                    comment
+                });
+                if (error) throw error;
+            } catch (error) {
+                console.error('No se pudo comentar la lectura comenzada:', error);
+                showToast('No se pudo comentar. Aplicá la migración de comentarios de lecturas.');
                 return false;
             }
             showToast('💬 Comentario publicado');
@@ -2187,9 +2507,6 @@
             themeModal.classList.add('show');
         });
         document.getElementById('closeThemeModalBtn').addEventListener('click', () => themeModal.classList.remove('show'));
-        document.getElementById('googleLoginWarningButton').addEventListener('click', () => {
-            document.getElementById('openThemeModalBtn').click();
-        });
 
         /* ==========================================================
            4. GAMIFICACIÓN: XP, NIVELES, MISIONES, HEATMAP & INSIGNIAS
@@ -2207,7 +2524,7 @@
                 + state.finishedBooks.reduce((a, b) => a + (parseInt(b.totalPages, 10) || 0), 0)
                 + (Number(removed.pages) || 0);
             const questBonus = Object.values(state.questRewarded || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-            const xp = totalMinutes * 2 + totalPages + totalNotes * 5 + state.finishedBooks.length * 150 + questBonus;
+            const xp = totalMinutes * 2 + totalPages + totalNotes + state.finishedBooks.length * 150 + questBonus;
             return { totalMinutes, totalRealMinutes, totalNotes, totalPages, xp, finishedCount: state.finishedBooks.length };
         }
 
@@ -2243,11 +2560,36 @@
         let renderedBadgeNames = new Set();
         const retiringBadgeTimers = new Map();
         let badgesExpanded = false;
+        function renderWeeklyStats() {
+            const startDate = new Date();
+            startDate.setHours(0, 0, 0, 0);
+            startDate.setDate(startDate.getDate() - ((startDate.getDay() + 6) % 7));
+            const today = todayISO();
+            const weekdayLabels = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+            let totalMinutes = 0;
+            let totalPages = 0;
+            const days = weekdayLabels.map((label, index) => {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + index);
+                const dateKey = isoOf(date);
+                const activity = state.dailyLog[dateKey] || {};
+                const minutes = Math.floor(Math.max(0, Number(activity.r) || 0) / 60);
+                const pages = Math.max(0, Number(activity.p) || 0);
+                totalMinutes += minutes;
+                totalPages += pages;
+                return `<div class="weekly-stat-day ${dateKey === today ? 'today' : ''}">
+                    <span class="weekly-stat-label">${label} ${date.getDate()}</span>
+                    <strong>${minutes} min</strong>
+                    <small>${pages} pág.</small>
+                </div>`;
+            });
+            document.getElementById('weeklyStats').innerHTML = days.join('');
+            document.getElementById('weeklyTotals').textContent = `${totalMinutes} min · ${totalPages} pág.`;
+        }
         function renderGamification() {
             const totals = calcTotals();
             const level = Math.floor(totals.xp / 200) + 1;
             const xpInLevel = totals.xp % 200;
-            const rankName = RANKS[Math.min(RANKS.length - 1, level - 1)];
             if (!Number.isFinite(Number(state.lastKnownLevel))) state.lastKnownLevel = level;
             else if (level > Number(state.lastKnownLevel)) {
                 state.pendingLevelShare = level;
@@ -2262,7 +2604,6 @@
 
             document.getElementById('headerXpCount').textContent = String(totals.xp);
             document.getElementById('xpLevelNum').textContent = String(level);
-            document.getElementById('xpRankTitle').textContent = rankName;
             document.getElementById('xpCurrent').textContent = String(xpInLevel);
             document.getElementById('xpNext').textContent = '200';
             document.getElementById('xpFill').style.width = `${Math.min(100, (xpInLevel / 200) * 100)}%`;
@@ -2322,6 +2663,7 @@
                 cells.push(`<div class="heat-cell ${activityClass} ${k === heatmapToday ? 'today' : ''} ${monthStart ? 'month-start' : ''}" title="${fullDate}: ${activityText}" aria-label="${fullDate}: ${activityText}">${future ? '' : mins > 0 ? '🔥' : '○'}<span>${label}</span></div>`);
             }
             hm.innerHTML = cells.join('');
+            renderWeeklyStats();
 
             // Insignias
             const badges = getBadges(totals);
@@ -2385,7 +2727,7 @@
         });
         document.getElementById('shareLevelBtn').addEventListener('click', async () => {
             const level = Number(state.pendingLevelShare) || Number(document.getElementById('xpLevelNum').textContent);
-            const shared = await publishSocialPost('level_up', `¡Alcancé el nivel ${level}!`, RANKS[Math.min(RANKS.length - 1, level - 1)], '', '', `level:${level}`);
+            const shared = await publishSocialPost('level_up', `¡Alcancé el nivel ${level}!`, `Nivel ${level}`, '', '', `level:${level}`);
             if (shared) {
                 state.pendingLevelShare = 0;
                 saveState();
@@ -2412,12 +2754,30 @@
             { text: "Sin prisa, pero sin pausa.", author: "Goethe" },
             { text: "Un viaje de mil millas comienza con un solo paso.", author: "Lao-Tsé" }
         ];
-        let qIdx = 0;
+        const QUOTE_STORAGE_KEY = 'creable_last_quote_v1';
+        let currentQuote = null;
         function renderQuote(next = false) {
             const t = THEMES[activeThemeId];
             const list = [...t.quotes, ...QUOTES];
-            if (next) qIdx = Math.floor(Math.random() * list.length);
-            const q = list[qIdx % list.length];
+            let previousText = '';
+            try {
+                previousText = localStorage.getItem(QUOTE_STORAGE_KEY) || '';
+            } catch (error) {
+                console.error('No se pudo leer la última frase mostrada:', error);
+            }
+            let q = !next && currentQuote ? list.find(item => item.text === currentQuote.text) : null;
+            if (!q) {
+                let available = list.filter(item => item.text !== previousText && (!next || item.text !== currentQuote?.text));
+                if (!available.length) available = list.filter(item => item.text !== currentQuote?.text);
+                if (!available.length) available = list;
+                q = available[Math.floor(Math.random() * available.length)];
+            }
+            currentQuote = q;
+            try {
+                localStorage.setItem(QUOTE_STORAGE_KEY, q.text);
+            } catch (error) {
+                console.error('No se pudo guardar la última frase mostrada:', error);
+            }
             document.getElementById('quoteLabel').textContent = `${t.icon} Frase`;
             document.getElementById('quoteText').textContent = q.text;
             document.getElementById('quoteAuthor').textContent = `— ${q.author}`;
@@ -2428,7 +2788,7 @@
            6. TEMPORIZADOR (REGRESIVO / PROGRESIVO)
            ========================================================== */
         const READ_PRESETS = [15, 25, 45, 60];
-        let timerMode = state.timerMode === 'up' ? 'up' : 'down';
+        let timerMode = state.timerMode === 'down' ? 'down' : 'up';
         let selectedMinutes = state.timerMinutes || 25;
         let totalSeconds = selectedMinutes * 60, elapsedSeconds = 0, isRunning = false, intervalId = null, lastTickMs = 0;
         const ring = document.getElementById('timerRingProgress');
@@ -2528,20 +2888,115 @@
                 showToast(`Imposible leer "${result.attemptedPages}" páginas en el tiempo transcurrido (${formatDuration(result.elapsedSeconds)}).`);
             }
         }
+        const pageProgressModal = document.getElementById('pageProgressModal');
+        function closePageProgressModal() {
+            pageProgressModal.classList.remove('show');
+        }
+        function openPageProgressModal(bookId) {
+            const book = state.activeBooks.find(item => item.id === bookId);
+            if (!book) return;
+            document.getElementById('pageProgressBookTitle').textContent = book.title
+                ? `Avance de “${book.title}”`
+                : 'Guardá el avance de tu lectura.';
+            const pageInput = document.getElementById('pausedPageInput');
+            pageInput.value = String(book.currentPage || 0);
+            pageInput.max = String(Math.max(1, Number(book.totalPages) || 1));
+            const pageError = document.getElementById('pausedPageError');
+            pageError.textContent = '';
+            pageError.hidden = true;
+            pageProgressModal.classList.add('show');
+            pageInput.focus();
+        }
+        function savePausedPage() {
+            const book = state.activeBooks.find(item => item.id === pageProgressBookId);
+            const pageInput = document.getElementById('pausedPageInput');
+            const pageError = document.getElementById('pausedPageError');
+            const requestedPage = Number(pageInput.value);
+            if (!book) {
+                closePageProgressModal();
+                return;
+            }
+            const totalPages = Math.max(1, Number(book.totalPages) || 1);
+            const allowedPage = Math.min(totalPages, pageRateCeiling(book));
+            let validationMessage = '';
+            if (pageInput.value.trim() === '' || !Number.isInteger(requestedPage) || requestedPage < 0) {
+                validationMessage = 'Ingresá un número de página entero y válido.';
+            } else if (requestedPage > totalPages) {
+                validationMessage = `El libro tiene ${totalPages} páginas. Corregí el número para continuar.`;
+            } else if (requestedPage > allowedPage) {
+                validationMessage = `Con el tiempo registrado, el máximo permitido es la página ${allowedPage}. Corregí el número para continuar.`;
+            }
+            if (validationMessage) {
+                pageError.textContent = validationMessage;
+                pageError.hidden = false;
+                pageInput.focus();
+                return;
+            }
+            const result = setCurrentPage(book, requestedPage);
+            if (result.rateLimited) {
+                pageError.textContent = 'No se pudo validar ese avance. Corregí la página e intentá de nuevo.';
+                pageError.hidden = false;
+                pageInput.focus();
+                return;
+            }
+            updateStreak();
+            saveState();
+            renderBookTracker();
+            renderGoals();
+            closePageProgressModal();
+        }
+        let pageProgressBookId = null;
+        document.getElementById('savePausedPageBtn').addEventListener('click', savePausedPage);
+        document.getElementById('skipPageProgressBtn').addEventListener('click', closePageProgressModal);
+        document.getElementById('cancelPausedPageBtn').addEventListener('click', closePageProgressModal);
+        document.getElementById('pausedPageInput').addEventListener('keydown', event => {
+            if (event.key === 'Enter') savePausedPage();
+        });
         document.querySelectorAll('[data-timer-mode]').forEach(b => b.addEventListener('click', () => {
-            if (isRunning) pauseTimer();
+            if (isRunning) pauseTimer(false);
             timerMode = b.dataset.timerMode; state.timerMode = timerMode; elapsedSeconds = 0;
             renderPresets(); updateTimerUI(); saveState();
         }));
-        function pauseTimer() {
+        function pauseTimer(askForPage = true) {
+            const pausedForSeconds = elapsedSeconds;
+            pageProgressBookId = getActiveBook().id;
             isRunning = false;
+            document.body.classList.remove('reading-focus');
             clearInterval(intervalId);
             renderPresets(); updateTimerUI(); saveState();
+            if (askForPage && pausedForSeconds >= 60) openPageProgressModal(pageProgressBookId);
         }
-        function startTimer() {
+        const bookPickerModal = document.getElementById('bookPickerModal');
+        function openBookPicker() {
+            const list = document.getElementById('bookPickerList');
+            list.innerHTML = state.activeBooks.map(book => `
+                <button type="button" class="btn btn-secondary book-picker-option" data-start-book="${escapeHtml(book.id)}">
+                    <strong>${escapeHtml(book.title || 'Libro sin título')}</strong>
+                    <span class="library-active-meta">${escapeHtml(book.author || 'Autor/a sin indicar')} · pág. ${Math.max(0, Number(book.currentPage) || 0)}</span>
+                </button>`).join('');
+            list.querySelectorAll('[data-start-book]').forEach(button => button.addEventListener('click', () => {
+                const bookId = button.dataset.startBook;
+                bookPickerModal.classList.remove('show');
+                startTimer(bookId);
+            }));
+            bookPickerModal.classList.add('show');
+        }
+        document.getElementById('closeBookPickerBtn').addEventListener('click', () => bookPickerModal.classList.remove('show'));
+        function startTimer(bookId = null) {
+            if (isRunning) return;
+            if (!bookId && state.activeBooks.length > 1) {
+                openBookPicker();
+                return;
+            }
+            if (bookId) state.activeBookId = bookId;
+            editingActiveBookId = null;
+            if (barcodeScanning) stopBarcodeScan();
             const book = getActiveBook();
+            pageProgressBookId = book.id;
+            renderBookTracker();
             renderPageLimitHint(book);
             isRunning = true; lastTickMs = Date.now();
+            document.body.classList.add('reading-focus');
             renderPresets(); updateTimerUI();
             intervalId = setInterval(() => {
                 const now = Date.now(); const d = Math.floor((now - lastTickMs) / 1000);
@@ -2555,9 +3010,16 @@
                 if (elapsedSeconds % 10 === 0) saveState();
                 renderGoals(); updateTimerUI();
                 if (timerMode === 'down' && elapsedSeconds >= totalSeconds) {
+                    const completedBookId = activeBook.id;
+                    const shouldAskForPage = elapsedSeconds >= 60;
                     isRunning = false; clearInterval(intervalId);
+                    document.body.classList.remove('reading-focus');
                     elapsedSeconds = 0; renderPresets(); saveState(); updateTimerUI();
                     showToast(`¡Sesión de ${selectedMinutes}m completada!`);
+                    if (shouldAskForPage) {
+                        pageProgressBookId = completedBookId;
+                        openPageProgressModal(completedBookId);
+                    }
                 }
             }, 250);
             saveState();
@@ -2568,7 +3030,13 @@
         });
         document.getElementById('resetBtn').addEventListener('click', () => {
             isRunning = false; clearInterval(intervalId); elapsedSeconds = 0;
+            document.body.classList.remove('reading-focus');
             renderPresets(); updateTimerUI(); saveState();
+        });
+        document.getElementById('pausedPageInput').addEventListener('input', () => {
+            const error = document.getElementById('pausedPageError');
+            error.textContent = '';
+            error.hidden = true;
         });
 
         /* ==========================================================
@@ -2616,8 +3084,9 @@
         function applyBookCandidate(candidate) {
             const book = getActiveBook();
             book.title = candidate.title || book.title;
+            editingActiveBookId = null;
             book.author = candidate.author || book.author;
-            book.totalPages = Math.max(1, parseInt(candidate.pages, 10) || book.totalPages || 300);
+            book.totalPages = Math.max(50, parseInt(candidate.pages, 10) || book.totalPages || 300);
             book.pageCountKnown = Number(candidate.pages) > 0;
             book.isbn = candidate.isbn || book.isbn;
             book.coverUrl = candidate.coverUrl || '';
@@ -2688,9 +3157,13 @@
         }
         async function lookupBook(query, isbn = '', preferredInput = '', target = 'active') {
             const isWishlistSearch = target === 'wishlist';
+            const activeBookId = isWishlistSearch ? null : getActiveBook().id;
+            const canEditActiveBook = () => isWishlistSearch
+                || (editingActiveBookId === activeBookId && getActiveBook().id === activeBookId);
             const status = document.getElementById(isWishlistSearch ? 'wishlistSearchStatus' : 'bookSearchStatus');
             const source = isWishlistSearch ? null : document.getElementById('bookLookupSource');
             const resultsEl = document.getElementById(isWishlistSearch ? 'wishlistSearchResults' : 'bookSearchResults');
+            if (!canEditActiveBook()) return false;
             const term = String(preferredInput === 'title' ? query : preferredInput === 'isbn' ? isbn : isbn || query || '').trim();
             status.textContent = term ? 'Buscando...' : 'Escribí un título o ISBN para buscar.';
             if (source) source.textContent = '';
@@ -2720,6 +3193,7 @@
                     ).slice(0, 8);
                     if (uniqueLinks.length) break;
                 }
+                if (!canEditActiveBook()) return false;
                 if (!uniqueLinks.length && searchError) throw searchError;
                 if (!uniqueLinks.length) {
                     status.textContent = 'No encontramos coincidencias. Probá con otro título, autor o ISBN.';
@@ -2737,10 +3211,11 @@
                         return { ...item, source: 'Librería Palito' };
                     }
                 }));
+                if (!canEditActiveBook()) return false;
                 status.textContent = `${candidates.length} resultado${candidates.length === 1 ? '' : 's'} encontrado${candidates.length === 1 ? '' : 's'}. ${detailFailures ? 'Algunas fichas no cargaron todos los datos.' : 'Elegí el libro:'}`;
                 if (source) source.textContent = 'Título, autor, portada, ISBN y páginas';
                 resultsEl.innerHTML = candidates.map((item, index) => `
-                    <button type="button" class="book-result" data-book-result="${index}">
+                    <button type="button" class="book-result" data-book-edit-control data-book-result="${index}">
                         ${item.coverUrl ? `<img class="book-result-cover" src="${escapeHtml(item.coverUrl)}" alt="">` : '<div class="book-result-cover"></div>'}
                         <span class="book-result-info">
                             <span class="book-result-title">${escapeHtml(item.title)}</span>
@@ -2749,7 +3224,9 @@
                         <span class="book-result-isbn">${escapeHtml(item.isbn || 'Sin ISBN')}</span>
                     </button>`).join('');
                 resultsEl.querySelectorAll('[data-book-result]').forEach(button => {
+                    button.disabled = !canEditActiveBook();
                     button.addEventListener('click', () => {
+                        if (!canEditActiveBook()) return;
                         const candidate = candidates[parseInt(button.dataset.bookResult, 10)];
                         if (isWishlistSearch) {
                             state.wishlist.unshift({
@@ -2770,6 +3247,7 @@
                 return true;
             } catch (error) {
                 console.error('Librería Palito search failed:', error);
+                if (!canEditActiveBook()) return false;
                 status.textContent = 'No se pudo completar la búsqueda. Revisá la conexión e intentá de nuevo.';
                 if (!isWishlistSearch) resultsEl.innerHTML = `<a class="book-result" href="${searchUrl}" target="_blank" rel="noopener noreferrer">Abrir búsqueda externa ↗</a>`;
                 return false;
@@ -2824,19 +3302,36 @@
             barcodeStream = null;
             document.getElementById('barcodeVideo').classList.remove('show');
         }
+        let editingActiveBookId = null;
         function renderBookTracker() {
             ensureState(); const book = getActiveBook();
+            if (editingActiveBookId && editingActiveBookId !== book.id) editingActiveBookId = null;
+            const isEditing = editingActiveBookId === book.id;
             document.getElementById('activeBooksCount').textContent = String(state.activeBooks.length);
             const strip = document.getElementById('activeBooksStrip');
             strip.innerHTML = state.activeBooks.map(b => `
                 <div class="active-book-pill">
                     <button type="button" class="book-pill ${b.id === state.activeBookId ? 'active' : ''}" data-bid="${escapeHtml(b.id)}">${escapeHtml(b.title || 'Sin título')}</button>
-                    <button type="button" class="btn-delete active-book-remove" data-delete-active="${escapeHtml(b.id)}" aria-label="Quitar ${escapeHtml(b.title || 'Sin título')} de Leyendo ahora" title="Quitar de Leyendo ahora">✕</button>
+                    <button type="button" class="btn-delete active-book-remove" data-book-edit-control data-delete-active="${escapeHtml(b.id)}" aria-label="Quitar ${escapeHtml(b.title || 'Sin título')} de Leyendo ahora" title="Quitar de Leyendo ahora">✕</button>
                 </div>`).join('') + `<button type="button" class="book-pill add-new" id="addBookPill">+ Nuevo</button>`;
-            strip.querySelectorAll('[data-bid]').forEach(b => b.addEventListener('click', () => { state.activeBookId = b.dataset.bid; saveState(); renderBookTracker(); }));
+            strip.querySelectorAll('[data-bid]').forEach(b => b.addEventListener('click', () => {
+                if (b.dataset.bid === state.activeBookId) return;
+                if (isRunning) pauseTimer();
+                editingActiveBookId = null;
+                state.activeBookId = b.dataset.bid;
+                saveState();
+                renderBookTracker();
+            }));
             strip.querySelectorAll('[data-delete-active]').forEach(button => button.addEventListener('click', () => removeActiveBook(button.dataset.deleteActive)));
             document.getElementById('addBookPill').addEventListener('click', () => { const nb = createEmptyBook(); state.activeBooks.push(nb); state.activeBookId = nb.id; saveState(); renderBookTracker(); });
 
+            document.getElementById('editActiveBookBtn').textContent = isEditing ? '✓ Listo' : '✎ Editar';
+            document.getElementById('editActiveBookBtn').setAttribute('aria-pressed', String(isEditing));
+            document.querySelectorAll('[data-book-edit-control]').forEach(control => { control.disabled = !isEditing; });
+            if (!isEditing) {
+                document.getElementById('bookSearchResults').replaceChildren();
+                document.getElementById('quickPagesPopover').classList.remove('show');
+            }
             document.getElementById('bookTitle').value = book.title || '';
             document.getElementById('bookAuthor').value = book.author || '';
             document.getElementById('bookIsbn').value = book.isbn || '';
@@ -2854,6 +3349,7 @@
             const pct = Math.min(100, Math.round(((book.currentPage || 0) / Math.max(1, book.totalPages || 1)) * 100));
             document.getElementById('progressPercent').textContent = `${pct}% leído`;
             document.getElementById('progressFill').style.width = `${pct}%`;
+            renderReadingLibrary();
             const shareStartedButton = document.getElementById('shareBookStartedBtn');
             const startedShareKey = `started:${book.id}`;
             shareStartedButton.disabled = !book.title.trim() || hasSharedSocial(startedShareKey);
@@ -2861,14 +3357,40 @@
 
             const nList = document.getElementById('notesList');
             const notes = book.notes || [];
-            nList.innerHTML = notes.length ? notes.map((n, i) => `<div class="note-item"><div><span class="note-badge">Pág. ${n.page}</span>${escapeHtml(n.text)}</div><button type="button" class="btn-delete" data-ni="${i}">✕</button></div>`).join('') : '<div style="font-size:0.76rem;color:var(--text-muted);text-align:center;">Sin notas todavía.</div>';
+            nList.innerHTML = notes.length ? notes.map((n, i) => `<div class="note-item"><div><span class="note-badge">Pág. ${n.page}</span>${escapeHtml(n.text)}</div><button type="button" class="btn-delete" data-book-edit-control data-ni="${i}" ${isEditing ? '' : 'disabled'}>✕</button></div>`).join('') : '<div style="font-size:0.76rem;color:var(--text-muted);text-align:center;">Sin notas todavía.</div>';
             nList.querySelectorAll('[data-ni]').forEach(b => b.addEventListener('click', () => { book.notes.splice(parseInt(b.dataset.ni, 10), 1); saveState(); renderBookTracker(); }));
+        }
+        document.getElementById('editActiveBookBtn').addEventListener('click', () => {
+            const book = getActiveBook();
+            editingActiveBookId = editingActiveBookId === book.id ? null : book.id;
+            if (editingActiveBookId !== book.id && barcodeScanning) stopBarcodeScan();
+            renderBookTracker();
+            if (editingActiveBookId === book.id) document.getElementById('bookTitle').focus();
+        });
+        function renderReadingLibrary() {
+            const list = document.getElementById('activeLibraryList');
+            document.getElementById('activeLibraryCount').textContent = String(state.activeBooks.length);
+            list.innerHTML = state.activeBooks.length ? state.activeBooks.map(book => {
+                const currentPage = Math.max(0, Number(book.currentPage) || 0);
+                const totalPages = Math.max(1, Number(book.totalPages) || 1);
+                const progress = Math.min(100, Math.round((currentPage / totalPages) * 100));
+                return `<button type="button" class="btn btn-secondary library-active-item" data-library-active-bid="${escapeHtml(book.id)}">
+                    <strong>${escapeHtml(book.title || 'Libro sin título')}</strong>
+                    <span class="library-active-meta">${escapeHtml(book.author || 'Autor/a sin indicar')} · pág. ${currentPage} de ${totalPages} (${progress}%)</span>
+                </button>`;
+            }).join('') : '<div class="empty-state">No tenés lecturas en curso.</div>';
+            list.querySelectorAll('[data-library-active-bid]').forEach(button => button.addEventListener('click', () => {
+                state.activeBookId = button.dataset.libraryActiveBid;
+                saveState();
+                renderBookTracker();
+                document.querySelector('.nav-btn[data-tab="read"]').click();
+            }));
         }
         function removeActiveBook(bookId) {
             const book = state.activeBooks.find(item => item.id === bookId);
             if (!book) return;
             const wasActive = book.id === state.activeBookId;
-            if (wasActive && isRunning) pauseTimer();
+            if (wasActive && isRunning) pauseTimer(false);
             state.removedActiveTotals.secondsRead += Math.max(0, Number(book.secondsRead) || 0);
             state.removedActiveTotals.timerSeconds += Math.max(0, Number(book.timerSeconds) || 0);
             state.removedActiveTotals.pages += Math.max(0, Number(book.currentPage) || 0);
@@ -2896,11 +3418,15 @@
 
         let lastBookSearchInput = 'isbn';
         ['bookTitle', 'bookAuthor'].forEach(id => document.getElementById(id).addEventListener('input', e => {
-            getActiveBook()[id === 'bookTitle' ? 'title' : 'author'] = e.target.value; saveState();
+            const book = getActiveBook();
+            book[id === 'bookTitle' ? 'title' : 'author'] = e.target.value;
             if (id === 'bookTitle') {
                 lastBookSearchInput = 'title';
+                const cursor = e.target.selectionStart;
                 renderBookTracker();
+                e.target.setSelectionRange(cursor, cursor);
             }
+            saveState();
         }));
         document.getElementById('bookIsbn').addEventListener('change', e => {
             const value = e.target.value.trim();
@@ -2947,7 +3473,7 @@
         });
         document.getElementById('totalPages').addEventListener('change', e => {
             const book = getActiveBook();
-            book.totalPages = Math.max(1, parseInt(e.target.value, 10) || 1);
+            book.totalPages = Math.max(50, parseInt(e.target.value, 10) || 50);
             book.pageCountKnown = true;
             saveState(); renderBookTracker();
         });
@@ -2966,7 +3492,7 @@
             const pg = Math.max(1, parseInt(document.getElementById('notePageInput').value, 10) || b.currentPage || 1);
             b.notes = b.notes || []; b.notes.unshift({ page: pg, text: txt, date: todayISO() });
             document.getElementById('noteTextInput').value = ''; document.getElementById('notePageInput').value = '';
-            saveState(); renderBookTracker(); showToast('Nota guardada (+5 XP)');
+            saveState(); renderBookTracker(); showToast('Nota guardada (+1 XP)');
         });
 
         function renderWishlist() {
@@ -2990,7 +3516,7 @@
                 nb.author = it.author || '';
                 nb.isbn = it.isbn || '';
                 nb.coverUrl = it.coverUrl || '';
-                nb.totalPages = Math.max(1, Number(it.totalPages) || 300);
+                nb.totalPages = Math.max(50, Number(it.totalPages) || 300);
                 nb.pageCountKnown = Number(it.totalPages) > 0;
                 state.activeBooks.push(nb); state.activeBookId = nb.id;
                 saveState(); renderWishlist(); renderBookTracker(); showToast(`Empezaste "${it.title}"`);
@@ -3171,6 +3697,10 @@
             }
         }
         document.getElementById('onboardingGoogleBtn').addEventListener('click', connectWithGoogle);
+        document.getElementById('loginAlertButton').addEventListener('click', connectWithGoogle);
+        const helpModal = document.getElementById('helpModal');
+        document.getElementById('openHelpModalBtn').addEventListener('click', () => helpModal.classList.add('show'));
+        document.getElementById('closeHelpModalBtn').addEventListener('click', () => helpModal.classList.remove('show'));
         document.getElementById('refreshCommunityBtn').addEventListener('click', renderCommunityFeed);
         document.getElementById('refreshLeaderboardBtn').addEventListener('click', renderCommunityLeaderboard);
         document.getElementById('refreshSocialBtn').addEventListener('click', renderSocialPosts);
@@ -3357,7 +3887,7 @@
         });
         document.getElementById('saveAchievementBtn').addEventListener('click', () => {
             const r = parseFloat(document.getElementById('finalRatingInput').value);
-            if (isRunning) pauseTimer();
+            if (isRunning) pauseTimer(false);
             state.finishedBooks.unshift({
                 id: pendingBook.id || pendingBook.shareId || `finished_${Date.now()}`,
                 shareId: pendingBook.shareId || pendingBook.id || `finished_${Date.now()}`,
@@ -3390,11 +3920,23 @@
             musicStreamAudio.volume = Number(audioVolume.value);
         });
         const MUSIC_STREAMS = {
-            fantasia: 'https://play.radiorivendell.com/radio/8000/radio.mp3',
-            ambiental: 'https://live.radioart.com/fAmbient_piano.mp3'
+            fantasia: [
+                'https://ice2.somafm.com/dronezone-128-mp3',
+                'https://ice6.somafm.com/dronezone-128-mp3',
+                'https://ice4.somafm.com/dronezone-128-mp3',
+                'https://ice5.somafm.com/dronezone-128-mp3'
+            ],
+            ambiental: [
+                'https://ice2.somafm.com/deepspaceone-128-mp3',
+                'https://ice6.somafm.com/deepspaceone-128-mp3',
+                'https://ice4.somafm.com/deepspaceone-128-mp3',
+                'https://ice5.somafm.com/deepspaceone-128-mp3'
+            ]
         };
         let activeMusicStream = null;
+        let activeMusicSourceIndex = 0;
         let musicPlaybackRequest = 0;
+        const handledMusicFailures = new Set();
         function resetMusicButtons() {
             audioStreamButtons.forEach(button => {
                 button.classList.remove('active');
@@ -3402,7 +3944,50 @@
                 button.textContent = button.dataset.stream === 'fantasia' ? '▶ Fantasía épica' : '▶ Ambiental';
             });
         }
-        audioStreamButtons.forEach(button => button.addEventListener('click', async () => {
+        function setActiveMusicButton(stream) {
+            const button = [...audioStreamButtons].find(item => item.dataset.stream === stream);
+            if (!button) return;
+            button.classList.add('active');
+            button.setAttribute('aria-pressed', 'true');
+            button.textContent = stream === 'fantasia' ? 'Ⅱ Pausar Fantasía épica' : 'Ⅱ Pausar Ambiental';
+        }
+        function startMusicStream(stream, requestId, sourceIndex) {
+            if (requestId !== musicPlaybackRequest || activeMusicStream !== stream) return;
+            activeMusicSourceIndex = sourceIndex;
+            const button = [...audioStreamButtons].find(item => item.dataset.stream === stream);
+            if (button) button.textContent = stream === 'fantasia' ? '⏳ Cargando Fantasía épica' : '⏳ Cargando Ambiental';
+            musicStreamAudio.src = MUSIC_STREAMS[stream][sourceIndex];
+            musicStreamAudio.load();
+            try {
+                Promise.resolve(musicStreamAudio.play())
+                    .then(() => {
+                        if (requestId === musicPlaybackRequest && activeMusicStream === stream && !musicStreamAudio.paused) {
+                            setActiveMusicButton(stream);
+                        }
+                    })
+                    .catch(error => handleMusicStreamFailure(stream, requestId, sourceIndex, error));
+            } catch (error) {
+                handleMusicStreamFailure(stream, requestId, sourceIndex, error);
+            }
+        }
+        function handleMusicStreamFailure(stream, requestId, sourceIndex, error) {
+            const failureKey = `${requestId}:${stream}:${sourceIndex}`;
+            if (handledMusicFailures.has(failureKey) || requestId !== musicPlaybackRequest || activeMusicStream !== stream) return;
+            handledMusicFailures.add(failureKey);
+            if (sourceIndex + 1 < MUSIC_STREAMS[stream].length) {
+                console.warn('El servidor de música no respondió; probando el servidor alternativo de la misma radio.');
+                startMusicStream(stream, requestId, sourceIndex + 1);
+                return;
+            }
+            console.error('No se pudo reproducir el sonido ambiental:', error);
+            musicPlaybackRequest++;
+            activeMusicStream = null;
+            resetMusicButtons();
+            showToast(error?.name === 'NotAllowedError'
+                ? 'El navegador bloqueó el audio. Tocá Play para volver a intentar.'
+                : 'No se pudo acceder a la radio desde esta red o navegador.');
+        }
+        audioStreamButtons.forEach(button => button.addEventListener('click', () => {
             const requestId = ++musicPlaybackRequest;
             const stream = button.dataset.stream;
             if (!stream || !MUSIC_STREAMS[stream]) {
@@ -3419,43 +4004,25 @@
             musicStreamAudio.pause();
             resetMusicButtons();
             activeMusicStream = stream;
-            button.textContent = stream === 'fantasia' ? '⏳ Cargando Fantasía épica' : '⏳ Cargando Ambiental';
-            musicStreamAudio.src = MUSIC_STREAMS[stream];
-            musicStreamAudio.load();
-            try {
-                await musicStreamAudio.play();
-                if (requestId !== musicPlaybackRequest || activeMusicStream !== stream || musicStreamAudio.paused) return;
-                button.classList.add('active');
-                button.setAttribute('aria-pressed', 'true');
-                button.textContent = stream === 'fantasia' ? 'Ⅱ Pausar Fantasía épica' : 'Ⅱ Pausar Ambiental';
-            } catch (error) {
-                if (requestId !== musicPlaybackRequest) return;
-                activeMusicStream = null;
-                resetMusicButtons();
-                console.error('No se pudo reproducir el sonido ambiental:', error);
-                showToast('No se pudo reproducir el sonido. Revisá tu conexión.');
-            }
+            handledMusicFailures.clear();
+            startMusicStream(stream, requestId, 0);
         }));
         musicStreamAudio.addEventListener('playing', () => {
-            const button = [...audioStreamButtons].find(item => item.dataset.stream === activeMusicStream);
-            if (button) {
-                button.classList.add('active');
-                button.setAttribute('aria-pressed', 'true');
-            }
+            if (activeMusicStream) setActiveMusicButton(activeMusicStream);
         });
         musicStreamAudio.addEventListener('error', () => {
             if (!activeMusicStream) return;
-            musicPlaybackRequest++;
-            activeMusicStream = null;
-            resetMusicButtons();
-            showToast('No se pudo cargar el sonido ambiental.');
+            const stream = activeMusicStream;
+            const sourceIndex = activeMusicSourceIndex;
+            const sourceUrl = MUSIC_STREAMS[stream][sourceIndex];
+            if (musicStreamAudio.currentSrc && musicStreamAudio.currentSrc !== sourceUrl) return;
+            handleMusicStreamFailure(stream, musicPlaybackRequest, sourceIndex, musicStreamAudio.error);
         });
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js').catch(error => console.error('No se pudo registrar el Service Worker:', error));
             });
         }
-        updateGoogleAuthUI();
         if (!state.userName) onboardingModal.classList.add('show');
         loadFromCloud().catch(error => {
             console.error('No se pudo cargar Supabase:', error);
