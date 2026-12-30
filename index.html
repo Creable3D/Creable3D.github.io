@@ -812,6 +812,8 @@
         .reader-profile-book span { display: block; margin-top: 4px; color: var(--text-secondary); font-size: 0.75rem; }
         .reader-profile-empty { color: var(--text-muted); font-size: 0.78rem; }
         .settings-section { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+        .settings-section[hidden] { display: none; }
+        .admin-assign-form { display: flex; flex-direction: column; gap: 8px; }
         .finished-actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
         .btn-mini-pill {
             min-height: 28px; padding: 0 10px; border-radius: 999px;
@@ -1120,6 +1122,16 @@
                     <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.74 12.27c0-.85-.07-1.68-.22-2.48H12v4.69h6.59c-.28 1.52-1.14 2.81-2.42 3.67v3.04h3.92c2.29-2.11 3.65-5.22 3.65-8.92z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.92-3.04c-1.08.73-2.47 1.16-4.01 1.16-3.08 0-5.69-2.08-6.62-4.88H1.33v3.07C3.31 21.33 7.36 24 12 24z"/><path fill="#FBBC05" d="M5.38 14.33A7.2 7.2 0 0 1 5 12c0-.81.14-1.6.38-2.33V6.6H1.33A12 12 0 0 0 0 12c0 1.94.46 3.77 1.33 5.4l4.05-3.07z"/><path fill="#EA4335" d="M12 4.79c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.36 0 3.31 2.67 1.33 6.6l4.05 3.07c.93-2.8 3.54-4.88 6.62-4.88z"/></svg>
                     <span id="googleSyncButtonLabel">Conectar con Google</span>
                 </button>
+            </section>
+            <section class="settings-section" id="adminManagementSection" hidden>
+                <h3 class="card-title">Administración</h3>
+                <p class="modal-subtitle">Ingresá el UUID de una cuenta existente para darle permisos de administrador.</p>
+                <form class="admin-assign-form" id="assignAdminForm">
+                    <label class="input-label" for="adminUserIdInput">UUID del usuario</label>
+                    <input class="text-input" id="adminUserIdInput" type="text" autocomplete="off" maxlength="36" placeholder="00000000-0000-0000-0000-000000000000" pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" required>
+                    <button class="btn btn-primary" id="assignAdminBtn" type="submit">Hacer administrador</button>
+                </form>
+                <p class="modal-subtitle" id="adminManagementStatus" role="status" aria-live="polite"></p>
             </section>
             <div class="settings-section">
                 <h3 class="card-title">Tema visual</h3>
@@ -1536,10 +1548,24 @@
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
             : null;
         let currentUser = null;
+        const adminManagementSection = document.getElementById('adminManagementSection');
+        async function refreshAdminManagement(user) {
+            adminManagementSection.hidden = true;
+            if (!sb || !user) return;
+            try {
+                const { data, error } = await sb.rpc('is_admin');
+                if (error) throw error;
+                if (currentUser?.id === user.id) adminManagementSection.hidden = data !== true;
+            } catch (error) {
+                console.error('No se pudo verificar el rol de administrador:', error);
+                if (currentUser?.id === user.id) showToast('No se pudo verificar si tu cuenta es administradora');
+            }
+        }
         function updateGoogleAuthUI() {
             const label = document.getElementById('googleSyncButtonLabel');
             const status = document.getElementById('googleSyncStatus');
             document.getElementById('loginAlert').hidden = Boolean(currentUser);
+            if (!currentUser) adminManagementSection.hidden = true;
             if (currentUser) {
                 label.textContent = `✓ Conectado (${currentUser.email}) · Salir`;
                 status.textContent = `Sincronizando como ${currentUser.email}.`;
@@ -1925,6 +1951,7 @@
             currentUser = user;
             startSocialNotifications();
             updateGoogleAuthUI();
+            refreshAdminManagement(user);
             state = readStoredState(userStorageKey(user.id)) || createFreshState();
             const { data, error } = await sb.from('user_states')
                 .select('data')
@@ -2509,6 +2536,40 @@
             themeModal.classList.add('show');
         });
         document.getElementById('closeThemeModalBtn').addEventListener('click', () => themeModal.classList.remove('show'));
+        document.getElementById('assignAdminForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const input = document.getElementById('adminUserIdInput');
+            const button = document.getElementById('assignAdminBtn');
+            const status = document.getElementById('adminManagementStatus');
+            const userId = input.value.trim();
+            if (!sb || !currentUser) {
+                showToast('Conectate con una cuenta administradora para asignar el rol');
+                return;
+            }
+            if (!input.checkValidity()) {
+                input.reportValidity();
+                return;
+            }
+            button.disabled = true;
+            status.textContent = 'Asignando permisos…';
+            try {
+                const { error } = await sb.from('admin_users').insert({ user_id: userId });
+                if (error?.code === '23505') {
+                    status.textContent = 'Esa cuenta ya es administradora.';
+                    return;
+                }
+                if (error) throw error;
+                input.value = '';
+                status.textContent = 'Permisos de administrador asignados.';
+                showToast('Usuario agregado como administrador');
+            } catch (error) {
+                console.error('No se pudo asignar el rol de administrador:', error);
+                status.textContent = 'No se pudo asignar el rol. Verificá la policy RLS de admin_users.';
+                showToast('No se pudo hacer administrador al usuario');
+            } finally {
+                button.disabled = false;
+            }
+        });
 
         /* ==========================================================
            4. GAMIFICACIÓN: XP, NIVELES, MISIONES, HEATMAP & INSIGNIAS
