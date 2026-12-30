@@ -1548,14 +1548,21 @@
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
             : null;
         let currentUser = null;
+        let isAdmin = false;
         const adminManagementSection = document.getElementById('adminManagementSection');
         async function refreshAdminManagement(user) {
+            isAdmin = false;
             adminManagementSection.hidden = true;
             if (!sb || !user) return;
             try {
                 const { data, error } = await sb.rpc('is_admin');
                 if (error) throw error;
-                if (currentUser?.id === user.id) adminManagementSection.hidden = data !== true;
+                if (currentUser?.id === user.id) {
+                    isAdmin = data === true;
+                    adminManagementSection.hidden = !isAdmin;
+                    renderSocialPosts();
+                    renderCommunityFeed();
+                }
             } catch (error) {
                 console.error('No se pudo verificar el rol de administrador:', error);
                 if (currentUser?.id === user.id) showToast('No se pudo verificar si tu cuenta es administradora');
@@ -1565,7 +1572,10 @@
             const label = document.getElementById('googleSyncButtonLabel');
             const status = document.getElementById('googleSyncStatus');
             document.getElementById('loginAlert').hidden = Boolean(currentUser);
-            if (!currentUser) adminManagementSection.hidden = true;
+            if (!currentUser) {
+                isAdmin = false;
+                adminManagementSection.hidden = true;
+            }
             if (currentUser) {
                 label.textContent = `✓ Conectado (${currentUser.email}) · Salir`;
                 status.textContent = `Sincronizando como ${currentUser.email}.`;
@@ -2295,13 +2305,13 @@
                         ${post.details ? `<div class="community-comment">${escapeHtml(post.details)}</div>` : ''}
                         ${post.post_type === 'book_started' ? `
                             <div class="community-comments">
-                                ${comments.map(comment => `<div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment || '')}${currentUser?.id === comment.user_id ? ` <button type="button" class="btn-mini-pill" data-delete-social-post-comment="${escapeHtml(comment.id)}">Borrar</button>` : ''}</div>`).join('')}
+                                ${comments.map(comment => `<div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment || '')}${currentUser?.id === comment.user_id || isAdmin ? ` <button type="button" class="btn-mini-pill" data-delete-social-post-comment="${escapeHtml(comment.id)}">${isAdmin && currentUser?.id !== comment.user_id ? 'Borrar comentario' : 'Borrar'}</button>` : ''}</div>`).join('')}
                             </div>
                             <div class="community-comment-form">
                                 <input type="text" class="text-input" maxlength="400" placeholder="Comentá esta lectura..." aria-label="Comentá esta lectura">
                                 <button type="button" class="btn btn-secondary" data-comment-social-post="${escapeHtml(post.id)}">Enviar</button>
                             </div>` : ''}
-                        ${currentUser?.id === post.user_id ? `<button type="button" class="btn-mini-pill" data-delete-social-post="${escapeHtml(post.id)}">🗑️ Borrar mi publicación</button>` : ''}
+                        ${currentUser?.id === post.user_id || isAdmin ? `<button type="button" class="btn-mini-pill" data-delete-social-post="${escapeHtml(post.id)}">🗑️ ${isAdmin && currentUser?.id !== post.user_id ? 'Borrar publicación' : 'Borrar mi publicación'}</button>` : ''}
                     </article>`;
                 }).join('') : '<div class="empty-state">Todavía no hay publicaciones.</div>';
                 startedEl.innerHTML = renderPosts(posts.filter(post => post.post_type === 'book_started'));
@@ -2312,7 +2322,7 @@
                     if (await addCommentToSocialPost(button.dataset.commentSocialPost, input.value)) await renderSocialPosts();
                 }));
                 startedEl.querySelectorAll('[data-delete-social-post-comment]').forEach(button => button.addEventListener('click', async () => {
-                    if (await deleteOwnedSocialRow('social_post_comments', button.dataset.deleteSocialPostComment, 'este comentario')) await renderSocialPosts();
+                    if (await deleteSocialRow('social_post_comments', button.dataset.deleteSocialPostComment, 'este comentario')) await renderSocialPosts();
                 }));
             } catch (error) {
                 console.error('No se pudo cargar Social:', error);
@@ -2393,17 +2403,19 @@
             showToast('💬 Comentario publicado');
             return true;
         }
-        async function deleteOwnedSocialRow(table, id, label) {
+        async function deleteSocialRow(table, id, label) {
             if (!sb || !currentUser) {
                 showToast('Conectate con Google para borrar tu publicación');
                 return false;
             }
             if (!window.confirm(`¿Querés borrar ${label}?`)) return false;
             try {
-                const { data, error } = await sb.from(table).delete().eq('id', id).eq('user_id', currentUser.id).select('id').maybeSingle();
+                let query = sb.from(table).delete().eq('id', id);
+                if (!isAdmin) query = query.eq('user_id', currentUser.id);
+                const { data, error } = await query.select('id').maybeSingle();
                 if (error) throw error;
                 if (!data) {
-                    showToast('No se encontró tu publicación para borrar.');
+                    showToast('No se encontró el contenido o no tenés permiso para borrarlo.');
                     return false;
                 }
                 showToast('Publicación borrada');
@@ -2415,13 +2427,13 @@
             }
         }
         async function deleteSocialPost(id) {
-            if (await deleteOwnedSocialRow('social_posts', id, 'esta publicación de Social')) await renderSocialPosts();
+            if (await deleteSocialRow('social_posts', id, 'esta publicación de Social')) await renderSocialPosts();
         }
         async function deleteCommunityReview(id) {
-            if (await deleteOwnedSocialRow('public_reviews', id, 'esta reseña')) await renderCommunityFeed();
+            if (await deleteSocialRow('public_reviews', id, 'esta reseña')) await renderCommunityFeed();
         }
         async function deleteReviewComment(id) {
-            if (await deleteOwnedSocialRow('review_comments', id, 'este comentario')) await renderCommunityFeed();
+            if (await deleteSocialRow('review_comments', id, 'este comentario')) await renderCommunityFeed();
         }
         async function updateCommunityReviewCover(reviewId, value) {
             if (!sb || !currentUser) {
@@ -2542,7 +2554,7 @@
             const button = document.getElementById('assignAdminBtn');
             const status = document.getElementById('adminManagementStatus');
             const userId = input.value.trim();
-            if (!sb || !currentUser) {
+            if (!sb || !currentUser || !isAdmin) {
                 showToast('Conectate con una cuenta administradora para asignar el rol');
                 return;
             }
@@ -3680,14 +3692,14 @@
                         ${coverUrl ? `<img class="community-book-cover" src="${escapeHtml(coverUrl)}" alt="Portada de ${escapeHtml(review.book_title || 'libro')}" loading="lazy">` : ''}
                         <div class="community-review-meta">${escapeHtml(review.reader_name || 'Lector')}</div>
                         <div class="community-review-title">${escapeHtml(review.book_title || 'Libro sin título')}</div>
-                        ${currentUser?.id === review.user_id ? `<button type="button" class="btn-mini-pill" data-delete-review="${escapeHtml(review.id)}">🗑️ Borrar mi reseña</button>` : ''}
+                        ${currentUser?.id === review.user_id || isAdmin ? `<button type="button" class="btn-mini-pill" data-delete-review="${escapeHtml(review.id)}">🗑️ ${isAdmin && currentUser?.id !== review.user_id ? 'Borrar reseña' : 'Borrar mi reseña'}</button>` : ''}
                         ${!review.cover_url && safeBookCoverUrl(localBook?.coverUrl) ? `<button type="button" class="btn-mini-pill" data-update-review-cover="${escapeHtml(review.id)}">🖼️ Guardar portada en Social</button>` : ''}
                         ${review.book_author ? `<div class="community-review-meta">de ${escapeHtml(review.book_author)}</div>` : ''}
                         <div class="community-review-meta">${Number(review.total_pages) || 0} págs · ${formatDuration(review.total_seconds || 0)}${review.rating ? ` · ★ ${Number(review.rating).toFixed(2)}` : ''}</div>
                         ${review.review ? `<div class="community-comment">${escapeHtml(review.review)}</div>` : ''}
                         ${notes.length ? `<details class="community-notes"><summary>📝 Notas (${notes.length})</summary><div class="community-comments">${notes.map(note => `<div class="community-comment"><strong>Pág. ${escapeHtml(note.page)}:</strong> ${escapeHtml(note.text)}</div>`).join('')}</div></details>` : ''}
                         <div class="community-comments">
-                            ${comments.map(comment => `<div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment || '')}${currentUser?.id === comment.user_id ? ` <button type="button" class="btn-mini-pill" data-delete-review-comment="${escapeHtml(comment.id)}">Borrar</button>` : ''}</div>`).join('')}
+                            ${comments.map(comment => `<div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment || '')}${currentUser?.id === comment.user_id || isAdmin ? ` <button type="button" class="btn-mini-pill" data-delete-review-comment="${escapeHtml(comment.id)}">${isAdmin && currentUser?.id !== comment.user_id ? 'Borrar comentario' : 'Borrar'}</button>` : ''}</div>`).join('')}
                         </div>
                         <div class="community-comment-form">
                             <input type="text" class="text-input" maxlength="400" placeholder="Escribí un comentario..." aria-label="Escribí un comentario">
